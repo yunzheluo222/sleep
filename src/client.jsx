@@ -42,7 +42,7 @@ import {
   weekSummary,
   weekdayIndex,
 } from './model.js'
-import { dailyTuningLine, pickQuote, quoteById } from './quotes.js'
+import { dailyTuningLine, pickQuote, quoteById, quoteSourceLabel } from './quotes.js'
 import { drawShareCard, loadShareImage } from './shareCard.js'
 import { MINI_PROGRAM_CODE_URL } from './miniProgram.js'
 import { NS, en, zh } from './locales.js'
@@ -1504,16 +1504,14 @@ function QuoteDialog({ t, date, quote, onShare, onClose }) {
   return (
     <Dialog t={t} title={t('quote.afterSaveTitle')} onClose={onClose}>
       <div className="sc-dialogBody">
-        <p className="sc-help">{t('quote.afterSaveBody')}</p>
         <div className="sc-quoteDialog">
           <blockquote className="sc-quoteLarge" lang="zh-CN">{quote.text}</blockquote>
           <div className="sc-quoteSource">
-            <span>{t('quote.source')} · {quote.source}</span>
+            <span>{t('quote.source')} · {quoteSourceLabel(quote)}</span>
             {quote.url ? (
               <a href={quote.url} target="_blank" rel="noreferrer noopener">{t('action.viewSource')}</a>
             ) : null}
           </div>
-          <p className="sc-quoteMorning">{t('quote.morningHint')}</p>
         </div>
         <div className="sc-dialogActions sc-dialogActionsInBody">
           <button type="button" className="sc-btn" onClick={onShare}>

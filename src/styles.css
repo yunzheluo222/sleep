@@ -1752,7 +1752,7 @@ textarea.sc-textarea {
 /* Quote dialog */
 
 .sc-quoteDialog {
-  margin: 14px 0 0;
+  margin: 0;
   padding: 16px 16px 14px;
   border: 1px solid var(--dsw-alias-border-l1);
   border-radius: 12px;
@@ -1760,20 +1760,11 @@ textarea.sc-textarea {
 }
 
 .sc-quoteLarge {
-  margin: 10px 0 12px;
+  margin: 0 0 12px;
   font-size: 17px;
   font-weight: 500;
   line-height: 1.7;
   overflow-wrap: anywhere;
-}
-
-.sc-quoteMorning {
-  margin: 12px 0 0;
-  padding-top: 10px;
-  border-top: 1px dashed var(--dsw-alias-border-l2);
-  color: var(--dsw-alias-label-secondary);
-  font-size: 12px;
-  line-height: 19px;
 }
 
 /* Share dialog */

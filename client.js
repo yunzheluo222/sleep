@@ -1786,7 +1786,7 @@ textarea.sc-textarea {
 /* Quote dialog */
 
 .sc-quoteDialog {
-  margin: 14px 0 0;
+  margin: 0;
   padding: 16px 16px 14px;
   border: 1px solid var(--dsw-alias-border-l1);
   border-radius: 12px;
@@ -1794,20 +1794,11 @@ textarea.sc-textarea {
 }
 
 .sc-quoteLarge {
-  margin: 10px 0 12px;
+  margin: 0 0 12px;
   font-size: 17px;
   font-weight: 500;
   line-height: 1.7;
   overflow-wrap: anywhere;
-}
-
-.sc-quoteMorning {
-  margin: 12px 0 0;
-  padding-top: 10px;
-  border-top: 1px dashed var(--dsw-alias-border-l2);
-  color: var(--dsw-alias-label-secondary);
-  font-size: 12px;
-  line-height: 19px;
 }
 
 /* Share dialog */
@@ -2904,6 +2895,9 @@ function dailyTuningLine(date) {
 function quoteById(id) {
   return QUOTES.find((quote) => quote.id === id) ?? null;
 }
+function quoteSourceLabel(quote) {
+  return String(quote?.source ?? "").split("\uFF5C")[0].replace(/\s*（[^（）]*）\s*$/u, "").trim();
+}
 function pickQuote(quotesByDate, random = Math.random) {
   const used = new Set(Object.values(quotesByDate || {}));
   const unused = MORNING_QUOTES.filter((quote) => !used.has(quote.id));
@@ -3335,9 +3329,7 @@ var en = {
   "quote.firstTitle": "This day's record is complete",
   "quote.firstBody": "A randomly chosen line to mark your first entry for the day.",
   "quote.cardTitle": "Morning note",
-  "quote.afterSaveTitle": "Your morning note is here",
-  "quote.afterSaveBody": "No need to do anything else. Read it once for yourself.",
-  "quote.morningHint": "If you just woke up, let this be the first greeting of the day. If morning has passed, now counts too.",
+  "quote.afterSaveTitle": "Today's morning note",
   "quote.kind.energy": "Energy",
   "quote.kind.awareness": "Awareness",
   "quote.collection.mindful": "Mindfulness",
@@ -3614,9 +3606,7 @@ var zh = {
   "quote.firstTitle": "\u8FD9\u4E00\u5929\u7684\u8BB0\u5F55\u5B8C\u6210\u4E86",
   "quote.firstBody": "\u7B2C\u4E00\u6B21\u5B8C\u6210\u8FD9\u4E00\u5929\uFF0C\u968F\u673A\u9001\u4F60\u4E00\u53E5\u3002",
   "quote.cardTitle": "\u6668\u95F4\u5F69\u86CB",
-  "quote.afterSaveTitle": "\u6536\u4E0B\u8FD9\u53E5\u6668\u95F4\u5F69\u86CB",
-  "quote.afterSaveBody": "\u4E0D\u7528\u505A\u66F4\u591A\uFF0C\u5148\u628A\u8FD9\u4E00\u53E5\u8BFB\u7ED9\u81EA\u5DF1\u542C\u3002",
-  "quote.morningHint": "\u5982\u679C\u521A\u9192\u6765\uFF0C\u5C31\u8BA9\u8FD9\u4E00\u53E5\u6210\u4E3A\u4ECA\u5929\u7684\u7B2C\u4E00\u58F0\u95EE\u5019\uFF1B\u9519\u8FC7\u4E86\u6E05\u6668\u4E5F\u6CA1\u5173\u7CFB\uFF0C\u6B64\u523B\u4E00\u6837\u7B97\u6570\u3002",
+  "quote.afterSaveTitle": "\u4ECA\u65E5\u4EFD\u6668\u95F4\u5F69\u86CB",
   "quote.kind.energy": "\u80FD\u91CF\u53E5",
   "quote.kind.awareness": "\u89C9\u5BDF\u53E5",
   "quote.collection.mindful": "\u6B63\u5FF5",
@@ -4993,18 +4983,16 @@ function ConfirmDialog({ t, date, onConfirm, onClose }) {
 }
 function QuoteDialog({ t, date, quote, onShare, onClose }) {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, { t, title: t("quote.afterSaveTitle"), onClose, children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-dialogBody", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-help", children: t("quote.afterSaveBody") }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-quoteDialog", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("blockquote", { className: "sc-quoteLarge", lang: "zh-CN", children: quote.text }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-quoteSource", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
           t("quote.source"),
           " \xB7 ",
-          quote.source
+          quoteSourceLabel(quote)
         ] }),
         quote.url ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { href: quote.url, target: "_blank", rel: "noreferrer noopener", children: t("action.viewSource") }) : null
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-quoteMorning", children: t("quote.morningHint") })
+      ] })
     ] }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-dialogActions sc-dialogActionsInBody", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { type: "button", className: "sc-btn", onClick: onShare, children: [

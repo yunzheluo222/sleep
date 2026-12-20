@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as M from '../src/model.js'
-import { DAILY_TUNING_LINES, MORNING_QUOTES, QUOTES, dailyTuningLine, pickQuote, quoteById, quoteCollection } from '../src/quotes.js'
+import { DAILY_TUNING_LINES, MORNING_QUOTES, QUOTES, dailyTuningLine, pickQuote, quoteById, quoteCollection, quoteSourceLabel } from '../src/quotes.js'
 import { SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH, SHARE_QR_BOX, drawShareCard, fitQuoteText, loadShareImage, wrapText } from '../src/shareCard.js'
 import { en, zh } from '../src/locales.js'
 
@@ -473,7 +473,7 @@ test('both locale dictionaries have identical keys and cover state/factor/kind k
     assert.ok(en[`quote.collection.${collection}`])
     assert.ok(zh[`quote.collection.${collection}`])
   }
-  for (const key of ['weekday.mon', 'weekday.sun', 'report.week.title', 'report.weekCount', 'report.stage.title', 'report.stageCount', 'factor.correlation', 'form.dateFuture', 'stage.gap', 'stage.earlyTitle', 'stage.earlyBody', 'today.eyebrow', 'today.tuneLabel', 'share.title', 'quote.afterSaveTitle', 'quote.morningHint', 'quote.openAria', 'form.sleepRecalc', 'records.sleepHours', 'records.cycleHint', 'records.detailsShow', 'records.detailsHide']) {
+  for (const key of ['weekday.mon', 'weekday.sun', 'report.week.title', 'report.weekCount', 'report.stage.title', 'report.stageCount', 'factor.correlation', 'form.dateFuture', 'stage.gap', 'stage.earlyTitle', 'stage.earlyBody', 'today.eyebrow', 'today.tuneLabel', 'share.title', 'quote.afterSaveTitle', 'quote.openAria', 'form.sleepRecalc', 'records.sleepHours', 'records.cycleHint', 'records.detailsShow', 'records.detailsHide']) {
     assert.ok(en[key], `missing en ${key}`)
     assert.ok(zh[key], `missing zh ${key}`)
   }
@@ -485,6 +485,12 @@ test('both locale dictionaries have identical keys and cover state/factor/kind k
   assert.equal(en['records.detailsHide'], 'Hide details')
   assert.equal(zh['quote.openAria'], '打开晨间彩蛋')
   assert.equal(en['quote.openAria'], 'Open morning note')
+  assert.equal(zh['quote.afterSaveTitle'], '今日份晨间彩蛋')
+  assert.equal(en['quote.afterSaveTitle'], "Today's morning note")
+  assert.equal(zh['quote.afterSaveBody'], undefined)
+  assert.equal(zh['quote.morningHint'], undefined)
+  assert.equal(en['quote.afterSaveBody'], undefined)
+  assert.equal(en['quote.morningHint'], undefined)
   assert.equal(zh['panel.title'], '睡眠疗愈')
   assert.equal(en['panel.title'], 'Sleep Tracking and Healing')
   assert.equal(zh['share.cardBrand'], '睡眠疗愈 · 晨间一句')
@@ -503,6 +509,9 @@ test('morning note opens from the egg icon in the Today card', () => {
   const source = fs.readFileSync(path.join(packageRoot, 'src/client.jsx'), 'utf8')
   const css = fs.readFileSync(path.join(packageRoot, 'src/styles.css'), 'utf8')
 
+  assert.match(source, /quoteSourceLabel\(quote\)/)
+  assert.doesNotMatch(source, /quote\.afterSaveBody|quote\.morningHint/)
+  assert.doesNotMatch(css, /\.sc-quoteMorning\s*\{/)
   assert.match(source, /className="sc-todayEggBtn"/)
   assert.match(source, /aria-label=\{t\('quote\.openAria'\)\}/)
   assert.match(source, /if \(name === 'egg'\).*M8\.6 9\.7l2\.1-1\.1/)
@@ -514,6 +523,17 @@ test('morning note opens from the egg icon in the Today card', () => {
   assert.doesNotMatch(source, /function QuoteEmpty\(/)
   assert.doesNotMatch(css, /\.sc-quoteCard\s*\{/)
   assert.match(css, /\.sc-todayEggBtn \{[\s\S]*?position: absolute;/)
+})
+
+test('the after-save quote dialog keeps only a concise attribution', () => {
+  assert.equal(quoteSourceLabel({ source: '李欣频分享｜二手读者笔记（简书，非逐字稿）' }), '李欣频分享')
+  assert.equal(quoteSourceLabel({ source: '马可·奥勒留《沉思录》第七卷 §8（George Long 英译，本站中译）' }), '马可·奥勒留《沉思录》第七卷 §8')
+  assert.equal(quoteSourceLabel({ source: '睡眠疗愈原创' }), '睡眠疗愈原创')
+  assert.equal(quoteSourceLabel(null), '')
+  assert.ok(QUOTES.every(quote => {
+    const label = quoteSourceLabel(quote)
+    return label.length > 0 && !label.includes('｜') && !/(二手|非逐字稿|可能非逐字稿)/.test(label)
+  }))
 })
 
 test('the deep-green theme is scoped to the plugin in light and dark appearances', () => {
@@ -546,7 +566,7 @@ test('the deep-green theme is scoped to the plugin in light and dark appearances
 test('manifest, patch and resources keep the reserved package identity', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'))
   assert.equal(manifest.name, '@dsh-local/view-5eab93de-0087-4b04-b20e-8ae616200e0b')
-  assert.equal(manifest.version, '1.0.17')
+  assert.equal(manifest.version, '1.0.18')
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
   assert.equal(manifest.dsh.client.platform, 'web')
   assert.equal(manifest.exports['./client'], './client.js')

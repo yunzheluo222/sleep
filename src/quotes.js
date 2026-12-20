@@ -479,6 +479,17 @@ export function quoteById(id) {
   return QUOTES.find(quote => quote.id === id) ?? null
 }
 
+/**
+ * Compact attribution for the after-save dialog. Keep the full provenance in
+ * `quote.source` for the share card and the source link.
+ */
+export function quoteSourceLabel(quote) {
+  return String(quote?.source ?? '')
+    .split('｜')[0]
+    .replace(/\s*（[^（）]*）\s*$/u, '')
+    .trim()
+}
+
 /** A display category for both new morning lines and the legacy quotes. */
 export function quoteCollection(quote) {
   if (quote?.collection) return quote.collection
