@@ -1,0 +1,64 @@
+{
+  "name": "@dsh-local/view-5eab93de-0087-4b04-b20e-8ae616200e0b",
+  "version": "1.0.16",
+  "description": "Sleep healing — a left-sidebar sleep journal with a scoped warm-paper and deep-green light/dark theme, today's date paired with a daily rotating original tune-in line, half-cycle sleep entries, optional sleep, dream and awareness notes plus wind-down factors collapsed behind Show details controls, a morning mindfulness line, a share image with a mini-program code slot, and a weekly summary / three-week review with a 30/35-cycle progress scale that leaves headroom and grows above 35, plus cycle-first record cards, a single cycle-length legend above the daily records, hover or AI-tap metric explanations, headings aligned with the daily-record heading, a waiting state for the three-week report until records cover at least two weeks, and a temporarily hidden import section.",
+  "license": "MIT",
+  "author": "yunzheluo222",
+  "homepage": "https://github.com/yunzheluo222/sleep#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yunzheluo222/sleep.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yunzheluo222/sleep/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "sleep",
+    "journal"
+  ],
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md",
+    "docs/screenshots",
+    "src",
+    "scripts",
+    "tests"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/model.test.mjs"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  }
+}

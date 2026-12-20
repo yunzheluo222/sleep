@@ -1,0 +1,2012 @@
+/**
+ * Client half of the Sleep healing bundle.
+ *
+ * Registers one left-sidebar entry and its main-area page. The page owns its
+ * data entirely in this browser's localStorage; the Host row only exists so
+ * DSH's Client module loader can discover the package.
+ */
+
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import CSS from './styles.css'
+import {
+  CUSTOM_FACTOR_PREFIX,
+  CYCLE_MINUTES,
+  FACTOR_IDS,
+  MAX_CUSTOM_FACTOR_LENGTH,
+  MAX_LOG_LENGTH,
+  MAX_SLEEP_CYCLES,
+  POINTS,
+  STATE_IDS,
+  STORAGE_KEY,
+  stageReportReady,
+  WEEKLY_PROGRESS_MARKS,
+  WEEKLY_TARGET_CYCLES,
+  weeklyProgressMax,
+  addDays,
+  analyzeFactors,
+  cycleOf,
+  defaultSleepCycles,
+  emptyState,
+  maxSleepCyclesForWindow,
+  isValidISODate,
+  isValidTime,
+  latestQuoteDate,
+  nightWindow,
+  pointsSummary,
+  sanitizeState,
+  stageReviewKey,
+  stageSummary,
+  todayISO,
+  weekReviewKey,
+  weekStartOf,
+  weekSummary,
+  weekdayIndex,
+} from './model.js'
+import { dailyTuningLine, pickQuote, quoteById } from './quotes.js'
+import { drawShareCard, loadShareImage } from './shareCard.js'
+import { MINI_PROGRAM_CODE_URL } from './miniProgram.js'
+import { NS, en, zh } from './locales.js'
+
+const PACKAGE_NAME = '@dsh-local/view-5eab93de-0087-4b04-b20e-8ae616200e0b'
+const PANEL_ID = `${PACKAGE_NAME}:sleep-cycle`
+
+const WEEKDAY_KEYS = ['weekday.mon', 'weekday.tue', 'weekday.wed', 'weekday.thu', 'weekday.fri', 'weekday.sat', 'weekday.sun']
+
+/** Required Client services: slot registration, localized copy, and panel navigation. */
+export const inject = ['slots', 'locale', 'layout']
+
+/**
+ * Install the sidebar launcher and its page for the lifetime of this plugin.
+ * @param ctx - the Client plugin context.
+ */
+export function apply(ctx) {
+  ctx.effect(() => ctx.locale.register(NS, { en, zh }), 'sleep-cycle: dictionaries')
+  const t = ctx.locale.bind(NS)
+
+  ctx.slots.inject('main', () => ctx.slots.register({
+    name: 'main',
+    key: PANEL_ID,
+    locale: NS,
+  }, SleepCyclePage))
+
+  ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+    name: 'sidebar.panellist',
+    id: PANEL_ID,
+    order: 20,
+    locale: NS,
+    label: () => t('panel.title'),
+  }, SleepCycleIcon))
+
+  // A removed page must not leave the layout pointing at a panel key that no
+  // longer exists. Only leave when this plugin's own page is still selected.
+  ctx.effect(() => () => {
+    try {
+      const layout = ctx.get('layout')
+      if (layout && layout.panelInfo.getSnapshot().activePanelId === PANEL_ID) layout.selectPanel(null)
+    } catch {
+      // The layout may itself be unloading at profile shutdown; nothing to do.
+    }
+  }, 'sleep-cycle: leave own panel on unload')
+}
+
+/* --------------------------------------------------------------------------
+ * Small formatting helpers
+ * ------------------------------------------------------------------------ */
+
+function shortDate(value, t) {
+  const parts = value.split('-').map(Number)
+  return t('date.md', { month: parts[1], day: parts[2] })
+}
+
+function fullDate(value, t) {
+  const parts = value.split('-').map(Number)
+  return t('date.ymd', { year: parts[0], month: parts[1], day: parts[2] })
+}
+
+function rangeText(start, end, t) {
+  const startYear = start.slice(0, 4)
+  const endYear = end.slice(0, 4)
+  if (startYear === endYear) {
+    return `${startYear} · ${t('week.dayRange', { start: shortDate(start, t), end: shortDate(end, t) })}`
+  }
+  return t('week.dayRange', { start: fullDate(start, t), end: fullDate(end, t) })
+}
+
+function weekdayText(value, t) {
+  const index = weekdayIndex(value)
+  return index === null ? '' : t(WEEKDAY_KEYS[index])
+}
+
+function monthDayText(value, t) {
+  const parts = value.split('-').map(Number)
+  return t('date.mdLong', { month: parts[1], day: parts[2] })
+}
+
+function monthYearText(value, t) {
+  const parts = value.split('-').map(Number)
+  try {
+    return new Intl.DateTimeFormat(t('locale.code'), { year: 'numeric', month: 'long' }).format(new Date(parts[0], parts[1] - 1, 1))
+  } catch {
+    return `${parts[0]} · ${parts[1]}`
+  }
+}
+
+function stateText(value, t) {
+  if (STATE_IDS.includes(value)) return t(`state.${value}`)
+  return value || t('overview.none')
+}
+
+function factorText(value, t) {
+  if (FACTOR_IDS.includes(value)) return t(`factor.${value}`)
+  if (value.startsWith(CUSTOM_FACTOR_PREFIX)) return value.slice(CUSTOM_FACTOR_PREFIX.length)
+  return value
+}
+
+function durationText(minutes, t) {
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  if (hours > 0) return t('duration.hoursMinutes', { h: hours, m: rest })
+  return t('duration.minutes', { n: rest })
+}
+
+function sleepHoursText(minutes) {
+  return String(Number((minutes / 60).toFixed(2)))
+}
+
+function signed(value) {
+  return `${value >= 0 ? '+' : ''}${value.toFixed(1)}`
+}
+
+function readStoredState() {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY)
+    if (!raw) return emptyState()
+    const clean = sanitizeState(JSON.parse(raw))
+    const repaired = normalizeQuoteState(clean)
+    if (repaired !== clean) writeStoredState(repaired)
+    return repaired
+  } catch {
+    return emptyState()
+  }
+}
+
+/**
+ * Quote IDs can disappear when the curated pool changes. Keep valid quotes,
+ * drop orphan quotes, and give a current-pool line to any existing record that
+ * still has none. This prevents a removed ID from blocking the next valid draw.
+ */
+function normalizeQuoteState(state) {
+  const quotes = { ...state.quotes }
+  let changed = false
+  for (const date of Object.keys(quotes)) {
+    if (!state.records[date] || !quoteById(quotes[date])) {
+      delete quotes[date]
+      changed = true
+    }
+  }
+  for (const date of Object.keys(state.records).sort()) {
+    if (!quotes[date]) {
+      quotes[date] = pickQuote(quotes).id
+      changed = true
+    }
+  }
+  return changed ? { ...state, quotes } : state
+}
+
+function writeStoredState(next) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+    return true
+  } catch {
+    return false
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * Icons
+ * ------------------------------------------------------------------------ */
+
+function Icon({ name, size = 16 }) {
+  const shape = {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.8,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': true,
+    focusable: 'false',
+  }
+  if (name === 'plus') return <svg {...shape}><path d="M12 5v14M5 12h14" /></svg>
+  if (name === 'chevronLeft') return <svg {...shape}><path d="M15 5l-7 7 7 7" /></svg>
+  if (name === 'chevronRight') return <svg {...shape}><path d="M9 5l7 7-7 7" /></svg>
+  if (name === 'chevronUp') return <svg {...shape}><path d="M5 15l7-7 7 7" /></svg>
+  if (name === 'chevronDown') return <svg {...shape}><path d="M5 9l7 7 7-7" /></svg>
+  if (name === 'x') return <svg {...shape}><path d="M6 6l12 12M18 6L6 18" /></svg>
+  if (name === 'check') return <svg {...shape}><path d="M4.5 12.5l5 5 10-11" /></svg>
+  if (name === 'edit') return <svg {...shape}><path d="M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3Z" /><path d="M13.5 6.5l4 4" /></svg>
+  if (name === 'trash') return <svg {...shape}><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg>
+  if (name === 'moon') return <svg {...shape}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
+  if (name === 'quote') return <svg {...shape}><path d="M9 7H5v5h4c0 3-1.7 4.6-4 5M19 7h-4v5h4c0 3-1.7 4.6-4 5" /></svg>
+  if (name === 'share') return <svg {...shape}><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6" /></svg>
+  if (name === 'download') return <svg {...shape}><path d="M12 4v11M8 11l4 4 4-4M5 20h14" /></svg>
+  if (name === 'copy') return <svg {...shape}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1" /></svg>
+  return null
+}
+
+/** Decorative glyph for the `sidebar.panellist` registration. The sidebar owns the row button and its name. */
+function SleepCycleIcon({ size = 20 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false" style={{ display: 'block' }}>
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" fill="currentColor" />
+      <circle cx="17.9" cy="18.1" r="1.05" fill="currentColor" opacity=".5" />
+      <circle cx="19.9" cy="15.8" r="1.25" fill="currentColor" opacity=".8" />
+      <circle cx="21.1" cy="13.1" r=".9" fill="currentColor" opacity=".5" />
+    </svg>
+  )
+}
+
+/* --------------------------------------------------------------------------
+ * Shared pieces
+ * ------------------------------------------------------------------------ */
+
+function Metric({ t, label, value, unit, note }) {
+  const [noteOpen, setNoteOpen] = useState(false)
+  const noteId = useId()
+  const metricRef = useRef(null)
+
+  useEffect(() => {
+    if (!noteOpen) return undefined
+    function closeOnOutside(event) {
+      if (metricRef.current && !metricRef.current.contains(event.target)) setNoteOpen(false)
+    }
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') {
+        setNoteOpen(false)
+        if (
+          metricRef.current
+          && metricRef.current.contains(document.activeElement)
+          && typeof document.activeElement.blur === 'function'
+        ) {
+          document.activeElement.blur()
+        }
+      }
+    }
+    document.addEventListener('pointerdown', closeOnOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [noteOpen])
+
+  return (
+    <div ref={metricRef} className={`sc-metric${noteOpen ? ' sc-metricNoteOpen' : ''}`}>
+      <div className="sc-metricLabel">{label}</div>
+      <div
+        className="sc-metricValueRow"
+        tabIndex={note ? 0 : undefined}
+        aria-label={note ? `${label} ${value}${unit ? ` ${unit}` : ''}` : undefined}
+        aria-describedby={note ? noteId : undefined}
+        onKeyDown={note
+          ? (event) => {
+            if (event.key === 'Escape') {
+              setNoteOpen(false)
+              event.currentTarget.blur()
+            }
+          }
+          : undefined}
+      >
+        <span className="sc-metricValue">{value}</span>
+        {unit ? <span className="sc-metricUnit">{unit}</span> : null}
+        {note ? (
+          <button
+            type="button"
+            className="sc-metricAiBtn"
+            aria-label={t('overview.noteToggle', { label })}
+            aria-expanded={noteOpen}
+            aria-controls={noteId}
+            onClick={() => setNoteOpen(open => !open)}
+          >
+            <span className="sc-metricAiSparkle" aria-hidden="true">✦</span>
+            <span aria-hidden="true">AI</span>
+          </button>
+        ) : null}
+      </div>
+      {note ? <div id={noteId} className="sc-metricNote" role="tooltip">{note}</div> : null}
+    </div>
+  )
+}
+
+function Dialog({ t, title, onClose, className = '', children }) {
+  const ref = useRef(null)
+  const titleId = useId()
+
+  useEffect(() => {
+    const dialog = ref.current
+    if (!dialog) return undefined
+    if (!dialog.open) {
+      if (typeof dialog.showModal === 'function') dialog.showModal()
+      else dialog.setAttribute('open', '')
+    }
+    return () => {
+      if (dialog.open) dialog.close()
+    }
+  }, [])
+
+  function handleBackdropClick(event) {
+    const dialog = ref.current
+    if (!dialog) return
+    const rect = dialog.getBoundingClientRect()
+    const outside = event.clientX < rect.left || event.clientX > rect.right
+      || event.clientY < rect.top || event.clientY > rect.bottom
+    if (outside) onClose()
+  }
+
+  return (
+    <dialog
+      ref={ref}
+      className={`sc-dialog ${className}`.trim()}
+      aria-labelledby={titleId}
+      onCancel={(event) => { event.preventDefault(); onClose() }}
+      onClick={handleBackdropClick}
+    >
+      <div className="sc-dialogInner">
+        <div className="sc-dialogHead">
+          <h2 id={titleId} className="sc-dialogTitle">{title}</h2>
+          <button type="button" className="sc-iconBtn" aria-label={t('action.close')} onClick={onClose}>
+            <Icon name="x" size={18} />
+          </button>
+        </div>
+        {children}
+      </div>
+    </dialog>
+  )
+}
+
+/* --------------------------------------------------------------------------
+ * Week overview
+ * ------------------------------------------------------------------------ */
+
+function WeekOverview({ t, week, currentWeek, onPrev, onNext, onThisWeek, onMissingSleep }) {
+  const stats = week.stats
+  const isCurrent = week.weekStart === currentWeek
+  const hasCycles = stats.cycleDays > 0
+  const totalText = hasCycles ? stats.totalCycles.toFixed(1) : t('overview.none')
+  const averageText = stats.averageCycles === null ? t('overview.none') : stats.averageCycles.toFixed(1)
+  const progressValue = stats.totalCycles.toFixed(1)
+  const progressMax = weeklyProgressMax(stats.totalCycles)
+  const progressPercent = progressMax > 0 ? Math.min(100, (stats.totalCycles / progressMax) * 100) : 0
+
+  return (
+    <section className="sc-card sc-overview">
+      <div className="sc-overviewTop">
+        <div className="sc-weekSwitch">
+          <button type="button" className="sc-iconBtn" aria-label={t('week.previous')} onClick={onPrev}>
+            <Icon name="chevronLeft" size={18} />
+          </button>
+          <div className="sc-weekInfo">
+            <div className="sc-weekKickerRow">
+              <span className="sc-weekKicker">{t('week.label', { n: week.weekNumber })}</span>
+              {isCurrent ? <span className="sc-badge sc-badgeBrand">{t('week.thisWeek')}</span> : null}
+            </div>
+            <div className="sc-weekRange">{rangeText(week.weekStart, week.weekEnd, t)}</div>
+            <div className="sc-weekMeta">
+              {t('week.recorded', { n: stats.recordDays })} · {t('week.cycleNights', { n: stats.cycleDays })}
+            </div>
+          </div>
+          <button
+            type="button"
+            className="sc-iconBtn"
+            aria-label={t('week.next')}
+            disabled={week.weekStart >= currentWeek}
+            onClick={onNext}
+          >
+            <Icon name="chevronRight" size={18} />
+          </button>
+        </div>
+        {!isCurrent ? (
+          <button type="button" className="sc-link" onClick={onThisWeek}>{t('action.backThisWeek')}</button>
+        ) : null}
+      </div>
+
+      <div className="sc-metrics">
+        <Metric t={t} label={t('overview.days')} value={String(stats.recordDays)} unit={t('unit.days')} note={t('overview.daysNote', { n: stats.cycleDays })} />
+        <Metric t={t} label={t('overview.total')} value={totalText} unit={t('unit.cycles')} note={hasCycles ? t('overview.totalNote', { n: stats.cycleDays }) : undefined} />
+        <Metric t={t} label={t('overview.avg')} value={averageText} unit={t('unit.cycles')} note={stats.averageCycles === null ? undefined : t('overview.avgNote', { n: stats.cycleDays })} />
+      </div>
+
+      <div
+        className="sc-progress"
+        role="progressbar"
+        aria-label={t('overview.progressAria', { value: progressValue, target: WEEKLY_TARGET_CYCLES })}
+        aria-valuemin={0}
+        aria-valuemax={progressMax}
+        aria-valuenow={Number(progressValue)}
+      >
+        <div className="sc-progressFill" style={{ width: `${progressPercent}%` }} />
+      </div>
+      <div className="sc-progressScale" aria-hidden="true">
+        {WEEKLY_PROGRESS_MARKS.map(mark => (
+          <span
+            key={mark}
+            className="sc-progressMark"
+            style={{ left: `${(mark / progressMax) * 100}%` }}
+          >
+            <span className="sc-progressMarkTick" />
+            <span className="sc-progressMarkLabel">{mark}</span>
+          </span>
+        ))}
+      </div>
+
+      <div className="sc-overviewFoot">
+        {stats.recordDays === 0 ? <p className="sc-notice">{t('overview.empty')}</p> : null}
+        {stats.recordDays > 0 && stats.cycleDays === 0 ? (
+          <div className="sc-inlineNotice">
+            <p className="sc-notice">{t('overview.noCycles', { n: stats.recordDays })}</p>
+            {onMissingSleep ? (
+              <button type="button" className="sc-link" onClick={onMissingSleep}>{t('action.addMissingSleep')}</button>
+            ) : null}
+          </div>
+        ) : null}
+        <p className="sc-footnote">{t('overview.scaleNote')}</p>
+      </div>
+    </section>
+  )
+}
+
+/* --------------------------------------------------------------------------
+ * Quote card and points
+ * ------------------------------------------------------------------------ */
+
+function TodayStrip({ t, today }) {
+  const day = Number(today.slice(8, 10))
+  const tuneIn = dailyTuningLine(today)
+  return (
+    <section className="sc-today" aria-label={t('today.aria')}>
+      <div className="sc-todayDate">
+        <div className="sc-todayEyebrow">{t('today.eyebrow')}</div>
+        <div className="sc-todayDateRow">
+          <span className="sc-todayDay" aria-hidden="true">{day}</span>
+          <div className="sc-todayDateMeta">
+            <time
+              className="sc-todayMonth"
+              dateTime={today}
+              aria-label={`${fullDate(today, t)} ${weekdayText(today, t)}`}
+            >
+              {monthYearText(today, t)}
+            </time>
+            <span className="sc-todayWeekday">{weekdayText(today, t)}</span>
+          </div>
+        </div>
+      </div>
+      <div className="sc-todayTune">
+        <div className="sc-todayTuneLabel">{t('today.tuneLabel')}</div>
+        <blockquote className="sc-todayTuneText" lang="zh-CN">{tuneIn}</blockquote>
+      </div>
+    </section>
+  )
+}
+
+function QuoteCard({ t, date, quote, onShare }) {
+  return (
+    <section className="sc-card sc-quoteCard" aria-label={t('quote.cardTitle')}>
+      <div className="sc-quoteTop">
+        <span className="sc-eyebrow">
+          <Icon name="quote" size={14} /> {t('quote.cardTitle')}
+        </span>
+        <span className="sc-muted">{t('quote.fromDate', { date: shortDate(date, t) })}</span>
+      </div>
+      <blockquote className="sc-quoteText" lang="zh-CN">{quote.text}</blockquote>
+      <div className="sc-quoteFooter">
+        <div className="sc-quoteSource">
+          <span>{t('quote.source')} · {quote.source}</span>
+          {quote.url ? (
+            <a href={quote.url} target="_blank" rel="noreferrer noopener">{t('action.viewSource')}</a>
+          ) : null}
+        </div>
+        <button type="button" className="sc-btn sc-btnSmall" onClick={onShare}>
+          <Icon name="share" size={14} />
+          {t('quote.share')}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+function QuoteEmpty({ t }) {
+  return (
+    <section className="sc-card sc-quoteEmpty" aria-label={t('quote.cardTitle')}>
+      <div className="sc-eyebrow">
+        <Icon name="quote" size={14} /> {t('quote.cardTitle')}
+      </div>
+      <p className="sc-help">{t('quote.empty')}</p>
+    </section>
+  )
+}
+
+function PointsCard({ t, points }) {
+  return (
+    <section className="sc-card sc-pointsCard">
+      <div className="sc-pointsTop">
+        <div>
+          <h2 className="sc-sectionTitle">{t('points.title')}</h2>
+          <p className="sc-help">{t('points.subtitle')}</p>
+        </div>
+        <div className="sc-pointsTotal">{points.total}</div>
+      </div>
+      <ul className="sc-pointsList">
+        <li><span>{t('points.record', { n: points.recordCount })}</span><span>{points.recordPoints}</span></li>
+        <li><span>{t('points.week', { n: points.weekReviewCount })}</span><span>{points.weekReviewPoints}</span></li>
+        <li><span>{t('points.stage', { n: points.stageReviewCount })}</span><span>{points.stageReviewPoints}</span></li>
+      </ul>
+      <p className="sc-footnote">{t('points.rule')}</p>
+    </section>
+  )
+}
+
+/* --------------------------------------------------------------------------
+ * Daily records
+ * ------------------------------------------------------------------------ */
+
+function RecordCard({ t, record, onEdit, onDelete }) {
+  const cycles = cycleOf(record)
+  const [detailsOpen, setDetailsOpen] = useState(false)
+  const detailsId = useId()
+  const windowInfo = nightWindow(record.bedtime, record.waketime)
+  const windowStart = windowInfo?.crossesMidnight ? addDays(record.date, -1) : record.date
+  const hasDetails = Boolean(record.sleepLog || record.dreamLog || record.note || record.factors.length)
+  return (
+    <li className="sc-record">
+      <div className="sc-recordTop">
+        <div className="sc-dateBlock">
+          <div className="sc-dateMain">{shortDate(record.date, t)}</div>
+          <div className="sc-dateSub">{weekdayText(record.date, t)}</div>
+        </div>
+
+        <div className="sc-recordGrid">
+          <div className="sc-mini">
+            <div className="sc-miniLabel">{t('records.timeLabel')}</div>
+            <div className="sc-miniValue">
+              {windowStart ? `${shortDate(windowStart, t)} ${record.bedtime} → ${shortDate(record.date, t)} ${record.waketime}` : `${record.bedtime} → ${record.waketime}`}
+            </div>
+          </div>
+          <div className="sc-mini">
+            <div className="sc-miniLabel">{t('records.sleepLabel')}</div>
+            {cycles === null ? (
+              <div className="sc-miniValue">{t('records.sleepMissing')}</div>
+            ) : (
+              <>
+                <div className="sc-sleepCycles">
+                  <span className="sc-sleepCyclesValue">{cycles.toFixed(1)}</span>
+                  <span className="sc-sleepCyclesUnit">{t('unit.cycles')}</span>
+                </div>
+                {record.sleepMinutes !== null ? (
+                  <div className="sc-sleepHours">{t('records.sleepHours', { n: sleepHoursText(record.sleepMinutes) })}</div>
+                ) : null}
+              </>
+            )}
+          </div>
+          <div className="sc-mini">
+            <div className="sc-miniLabel">{t('records.stateLabel')}</div>
+            <div className="sc-miniValue">{stateText(record.state, t)}</div>
+          </div>
+        </div>
+
+        <div className="sc-recordActions">
+          <button
+            type="button"
+            className="sc-iconBtn"
+            aria-label={t('records.editAria', { date: shortDate(record.date, t) })}
+            title={t('action.edit')}
+            onClick={() => onEdit(record)}
+          >
+            <Icon name="edit" />
+          </button>
+          <button
+            type="button"
+            className="sc-iconBtn sc-iconBtnDanger"
+            aria-label={t('records.deleteAria', { date: shortDate(record.date, t) })}
+            title={t('action.delete')}
+            onClick={() => onDelete(record.date)}
+          >
+            <Icon name="trash" />
+          </button>
+        </div>
+      </div>
+
+      {hasDetails ? (
+        <div className="sc-recordDetails">
+          <button
+            type="button"
+            className="sc-recordDetailsToggle"
+            aria-expanded={detailsOpen}
+            aria-controls={detailsId}
+            onClick={() => setDetailsOpen(open => !open)}
+          >
+            {t(detailsOpen ? 'records.detailsHide' : 'records.detailsShow')}
+            <Icon name={detailsOpen ? 'chevronUp' : 'chevronDown'} size={14} />
+          </button>
+          <div id={detailsId} className="sc-recordDetailsBody" hidden={!detailsOpen}>
+            <div className="sc-recordMeta">
+              <span className="sc-miniLabel">{t('records.factorsLabel')}</span>
+              <div className="sc-chips">
+                {record.factors.length === 0
+                  ? <span className="sc-muted">{t('records.noFactors')}</span>
+                  : record.factors.map(key => <span className="sc-chip" key={key}>{factorText(key, t)}</span>)}
+              </div>
+            </div>
+
+            {record.sleepLog ? (
+              <p className="sc-recordNote">
+                <span className="sc-recordNoteLabel">{t('records.sleepLogLabel')}</span>
+                {record.sleepLog}
+              </p>
+            ) : null}
+
+            {record.dreamLog ? (
+              <p className="sc-recordNote">
+                <span className="sc-recordNoteLabel">{t('records.dreamLogLabel')}</span>
+                {record.dreamLog}
+              </p>
+            ) : null}
+
+            {record.note ? (
+              <p className="sc-recordNote">
+                <span className="sc-recordNoteLabel">{t('records.noteLabel')}</span>
+                {record.note}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+    </li>
+  )
+}
+
+function RecordsSection({ t, records, onAdd, onEdit, onDelete }) {
+  const ordered = records.slice().sort((a, b) => b.date.localeCompare(a.date))
+  return (
+    <section className="sc-section sc-recordsSection">
+      <div className="sc-sectionHead">
+        <div className="sc-sectionHeading">
+          <h2 className="sc-sectionTitle">{t('records.title')}</h2>
+          {records.length > 0 ? <span className="sc-muted">{t('records.weekCount', { n: records.length })}</span> : null}
+        </div>
+        {onAdd ? (
+          <button type="button" className="sc-btn" onClick={onAdd}>
+            <Icon name="plus" /> {t('action.addRecord')}
+          </button>
+        ) : null}
+      </div>
+      {records.length > 0 ? <p className="sc-help sc-recordsCycleHint">{t('records.cycleHint')}</p> : null}
+
+      {records.length === 0 ? (
+        <div className="sc-empty">
+          <div className="sc-emptyIcon"><Icon name="moon" size={28} /></div>
+          <h3 className="sc-emptyTitle">{t('records.empty.title')}</h3>
+          <p className="sc-emptyBody">{t('records.empty.body')}</p>
+          {onAdd ? (
+            <button type="button" className="sc-btn sc-btnPrimary" onClick={onAdd}>
+              <Icon name="plus" /> {t('action.addFirst')}
+            </button>
+          ) : null}
+        </div>
+      ) : (
+        <ul className="sc-records">
+          {ordered.map(record => (
+            <RecordCard key={record.date} t={t} record={record} onEdit={onEdit} onDelete={onDelete} />
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+/* --------------------------------------------------------------------------
+ * Factor comparison
+ * ------------------------------------------------------------------------ */
+
+function FactorItem({ t, item }) {
+  return (
+    <div className="sc-factorItem">
+      <div className="sc-factorName">{factorText(item.key, t)}</div>
+      <div className="sc-factorLine">{t('factor.with', { n: item.withN, avg: item.withAvg.toFixed(1) })}</div>
+      <div className="sc-factorLine">{t('factor.without', { n: item.withoutN, avg: item.withoutAvg.toFixed(1) })}</div>
+      <div className="sc-factorDelta">{t('factor.diff', { diff: signed(item.diff) })}</div>
+    </div>
+  )
+}
+
+function FactorComparison({ t, analysis }) {
+  const thresholds = analysis.thresholds
+  const groups = [
+    ['favorable', analysis.favorable],
+    ['unfavorable', analysis.unfavorable],
+    ['unclear', analysis.unclear],
+  ]
+  return (
+    <div className="sc-factor">
+      <h3 className="sc-subTitle">{t('factor.title')}</h3>
+      <p className="sc-help">{t('factor.intro')}</p>
+      <p className="sc-help sc-factorRules">
+        {t('factor.threshold', { total: thresholds.total, group: thresholds.perGroup })}{' '}
+        {t('factor.deltaRule', { delta: thresholds.difference.toFixed(1) })}
+      </p>
+
+      {!analysis.hasEnoughNights ? (
+        <p className="sc-notice">{t('factor.insufficientTotal', { total: thresholds.total })}</p>
+      ) : analysis.items.length === 0 ? (
+        <p className="sc-notice">{t('factor.noFactors')}</p>
+      ) : (
+        <>
+          <p className="sc-muted sc-factorCount">{t('factor.nightsCount', { n: analysis.totalNights })}</p>
+          <div className="sc-factorGrid">
+            {groups.map(([status, list]) => (
+              <div className="sc-factorCol" data-status={status} key={status}>
+                <div className="sc-factorColHead">
+                  <span className="sc-factorDot" aria-hidden="true" />
+                  <span>{t(`factor.group.${status}`)}</span>
+                  <span className="sc-factorCountBubble">{list.length}</span>
+                </div>
+                {list.length === 0
+                  ? <p className="sc-factorNone">{t('factor.group.none')}</p>
+                  : list.map(item => <FactorItem key={item.key} t={t} item={item} />)}
+              </div>
+            ))}
+          </div>
+
+          {analysis.insufficient.length > 0 ? (
+            <div className="sc-factorInsufficient">
+              <div className="sc-factorSmallTitle">{t('factor.insufficient')}</div>
+              <div className="sc-chips">
+                {analysis.insufficient.map(item => (
+                  <span className="sc-chip" key={item.key}>
+                    {factorText(item.key, t)} · {t('factor.insufficientItem', { withN: item.withN, withoutN: item.withoutN })}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </>
+      )}
+
+      {analysis.hasEnoughNights ? <p className="sc-caveat">{t('factor.preliminary')}</p> : null}
+      <p className="sc-caveat">{t('factor.correlation')}</p>
+    </div>
+  )
+}
+
+/* --------------------------------------------------------------------------
+ * Review box, weekly summary, stage summary
+ * ------------------------------------------------------------------------ */
+
+function ReviewBox({ t, kind, review, canReview, onSave }) {
+  const [editing, setEditing] = useState(!review)
+  const [note, setNote] = useState(review?.note ?? '')
+
+  useEffect(() => {
+    setEditing(!review)
+    setNote(review?.note ?? '')
+  }, [review])
+
+  const points = kind === 'week' ? POINTS.weekReview : POINTS.stageReview
+  const title = t(kind === 'week' ? 'review.week.title' : 'review.stage.title')
+  const placeholder = t(kind === 'week' ? 'review.placeholder' : 'review.stagePlaceholder')
+
+  return (
+    <div className="sc-review">
+      <div className="sc-reviewHead">
+        <h3 className="sc-subTitle">{title}</h3>
+        {review ? <span className="sc-badge sc-badgeOK"><Icon name="check" size={12} />{t('review.done')}</span> : null}
+      </div>
+
+      {review && !editing ? (
+        <>
+          <p className="sc-reviewNote">{review.note ? review.note : t('review.noteHint')}</p>
+          <div className="sc-reviewFoot">
+            <span className="sc-muted">
+              {review.doneAt ? t('review.doneAt', { date: shortDate(todayISO(new Date(review.doneAt)), t) }) : ''}
+            </span>
+            <button
+              type="button"
+              className="sc-btn"
+              onClick={() => { setNote(review.note ?? ''); setEditing(true) }}
+            >
+              {t('action.editReview')}
+            </button>
+          </div>
+        </>
+      ) : !canReview ? (
+        <p className="sc-help">{t('review.needRecord')}</p>
+      ) : (
+        <>
+          <label className="sc-field">
+            <span className="sc-label">{t('review.noteLabel')}</span>
+            <textarea
+              className="sc-textarea"
+              rows={3}
+              value={note}
+              placeholder={placeholder}
+              maxLength={1000}
+              onChange={(event) => setNote(event.target.value)}
+            />
+          </label>
+          <div className="sc-reviewFoot">
+            <span className="sc-muted">{t('review.noteHint')}</span>
+            <div className="sc-reviewButtons">
+              {review ? (
+                <button
+                  type="button"
+                  className="sc-btn"
+                  onClick={() => { setNote(review.note ?? ''); setEditing(false) }}
+                >
+                  {t('action.cancel')}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="sc-btn sc-btnPrimary"
+                onClick={() => { onSave(note); setEditing(false) }}
+              >
+                {review ? t('action.saveReview') : t('action.completeReview')}
+                <span className="sc-pointsHint">+{points}</span>
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+function WeeklyReport({ t, week, analysis, review, isCurrent, onSaveReview }) {
+  const stats = week.stats
+  const paragraphs = []
+  if (stats.recordDays === 0) {
+    paragraphs.push(t('weekReport.empty'))
+  } else if (stats.cycleDays === 0) {
+    paragraphs.push(t('weekReport.noCycles', { days: stats.recordDays }))
+  } else {
+    paragraphs.push(t(isCurrent ? 'weekReport.summaryInProgress' : 'weekReport.summary', {
+      days: stats.recordDays,
+      cycleDays: stats.cycleDays,
+      total: stats.totalCycles.toFixed(1),
+      average: stats.averageCycles.toFixed(1),
+      percent: Math.round(stats.progressPercent),
+    }))
+    if (isCurrent) {
+      paragraphs.push(t('weekReport.inProgress'))
+    } else {
+      paragraphs.push(stats.met
+        ? t('weekReport.met', { extra: stats.surplus.toFixed(1) })
+        : t('weekReport.gap', { gap: stats.gap.toFixed(1) }))
+    }
+    if (stats.recordDays < 7) paragraphs.push(t('weekReport.partial', { n: stats.recordDays }))
+  }
+
+  return (
+    <section className="sc-card sc-report">
+      <div className="sc-sectionHead">
+        <div className="sc-sectionHeading">
+          <h2 className="sc-sectionTitle">{t('report.week.title')}</h2>
+          {week.records.length > 0 ? (
+            <span className="sc-muted">{t('report.weekCount', { n: week.records.length })}</span>
+          ) : null}
+        </div>
+      </div>
+      {paragraphs.map((text, index) => <p className="sc-reportText" key={index}>{text}</p>)}
+      <FactorComparison t={t} analysis={analysis} />
+      <ReviewBox key={week.weekStart} t={t} kind="week" review={review} canReview={stats.recordDays > 0} onSave={onSaveReview} />
+    </section>
+  )
+}
+
+function StageSection({ t, stage, analysis, review, currentWeek, weeklyReviews, onSaveReview }) {
+  const stats = stage.stats
+  const isCurrent = stage.weeks.some(week => week.weekStart === currentWeek)
+
+  if (!stageReportReady(stage)) {
+    return (
+      <section className="sc-card sc-report sc-stage">
+        <div className="sc-sectionHead">
+          <div className="sc-sectionHeading">
+            <h2 className="sc-sectionTitle">{t('report.stage.title')}</h2>
+          </div>
+          <span className="sc-badge">{isCurrent ? t('stage.inProgress') : t('stage.ended')}</span>
+        </div>
+        <p className="sc-help">{rangeText(stage.start, stage.end, t)} · {t('stage.meta')}</p>
+        <div className="sc-empty sc-stageEmpty">
+          <div className="sc-emptyIcon"><Icon name="moon" size={28} /></div>
+          <h3 className="sc-emptyTitle">{t('stage.earlyTitle')}</h3>
+          <p className="sc-emptyBody">{t('stage.earlyBody')}</p>
+        </div>
+      </section>
+    )
+  }
+
+  const paragraphs = []
+  if (stats.recordDays === 0) {
+    paragraphs.push(t('stage.summaryEmpty'))
+  } else if (stats.cycleDays === 0) {
+    paragraphs.push(t('stage.noCycles', { days: stats.recordDays }))
+  } else {
+    paragraphs.push(t(isCurrent ? 'stage.summaryInProgress' : 'stage.summary', {
+      days: stats.recordDays,
+      cycleDays: stats.cycleDays,
+      total: stats.totalCycles.toFixed(1),
+      average: stats.averageCycles.toFixed(1),
+      percent: Math.round(stats.progressPercent),
+    }))
+    if (isCurrent) {
+      paragraphs.push(t('stage.inProgressNote'))
+    } else {
+      paragraphs.push(stats.met
+        ? t('stage.met', { extra: stats.surplus.toFixed(1) })
+        : t('stage.gap', { gap: stats.gap.toFixed(1) }))
+      if (stats.recordDays < 21) paragraphs.push(t('stage.partial', { n: stats.recordDays }))
+    }
+  }
+  paragraphs.push(t('stage.reviewedWeeks', { n: stage.reviewedWeeks }))
+  const weeklyNotes = stage.weeks
+    .map((week, index) => ({ week, index, review: weeklyReviews?.[weekReviewKey(week.weekStart)] ?? null }))
+    .filter(item => item.review && item.review.note)
+
+  return (
+    <section className="sc-card sc-report sc-stage">
+      <div className="sc-sectionHead">
+        <div className="sc-sectionHeading">
+          <h2 className="sc-sectionTitle">{t('report.stage.title')}</h2>
+          {stage.records.length > 0 ? (
+            <span className="sc-muted">{t('report.stageCount', { n: stage.records.length })}</span>
+          ) : null}
+        </div>
+        <span className="sc-badge">{isCurrent ? t('stage.inProgress') : t('stage.ended')}</span>
+      </div>
+      <p className="sc-help">{rangeText(stage.start, stage.end, t)} · {t('stage.meta')}</p>
+
+      <div className="sc-metrics">
+        <Metric
+          t={t}
+          label={t('stage.total')}
+          value={stats.cycleDays > 0 ? stats.totalCycles.toFixed(1) : t('overview.none')}
+          unit={t('unit.cycles')}
+          note={stats.cycleDays > 0 ? t('overview.totalNote', { n: stats.cycleDays }) : undefined}
+        />
+        <Metric
+          t={t}
+          label={t('stage.avg')}
+          value={stats.averageCycles === null ? t('overview.none') : stats.averageCycles.toFixed(1)}
+          unit={t('unit.cycles')}
+          note={stats.averageCycles === null ? undefined : t('overview.avgNote', { n: stats.cycleDays })}
+        />
+        <Metric t={t} label={t('stage.days')} value={String(stats.recordDays)} unit={t('unit.days')} note={t('overview.daysNote', { n: stats.cycleDays })} />
+        <Metric
+          t={t}
+          label={t('stage.goal')}
+          value={isCurrent ? t('stage.goalInProgress') : stats.cycleDays > 0 ? `${Math.round(stats.progressPercent)}%` : t('overview.none')}
+          note={isCurrent ? t('stage.goalNoteInProgress') : t('stage.goalNote')}
+        />
+      </div>
+
+      {paragraphs.map((text, index) => <p className="sc-reportText" key={index}>{text}</p>)}
+      <div className="sc-stageWeeks">
+        <h3 className="sc-subTitle">{t('stage.weekBreakdown')}</h3>
+        <ul className="sc-stageWeekList">
+          {stage.weeks.map((week, index) => {
+            const weekReviewed = Boolean(weeklyReviews?.[weekReviewKey(week.weekStart)])
+            return (
+              <li className="sc-stageWeek" key={week.weekStart}>
+                <div className="sc-stageWeekHead">
+                  <span className="sc-stageWeekName">{t('stage.weekIndex', { n: index + 1 })}</span>
+                  {weekReviewed ? <span className="sc-badge sc-badgeOK"><Icon name="check" size={12} />{t('review.done')}</span> : null}
+                </div>
+                <div className="sc-stageWeekRange">{rangeText(week.weekStart, week.weekEnd, t)}</div>
+                <div className="sc-stageWeekNumbers">
+                  {week.cycleDays > 0
+                    ? t('stage.weekTotals', { total: week.totalCycles.toFixed(1), days: week.recordDays })
+                    : week.recordDays > 0
+                      ? t('stage.weekNoCycles', { days: week.recordDays })
+                      : t('stage.weekEmpty')}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+      {weeklyNotes.length > 0 ? (
+        <div className="sc-weeklyNotes">
+          <h3 className="sc-subTitle">{t('stage.weeklyNotesTitle')}</h3>
+          {weeklyNotes.map(({ week, index, review: weeklyReview }) => (
+            <div className="sc-weeklyNote" key={week.weekStart}>
+              <div className="sc-miniLabel">{t('stage.weekNoteLabel', { n: index + 1 })}</div>
+              <p>{weeklyReview.note}</p>
+            </div>
+          ))}
+        </div>
+      ) : null}
+      <FactorComparison t={t} analysis={analysis} />
+      <ReviewBox key={stage.start} t={t} kind="stage" review={review} canReview={stats.recordDays > 0} onSave={onSaveReview} />
+    </section>
+  )
+}
+
+/* --------------------------------------------------------------------------
+ * Import placeholder, footer
+ * ------------------------------------------------------------------------ */
+
+function ImportSection({ t }) {
+  return (
+    <section className="sc-card sc-import">
+      <div className="sc-sectionHead">
+        <h2 className="sc-sectionTitle">{t('import.title')}</h2>
+      </div>
+      <div className="sc-importGrid">
+        <div className="sc-importRow">
+          <div>
+            <div className="sc-importName">{t('import.manual')}</div>
+            <p className="sc-help">{t('import.manualDesc')}</p>
+          </div>
+          <span className="sc-badge sc-badgeOK"><Icon name="check" size={12} />{t('import.current')}</span>
+        </div>
+        <div className="sc-importRow sc-importReserved">
+          <div>
+            <div className="sc-importName">
+              {t('import.apple')} <span className="sc-badge">{t('import.reserved')}</span>
+            </div>
+            <p className="sc-help">{t('import.appleDesc')}</p>
+          </div>
+          <button type="button" className="sc-btn" disabled>{t('import.disabledButton')}</button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* --------------------------------------------------------------------------
+ * Dialogs: record form, delete confirmation, quote reward
+ * ------------------------------------------------------------------------ */
+
+function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClose }) {
+  const editing = mode === 'edit'
+  const [date, setDate] = useState(initial.date ?? todayISO())
+  const [bedtime, setBedtime] = useState(initial.bedtime ?? '')
+  const [wakeTime, setWakeTime] = useState(initial.waketime ?? '')
+  const [sleepText, setSleepText] = useState(
+    initial.sleepMinutes === null || initial.sleepMinutes === undefined
+      ? ''
+      : (initial.sleepMinutes / CYCLE_MINUTES).toFixed(1),
+  )
+  const [sleepTouched, setSleepTouched] = useState(initial.sleepMinutes !== null && initial.sleepMinutes !== undefined)
+  const [stateId, setStateId] = useState(initial.state ?? '')
+  const [factors, setFactors] = useState(Array.isArray(initial.factors) ? initial.factors : [])
+  const [sleepLog, setSleepLog] = useState(initial.sleepLog ?? '')
+  const [dreamLog, setDreamLog] = useState(initial.dreamLog ?? '')
+  const [note, setNote] = useState(initial.note ?? '')
+  const [customText, setCustomText] = useState('')
+  const [errors, setErrors] = useState({})
+  const [factorError, setFactorError] = useState('')
+  const dateRef = useRef(null)
+  const bedtimeRef = useRef(null)
+  const sleepRef = useRef(null)
+  const stateGroupRef = useRef(null)
+
+  const sleepTrimmed = sleepText.trim()
+  const sleepValue = sleepTrimmed === '' ? null : Number(sleepTrimmed)
+  const sleepValid = sleepTrimmed === '' || (
+    sleepValue !== null
+    && Number.isFinite(sleepValue)
+    && sleepValue >= 0.5
+    && sleepValue <= MAX_SLEEP_CYCLES
+    && Number.isInteger(sleepValue * 2)
+  )
+  const sleepMinutes = sleepValid && sleepValue !== null ? Math.round(sleepValue * CYCLE_MINUTES) : null
+  const windowInfo = nightWindow(bedtime, wakeTime)
+  const defaultCycles = defaultSleepCycles(bedtime, wakeTime)
+  const defaultSleepText = defaultCycles === null ? '' : defaultCycles.toFixed(1)
+  const maxSleepCycles = maxSleepCyclesForWindow(bedtime, wakeTime)
+  const windowPreview = windowInfo && windowInfo.durationMinutes > 0 && isValidISODate(date)
+    ? t(windowInfo.crossesMidnight ? 'form.windowPreview' : 'form.windowPreviewSameDay', {
+        start: shortDate(windowInfo.crossesMidnight ? addDays(date, -1) : date, t),
+        bedtime,
+        end: shortDate(date, t),
+        waketime: wakeTime,
+        duration: durationText(windowInfo.durationMinutes, t),
+      })
+    : null
+  const sleepOverWindowMessage = sleepValid && sleepMinutes !== null && maxSleepCycles !== null
+    && sleepMinutes > maxSleepCycles * CYCLE_MINUTES
+    ? t('form.sleepOverWindow', { duration: durationText(windowInfo.durationMinutes, t) })
+    : ''
+  const sleepErrorText = errors.sleep || sleepOverWindowMessage
+  const timeErrorText = errors.time || (isValidTime(bedtime) && isValidTime(wakeTime) && windowInfo?.durationMinutes === 0 ? t('form.sameTime') : '')
+  const customFactors = factors.filter(key => key.startsWith(CUSTOM_FACTOR_PREFIX))
+  const dateAlreadyTaken = !editing && isValidISODate(date) && date <= today && Boolean(existingRecords[date])
+  const sleepStepperBase = sleepValid && sleepValue !== null ? sleepValue : null
+  const sleepStepLimit = maxSleepCycles ?? MAX_SLEEP_CYCLES
+  const canStepSleepUp = sleepStepperBase === null || sleepStepperBase < sleepStepLimit
+  const canStepSleepDown = sleepStepperBase !== null && sleepStepperBase > 0.5
+
+  function toggleFactor(key) {
+    setFactors(current => current.includes(key) ? current.filter(item => item !== key) : [...current, key])
+  }
+
+  function addCustomFactor() {
+    const text = customText.trim()
+    if (!text) return
+    if (text.length > MAX_CUSTOM_FACTOR_LENGTH) {
+      setFactorError(t('form.factorInvalid'))
+      return
+    }
+    const key = `${CUSTOM_FACTOR_PREFIX}${text}`
+    if (factors.includes(key)) {
+      setFactorError(t('form.factorDuplicate'))
+      return
+    }
+    setFactors(current => [...current, key])
+    setCustomText('')
+    setFactorError('')
+  }
+
+  function removeCustomFactor(key) {
+    setFactors(current => current.filter(item => item !== key))
+  }
+
+  function submit(event) {
+    event.preventDefault()
+    const nextErrors = {}
+    if (!isValidISODate(date)) nextErrors.date = t('form.dateRequired')
+    else if (!editing && date > today) nextErrors.date = t('form.dateFuture')
+    else if (!editing && existingRecords[date]) nextErrors.date = t('form.dateTaken')
+    if (!isValidTime(bedtime) || !isValidTime(wakeTime)) nextErrors.time = t('form.timeRequired')
+    else if (windowInfo && windowInfo.durationMinutes === 0) nextErrors.time = t('form.sameTime')
+    if (!sleepValid) nextErrors.sleep = t('form.sleepInvalid')
+    else if (sleepOverWindowMessage) nextErrors.sleep = sleepOverWindowMessage
+    if (!STATE_IDS.includes(stateId)) nextErrors.state = t('form.stateRequired')
+    if (sleepLog.trim().length > MAX_LOG_LENGTH) nextErrors.sleepLog = t('form.sleepLogMax')
+    if (dreamLog.trim().length > MAX_LOG_LENGTH) nextErrors.dreamLog = t('form.dreamLogMax')
+    if (note.trim().length > 200) nextErrors.note = t('form.noteMax')
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0) {
+      if (nextErrors.date) dateRef.current?.focus()
+      else if (nextErrors.time) bedtimeRef.current?.focus()
+      else if (nextErrors.sleep) sleepRef.current?.focus()
+      else if (nextErrors.state) stateGroupRef.current?.querySelector('[role="radio"][tabindex="0"]')?.focus()
+      return
+    }
+
+    onSave({
+      date,
+      bedtime,
+      waketime: wakeTime,
+      sleepMinutes,
+      state: stateId,
+      factors,
+      sleepLog: sleepLog.trim(),
+      dreamLog: dreamLog.trim(),
+      note: note.trim(),
+    })
+  }
+
+  function handleStateKeyDown(event, index) {
+    let nextIndex = null
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIndex = (index + 1) % STATE_IDS.length
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIndex = (index - 1 + STATE_IDS.length) % STATE_IDS.length
+    else if (event.key === 'Home') nextIndex = 0
+    else if (event.key === 'End') nextIndex = STATE_IDS.length - 1
+    if (nextIndex === null) return
+    event.preventDefault()
+    setStateId(STATE_IDS[nextIndex])
+    clearError('state')
+    event.currentTarget.parentElement?.querySelectorAll('[role="radio"]')[nextIndex]?.focus()
+  }
+
+  function clearError(key) {
+    setErrors(current => {
+      if (!(key in current)) return current
+      const next = { ...current }
+      delete next[key]
+      return next
+    })
+  }
+
+  function updateDefaultSleep(nextBedtime, nextWakeTime) {
+    if (sleepTouched) return
+    const nextDefault = defaultSleepCycles(nextBedtime, nextWakeTime)
+    setSleepText(nextDefault === null ? '' : nextDefault.toFixed(1))
+  }
+
+  function handleBedtimeChange(event) {
+    const next = event.target.value
+    setBedtime(next)
+    clearError('time')
+    clearError('sleep')
+    updateDefaultSleep(next, wakeTime)
+  }
+
+  function handleWakeTimeChange(event) {
+    const next = event.target.value
+    setWakeTime(next)
+    clearError('time')
+    clearError('sleep')
+    updateDefaultSleep(bedtime, next)
+  }
+
+  function applyDefaultSleep() {
+    setSleepText(defaultSleepText)
+    setSleepTouched(false)
+    clearError('sleep')
+  }
+
+  function stepSleep(delta) {
+    const current = sleepValid && sleepValue !== null ? sleepValue : null
+    let next
+    if (current === null) {
+      if (delta < 0) return
+      next = 0.5
+    } else {
+      next = Math.min(sleepStepLimit, Math.max(0.5, Math.round((current + delta) * 2) / 2))
+    }
+    if (next === current) return
+    setSleepText(next.toFixed(1))
+    setSleepTouched(true)
+    clearError('sleep')
+  }
+
+  return (
+    <Dialog t={t} title={editing ? t('form.editTitle') : t('form.newTitle')} onClose={onClose}>
+      <form className="sc-dialogForm" onSubmit={submit} noValidate>
+        <div className="sc-dialogBody">
+          <div className="sc-formGrid">
+            <label className="sc-field">
+              <span className="sc-label">{t('form.date')}</span>
+              <input
+                ref={dateRef}
+                className="sc-input"
+                type="date"
+                value={date}
+                disabled={editing}
+                max={editing ? undefined : today}
+                aria-invalid={errors.date || dateAlreadyTaken ? 'true' : undefined}
+                aria-describedby={errors.date ? 'sc-date-error sc-date-hint' : dateAlreadyTaken ? 'sc-date-taken sc-date-hint' : 'sc-date-hint'}
+                autoFocus={!editing}
+                onChange={(event) => { setDate(event.target.value); clearError('date') }}
+              />
+              {errors.date ? <span id="sc-date-error" className="sc-errorText" role="alert">{errors.date}</span> : null}
+              {!errors.date && dateAlreadyTaken ? <span id="sc-date-taken" className="sc-errorText">{t('form.dateTaken')}</span> : null}
+              <span id="sc-date-hint" className="sc-hintText">{t('form.dateHint')}</span>
+              {editing ? <span className="sc-hintText">{t('form.dateFixed')}</span> : null}
+            </label>
+
+            <label className="sc-field">
+              <span className="sc-label">{t('form.bedtime')}</span>
+              <input
+                ref={bedtimeRef}
+                className="sc-input"
+                type="time"
+                value={bedtime}
+                aria-invalid={timeErrorText ? 'true' : undefined}
+                aria-describedby={[timeErrorText ? 'sc-time-error' : null, windowPreview ? 'sc-window-preview' : null].filter(Boolean).join(' ') || undefined}
+                onChange={handleBedtimeChange}
+              />
+            </label>
+
+            <label className="sc-field">
+              <span className="sc-label">{t('form.waketime')}</span>
+              <input
+                className="sc-input"
+                type="time"
+                value={wakeTime}
+                aria-invalid={timeErrorText ? 'true' : undefined}
+                aria-describedby={[timeErrorText ? 'sc-time-error' : null, windowPreview ? 'sc-window-preview' : null].filter(Boolean).join(' ') || undefined}
+                onChange={handleWakeTimeChange}
+              />
+            </label>
+
+            {timeErrorText ? <span id="sc-time-error" className="sc-errorText sc-fieldWide" role="alert">{timeErrorText}</span> : null}
+            {windowPreview ? <span id="sc-window-preview" className="sc-hintText sc-fieldWide sc-windowPreview">{windowPreview}</span> : null}
+
+            <div className="sc-field">
+              <label className="sc-label" htmlFor="sc-sleep-input">{t('form.sleep')}</label>
+              <div className="sc-inputWithUnit">
+                <div className="sc-cycleStepper">
+                  <input
+                    id="sc-sleep-input"
+                    ref={sleepRef}
+                    className="sc-input"
+                    type="number"
+                    inputMode="decimal"
+                    min={0.5}
+                    max={MAX_SLEEP_CYCLES}
+                    step={0.5}
+                    value={sleepText}
+                    placeholder={t('form.sleepPlaceholder')}
+                    aria-invalid={sleepErrorText ? 'true' : undefined}
+                    aria-describedby={sleepErrorText ? 'sc-sleep-error sc-sleep-help' : 'sc-sleep-help'}
+                    onChange={(event) => { setSleepText(event.target.value); setSleepTouched(true); clearError('sleep') }}
+                  />
+                  <div className="sc-stepperBtns" role="group" aria-label={t('form.sleepStepGroup')}>
+                    <button
+                      type="button"
+                      className="sc-stepBtn"
+                      aria-label={t('form.sleepStepUp')}
+                      title={t('form.sleepStepUp')}
+                      aria-controls="sc-sleep-input"
+                      disabled={!canStepSleepUp}
+                      onClick={() => stepSleep(0.5)}
+                    >
+                      <Icon name="chevronUp" size={12} />
+                    </button>
+                    <button
+                      type="button"
+                      className="sc-stepBtn"
+                      aria-label={t('form.sleepStepDown')}
+                      title={t('form.sleepStepDown')}
+                      aria-controls="sc-sleep-input"
+                      disabled={!canStepSleepDown}
+                      onClick={() => stepSleep(-0.5)}
+                    >
+                      <Icon name="chevronDown" size={12} />
+                    </button>
+                  </div>
+                </div>
+                <span className="sc-unitLabel">{t('form.sleepUnit')}</span>
+              </div>
+              <span id="sc-sleep-step-status" className="sc-srOnly" aria-live="polite">
+                {sleepValid && sleepValue !== null ? t('form.sleepCurrent', { n: sleepValue.toFixed(1) }) : ''}
+              </span>
+              {sleepErrorText ? <span id="sc-sleep-error" className="sc-errorText" role="alert">{sleepErrorText}</span> : null}
+              <span id="sc-sleep-help" className="sc-hintText">{t('form.sleepHelp')}</span>
+              {sleepValid && sleepMinutes !== null
+                ? <span className="sc-hintText sc-hintAccent">{t('form.sleepPreview', { n: sleepHoursText(sleepMinutes) })}</span>
+                : null}
+              {defaultCycles !== null && sleepTouched && sleepText !== defaultSleepText
+                ? (
+                  <button type="button" className="sc-link sc-recalcBtn" onClick={applyDefaultSleep}>
+                    {t('form.sleepRecalc')}
+                  </button>
+                )
+                : null}
+            </div>
+
+            <div className="sc-field sc-fieldWide">
+              <span className="sc-label">{t('form.state')}</span>
+              <span className="sc-hintText">{t('form.stateHint')}</span>
+              <div ref={stateGroupRef} className="sc-choiceGrid" role="radiogroup" aria-label={t('form.state')} aria-describedby={errors.state ? 'sc-state-error' : undefined}>
+                {STATE_IDS.map((id, index) => (
+                  <button
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={stateId === id}
+                    tabIndex={stateId === id || (!STATE_IDS.includes(stateId) && index === 0) ? 0 : -1}
+                    className="sc-choice"
+                    onClick={() => { setStateId(id); clearError('state') }}
+                    onKeyDown={(event) => handleStateKeyDown(event, index)}
+                  >
+                    {t(`state.${id}`)}
+                  </button>
+                ))}
+              </div>
+              {errors.state ? <span id="sc-state-error" className="sc-errorText" role="alert">{errors.state}</span> : null}
+            </div>
+
+            <div className="sc-field sc-fieldWide">
+              <span className="sc-label">{t('form.factors')}</span>
+              <span className="sc-hintText">{t('form.factorsHint')}</span>
+              <div className="sc-choiceGrid">
+                {FACTOR_IDS.map(id => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={factors.includes(id)}
+                    className="sc-factorToggle"
+                    onClick={() => toggleFactor(id)}
+                  >
+                    {t(`factor.${id}`)}
+                  </button>
+                ))}
+              </div>
+              {customFactors.length > 0 ? (
+                <div className="sc-chips sc-customChips">
+                  {customFactors.map(key => (
+                    <span className="sc-chip sc-chipAccent" key={key}>
+                      {factorText(key, t)}
+                      <button
+                        type="button"
+                        className="sc-chipRemove"
+                        aria-label={t('form.removeFactor', { name: factorText(key, t) })}
+                        onClick={() => removeCustomFactor(key)}
+                      >
+                        <Icon name="x" size={12} />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+              <div className="sc-customRow">
+                <input
+                  className="sc-input"
+                  type="text"
+                  value={customText}
+                  placeholder={t('form.customPlaceholder')}
+                  aria-label={t('form.customAria')}
+                  maxLength={MAX_CUSTOM_FACTOR_LENGTH + 1}
+                  onChange={(event) => { setCustomText(event.target.value); setFactorError('') }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') { event.preventDefault(); addCustomFactor() }
+                  }}
+                />
+                <button type="button" className="sc-btn" onClick={addCustomFactor}>{t('action.addFactor')}</button>
+              </div>
+              {factorError ? <span className="sc-errorText" role="alert">{factorError}</span> : null}
+            </div>
+
+            <label className="sc-field sc-fieldWide">
+              <span className="sc-label">{t('form.sleepLog')}</span>
+              <textarea
+                className="sc-textarea"
+                rows={2}
+                value={sleepLog}
+                placeholder={t('form.sleepLogPlaceholder')}
+                maxLength={MAX_LOG_LENGTH}
+                aria-invalid={errors.sleepLog ? 'true' : undefined}
+                onChange={(event) => { setSleepLog(event.target.value); clearError('sleepLog') }}
+              />
+              {errors.sleepLog ? <span className="sc-errorText" role="alert">{errors.sleepLog}</span> : null}
+            </label>
+
+            <label className="sc-field sc-fieldWide">
+              <span className="sc-label">{t('form.dreamLog')}</span>
+              <textarea
+                className="sc-textarea"
+                rows={2}
+                value={dreamLog}
+                placeholder={t('form.dreamLogPlaceholder')}
+                maxLength={MAX_LOG_LENGTH}
+                aria-invalid={errors.dreamLog ? 'true' : undefined}
+                onChange={(event) => { setDreamLog(event.target.value); clearError('dreamLog') }}
+              />
+              {errors.dreamLog ? <span className="sc-errorText" role="alert">{errors.dreamLog}</span> : null}
+            </label>
+
+            <label className="sc-field sc-fieldWide">
+              <span className="sc-label">{t('form.note')}</span>
+              <textarea
+                className="sc-textarea"
+                rows={3}
+                value={note}
+                placeholder={t('form.notePlaceholder')}
+                maxLength={200}
+                onChange={(event) => { setNote(event.target.value); clearError('note') }}
+              />
+              {errors.note ? <span className="sc-errorText" role="alert">{errors.note}</span> : null}
+            </label>
+          </div>
+        </div>
+
+        <div className="sc-dialogActions">
+          <button type="button" className="sc-btn" onClick={onClose}>{t('action.cancel')}</button>
+          <button type="submit" className="sc-btn sc-btnPrimary">{t('action.save')}</button>
+        </div>
+      </form>
+    </Dialog>
+  )
+}
+
+function ConfirmDialog({ t, date, onConfirm, onClose }) {
+  const label = shortDate(date, t)
+  return (
+    <Dialog t={t} title={t('records.deleteTitle')} onClose={onClose}>
+      <div className="sc-dialogBody">
+        <p className="sc-confirmText">{t('records.deleteBody', { date: label })}</p>
+        <div className="sc-dialogActions sc-dialogActionsInBody">
+          <button type="button" className="sc-btn" onClick={onClose}>{t('action.cancel')}</button>
+          <button type="button" className="sc-btn sc-btnDangerSolid" onClick={onConfirm}>{t('action.confirmDelete')}</button>
+        </div>
+      </div>
+    </Dialog>
+  )
+}
+
+function QuoteDialog({ t, date, quote, onShare, onClose }) {
+  return (
+    <Dialog t={t} title={t('quote.afterSaveTitle')} onClose={onClose}>
+      <div className="sc-dialogBody">
+        <p className="sc-help">{t('quote.afterSaveBody')}</p>
+        <div className="sc-quoteDialog">
+          <blockquote className="sc-quoteLarge" lang="zh-CN">{quote.text}</blockquote>
+          <div className="sc-quoteSource">
+            <span>{t('quote.source')} · {quote.source}</span>
+            {quote.url ? (
+              <a href={quote.url} target="_blank" rel="noreferrer noopener">{t('action.viewSource')}</a>
+            ) : null}
+          </div>
+          <p className="sc-quoteMorning">{t('quote.morningHint')}</p>
+        </div>
+        <div className="sc-dialogActions sc-dialogActionsInBody">
+          <button type="button" className="sc-btn" onClick={onShare}>
+            <Icon name="share" size={14} />
+            {t('quote.share')}
+          </button>
+          <button type="button" className="sc-btn sc-btnPrimary" onClick={onClose}>{t('action.gotIt')}</button>
+        </div>
+      </div>
+    </Dialog>
+  )
+}
+
+async function copyTextToClipboard(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return
+    } catch {
+      // Fall through to the legacy path below.
+    }
+  }
+  const area = document.createElement('textarea')
+  area.value = text
+  area.setAttribute('readonly', '')
+  area.style.position = 'fixed'
+  area.style.left = '-9999px'
+  area.style.top = '0'
+  document.body.appendChild(area)
+  area.select()
+  const copied = document.execCommand('copy')
+  area.remove()
+  if (!copied) throw new Error('Clipboard copy was not available')
+}
+
+function ShareDialog({ t, date, quote, onClose }) {
+  const canvasRef = useRef(null)
+  const [feedback, setFeedback] = useState(null)
+  const [canvasFailed, setCanvasFailed] = useState(false)
+  const dateText = monthDayText(date, t)
+  const weekday = weekdayText(date, t)
+  const yearText = date.slice(0, 4)
+  const shareText = `${dateText} · ${weekday}\n\n「${quote.text}」\n—— ${quote.source}\n\n${t('share.cardBrand')}｜${t('share.cardTagline')}`
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    let cancelled = false
+    async function draw() {
+      let codeImage = null
+      if (MINI_PROGRAM_CODE_URL) {
+        try {
+          codeImage = await loadShareImage(MINI_PROGRAM_CODE_URL)
+        } catch {
+          // A failed image must not prevent the rest of the share card.
+          codeImage = null
+        }
+      }
+      if (cancelled) return
+      try {
+        const drawn = drawShareCard(canvas, {
+          quote,
+          dateText,
+          weekdayText: weekday,
+          yearText,
+          brand: t('share.cardBrand'),
+          tagline: t('share.cardTagline'),
+          miniProgram: {
+            image: codeImage,
+            label: t('share.qrLabel'),
+            placeholder: t('share.qrPlaceholder'),
+            placeholderHint: t('share.qrPlaceholderHint'),
+            caption: t('share.qrCaption'),
+          },
+        })
+        setCanvasFailed(!drawn)
+      } catch {
+        setCanvasFailed(true)
+      }
+    }
+    draw()
+    // The dialog is remounted per share, so one draw is enough.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => { cancelled = true }
+  }, [])
+
+  async function handleCopy() {
+    try {
+      await copyTextToClipboard(shareText)
+      setFeedback({ text: t('share.copied'), kind: 'ok' })
+    } catch {
+      setFeedback({ text: t('share.copyError'), kind: 'error' })
+    }
+  }
+
+  function triggerDownload(url) {
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = `sleep-cycle-${date}.png`
+    document.body.appendChild(anchor)
+    anchor.click()
+    anchor.remove()
+  }
+
+  function handleSaveImage() {
+    const canvas = canvasRef.current
+    if (!canvas || canvasFailed) {
+      setFeedback({ text: t('share.imageError'), kind: 'error' })
+      return
+    }
+    try {
+      if (typeof canvas.toBlob === 'function') {
+        canvas.toBlob((blob) => {
+          if (!blob) {
+            setFeedback({ text: t('share.imageError'), kind: 'error' })
+            return
+          }
+          const url = URL.createObjectURL(blob)
+          triggerDownload(url)
+          setTimeout(() => URL.revokeObjectURL(url), 1500)
+          setFeedback({ text: t('share.imageSaved'), kind: 'ok' })
+        }, 'image/png')
+      } else {
+        triggerDownload(canvas.toDataURL('image/png'))
+        setFeedback({ text: t('share.imageSaved'), kind: 'ok' })
+      }
+    } catch {
+      setFeedback({ text: t('share.imageError'), kind: 'error' })
+    }
+  }
+
+  return (
+    <Dialog t={t} title={t('share.title')} onClose={onClose} className="sc-dialogWide">
+      <div className="sc-dialogBody sc-shareDialog">
+        <p className="sc-help">{t('share.subtitle')}</p>
+        <div className="sc-shareLayout">
+          <div className="sc-sharePreview">
+            <canvas
+              ref={canvasRef}
+              className="sc-shareCanvas"
+              role="img"
+              aria-label={t('share.previewLabel')}
+            />
+            <div className="sc-shareHint">{t('share.imageHint')}</div>
+          </div>
+          <div className="sc-shareSide">
+            <div className="sc-shareActions">
+              <button type="button" className="sc-btn sc-btnPrimary" onClick={handleCopy}>
+                <Icon name="copy" size={15} />
+                {t('share.copy')}
+              </button>
+              <button type="button" className="sc-btn" onClick={handleSaveImage}>
+                <Icon name="download" size={15} />
+                {t('share.saveImage')}
+              </button>
+            </div>
+            {feedback ? (
+              <p className={feedback.kind === 'error' ? 'sc-shareFeedback sc-shareFeedbackError' : 'sc-shareFeedback'} role="status">
+                {feedback.text}
+              </p>
+            ) : null}
+          </div>
+        </div>
+        <div className="sc-dialogActions sc-dialogActionsInBody">
+          <button type="button" className="sc-btn" onClick={onClose}>{t('action.close')}</button>
+        </div>
+      </div>
+    </Dialog>
+  )
+}
+
+/* --------------------------------------------------------------------------
+ * The page
+ * ------------------------------------------------------------------------ */
+
+function SleepCyclePage({ t }) {
+  const [state, setState] = useState(readStoredState)
+  const [weekStart, setWeekStart] = useState(() => weekStartOf(todayISO()))
+  const [now, setNow] = useState(() => new Date())
+  const [dialog, setDialog] = useState(null)
+  const [toast, setToast] = useState(null)
+  const [storageFailed, setStorageFailed] = useState(false)
+
+  const today = todayISO(now)
+  const currentWeek = weekStartOf(today)
+  const week = useMemo(() => weekSummary(state, weekStart), [state, weekStart])
+  const stage = useMemo(() => stageSummary(state, weekStart), [state, weekStart])
+  const weekAnalysis = useMemo(() => analyzeFactors(week.records), [week])
+  const stageAnalysis = useMemo(() => analyzeFactors(stage.records), [stage])
+  const points = useMemo(() => pointsSummary(state), [state])
+  const latestQuoteDateValue = useMemo(() => latestQuoteDate(state), [state])
+  const latestQuote = latestQuoteDateValue ? quoteById(state.quotes[latestQuoteDateValue]) : null
+
+  useEffect(() => {
+    function onStorage(event) {
+      if (event.key !== STORAGE_KEY) return
+      try {
+        const clean = sanitizeState(event.newValue ? JSON.parse(event.newValue) : null)
+        setState(normalizeQuoteState(clean))
+        setStorageFailed(false)
+      } catch {
+        // Ignore a malformed value written by another tab; the next save replaces it.
+      }
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
+
+  useEffect(() => {
+    if (!toast) return undefined
+    const timer = setTimeout(() => setToast(null), 3600)
+    return () => clearTimeout(timer)
+  }, [toast])
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNow(previous => (todayISO(previous) === todayISO() ? previous : new Date()))
+    }, 60000)
+    return () => clearInterval(timer)
+  }, [])
+
+  function notify(text) {
+    setToast({ id: Date.now() + Math.random(), text })
+  }
+
+  function commit(next) {
+    setState(next)
+    setStorageFailed(!writeStoredState(next))
+  }
+
+  function openNewRecord(date = today) {
+    setDialog({
+      type: 'record',
+      mode: 'new',
+      initial: { date, bedtime: '', waketime: '', sleepMinutes: null, state: '', factors: [], sleepLog: '', dreamLog: '', note: '' },
+    })
+  }
+
+  function openEditRecord(record) {
+    setDialog({ type: 'record', mode: 'edit', initial: record })
+  }
+
+  function openTodayRecord() {
+    const existing = state.records[today]
+    if (existing) openEditRecord(existing)
+    else openNewRecord(today)
+  }
+
+  function openFirstMissingSleep() {
+    const missing = week.records.find(record => record.sleepMinutes === null)
+    if (missing) openEditRecord(missing)
+  }
+
+  function saveRecord(data) {
+    if (!dialog || dialog.type !== 'record') return
+    const now = Date.now()
+    const next = { ...state, records: { ...state.records } }
+    let reward = null
+
+    if (dialog.mode === 'new') {
+      if (state.records[data.date]) return
+      next.records[data.date] = { ...data, createdAt: now, updatedAt: now }
+      if (!state.quotes[data.date] || !quoteById(state.quotes[data.date])) {
+        const chosen = pickQuote(state.quotes)
+        next.quotes = { ...state.quotes, [data.date]: chosen.id }
+        reward = { date: data.date, quoteId: chosen.id }
+      }
+    } else {
+      const originalDate = dialog.initial.date
+      const existing = state.records[originalDate] ?? {}
+      next.records[originalDate] = {
+        ...existing,
+        ...data,
+        date: originalDate,
+        createdAt: existing.createdAt ?? now,
+        updatedAt: now,
+      }
+    }
+
+    commit(next)
+    setWeekStart(weekStartOf(data.date))
+    notify(t('records.saved', { date: shortDate(data.date, t) }))
+    if (reward) setDialog({ type: 'quote', date: reward.date, quoteId: reward.quoteId })
+    else setDialog(null)
+  }
+
+  function deleteRecord(date) {
+    const next = { ...state, records: { ...state.records }, quotes: { ...state.quotes } }
+    delete next.records[date]
+    delete next.quotes[date]
+    commit(next)
+    setDialog(null)
+    notify(t('records.deleted', { date: shortDate(date, t) }))
+  }
+
+  function saveWeekReview(note) {
+    const key = weekReviewKey(week.weekStart)
+    const existed = Boolean(state.reviews[key])
+    commit({ ...state, reviews: { ...state.reviews, [key]: { note, doneAt: Date.now() } } })
+    notify(existed ? t('review.updated') : t('review.points', { n: POINTS.weekReview }))
+  }
+
+  function saveStageReview(note) {
+    const key = stageReviewKey(stage.start)
+    const existed = Boolean(state.reviews[key])
+    commit({ ...state, reviews: { ...state.reviews, [key]: { note, doneAt: Date.now() } } })
+    notify(existed ? t('review.updated') : t('review.points', { n: POINTS.stageReview }))
+  }
+
+  function goPrevWeek() { setWeekStart(addDays(weekStart, -7)) }
+  function goNextWeek() {
+    if (weekStart < currentWeek) setWeekStart(addDays(weekStart, 7))
+  }
+
+  const weekReview = state.reviews[weekReviewKey(week.weekStart)] ?? null
+  const stageReview = state.reviews[stageReviewKey(stage.start)] ?? null
+  const openDates = week.dates.filter(date => date <= today && !state.records[date])
+  const newRecordDate = openDates.includes(today) ? today : (openDates[0] ?? null)
+
+  return (
+    <div className={dialog ? 'sc-page sc-pageLocked' : 'sc-page'}>
+      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <div className="sc-canvas">
+        <header className="sc-header">
+          <div className="sc-heading">
+            <h1 className="sc-title">{t('panel.title')}</h1>
+            <p className="sc-subtitle">{t('page.subtitle')}</p>
+          </div>
+          <div className="sc-headerActions">
+            <span className="sc-badge" title={t('badge.localTitle')}>
+              <span className="sc-dot" aria-hidden="true" />
+              {t('badge.local')}
+            </span>
+            <div className="sc-pointsMenu">
+              <span
+                className="sc-badge sc-badgePoints sc-pointsTrigger"
+                tabIndex={0}
+                aria-describedby="sc-points-panel"
+              >
+                {t('points.badge', { n: points.total })}
+              </span>
+              <div id="sc-points-panel" className="sc-pointsPopover">
+                <PointsCard t={t} points={points} />
+              </div>
+            </div>
+            <button type="button" className="sc-btn sc-btnPrimary" onClick={openTodayRecord}>
+              <Icon name="plus" />
+              {state.records[today] ? t('action.editToday') : t('action.logSleep')}
+            </button>
+          </div>
+        </header>
+
+        {storageFailed ? <div className="sc-banner" role="alert">{t('toast.storage')}</div> : null}
+
+        <div className="sc-sections">
+          <TodayStrip t={t} today={today} />
+
+          <WeekOverview
+            t={t}
+            week={week}
+            currentWeek={currentWeek}
+            onPrev={goPrevWeek}
+            onNext={goNextWeek}
+            onThisWeek={() => setWeekStart(currentWeek)}
+            onMissingSleep={openFirstMissingSleep}
+          />
+
+          {latestQuote
+            ? (
+              <QuoteCard
+                t={t}
+                date={latestQuoteDateValue}
+                quote={latestQuote}
+                onShare={() => setDialog({
+                  type: 'share',
+                  date: latestQuoteDateValue,
+                  quoteId: state.quotes[latestQuoteDateValue],
+                  returnTo: null,
+                })}
+              />
+            )
+            : <QuoteEmpty t={t} />}
+
+          <RecordsSection
+            t={t}
+            records={week.records}
+            onAdd={newRecordDate ? () => openNewRecord(newRecordDate) : undefined}
+            onEdit={openEditRecord}
+            onDelete={(date) => setDialog({ type: 'delete', date })}
+          />
+
+          <WeeklyReport
+            t={t}
+            week={week}
+            analysis={weekAnalysis}
+            review={weekReview}
+            isCurrent={week.weekStart === currentWeek}
+            onSaveReview={saveWeekReview}
+          />
+
+          <StageSection
+            t={t}
+            stage={stage}
+            analysis={stageAnalysis}
+            review={stageReview}
+            currentWeek={currentWeek}
+            weeklyReviews={state.reviews}
+            onSaveReview={saveStageReview}
+          />
+
+          {/* 导入方式模块暂时不显示；组件和文案保留，后续可直接恢复。 */}
+        </div>
+
+        <footer className="sc-footer">
+          <p>{t('footer.local')}</p>
+          <p>{t('footer.disclaimer')}</p>
+        </footer>
+      </div>
+
+      {dialog?.type === 'record' ? (
+        <RecordDialog
+          key={`${dialog.mode}:${dialog.initial.date}`}
+          t={t}
+          mode={dialog.mode}
+          initial={dialog.initial}
+          existingRecords={state.records}
+          today={today}
+          onSave={saveRecord}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+
+      {dialog?.type === 'delete' ? (
+        <ConfirmDialog
+          t={t}
+          date={dialog.date}
+          onConfirm={() => deleteRecord(dialog.date)}
+          onClose={() => setDialog(null)}
+        />
+      ) : null}
+
+      {dialog?.type === 'quote' ? (() => {
+        const quote = quoteById(dialog.quoteId)
+        return quote
+          ? (
+            <QuoteDialog
+              t={t}
+              date={dialog.date}
+              quote={quote}
+              onShare={() => setDialog({
+                type: 'share',
+                date: dialog.date,
+                quoteId: dialog.quoteId,
+                returnTo: 'quote',
+              })}
+              onClose={() => setDialog(null)}
+            />
+          )
+          : null
+      })() : null}
+
+      {dialog?.type === 'share' ? (() => {
+        const quote = quoteById(dialog.quoteId)
+        if (!quote) return null
+        return (
+          <ShareDialog
+            key={`${dialog.date}:${dialog.quoteId}`}
+            t={t}
+            date={dialog.date}
+            quote={quote}
+            onClose={() => {
+              if (dialog.returnTo === 'quote') {
+                setDialog({ type: 'quote', date: dialog.date, quoteId: dialog.quoteId })
+              } else {
+                setDialog(null)
+              }
+            }}
+          />
+        )
+      })() : null}
+
+      {toast ? <div className="sc-toast" role="status">{toast.text}</div> : null}
+    </div>
+  )
+}
