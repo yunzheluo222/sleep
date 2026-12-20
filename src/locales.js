@@ -1,11 +1,11 @@
 /**
- * Runtime copy for the Sleep healing page. Both locales carry the same keys.
+ * Runtime copy for the Sleep Tracking and Healing page. Both locales carry the same keys.
  * Values are flat strings; {name} placeholders are filled by `t(key, params)`.
  */
 export const NS = 'sleepcycle.view'
 
 export const en = {
-  'panel.title': 'Sleep healing',
+  'panel.title': 'Sleep Tracking and Healing',
   'page.subtitle': 'Treat each night as a data point, not a verdict on your day.',
   'badge.local': 'Stored on this device',
   'badge.localTitle': "Records stay in this browser's local storage and are never sent over the network. Clearing site data will erase them.",
@@ -183,10 +183,9 @@ export const en = {
   'quote.collection.original': 'Original',
   'quote.collection.classic': 'Classic',
   'quote.source': 'Source',
-  'quote.fromDate': 'From your {date} record',
   'quote.empty': 'After your first record for a day, a random morning line appears here, with its source or marked as original.',
   'quote.share': 'Share',
-  'quote.latest': 'Latest line',
+  'quote.openAria': 'Open morning note',
 
   'share.title': 'Share this line',
   'share.subtitle': 'Save the image and share it wherever feels right.',
@@ -198,12 +197,12 @@ export const en = {
   'share.imageSaved': 'Download started. Check your browser downloads.',
   'share.imageError': 'Could not create the image. Try again.',
   'share.imageHint': '1080 × 1440 · save the image to post it',
-  'share.cardBrand': 'Sleep Healing · Morning Note',
+  'share.cardBrand': 'Sleep Tracking and Healing · Morning Note',
   'share.cardTagline': 'Today begins with this line.',
   'share.qrLabel': 'Mini-program',
   'share.qrPlaceholder': 'Placeholder',
   'share.qrPlaceholderHint': 'Mini-program code coming soon',
-  'share.qrCaption': 'Scan · Open the Sleep Healing mini-program',
+  'share.qrCaption': 'Scan · Open the Sleep Tracking and Healing mini-program',
 
   'report.week.title': 'Weekly summary',
   'report.weekCount': '{n} entries',
@@ -299,7 +298,7 @@ export const en = {
   'import.disabledButton': 'Choose export file (not available yet)',
 
   'footer.local': 'Sleep records stay in this browser. Nothing leaves your device.',
-  'footer.disclaimer': 'Sleep healing is a self-observation tool. It does not provide medical diagnosis or treatment advice.',
+  'footer.disclaimer': 'Sleep Tracking and Healing is a self-observation tool. It does not provide medical diagnosis or treatment advice.',
   'toast.storage': "Could not write to local storage. This change may be lost when the page reloads. Check the browser's storage permission.",
 }
 
@@ -482,10 +481,9 @@ export const zh = {
   'quote.collection.original': '原创',
   'quote.collection.classic': '经典',
   'quote.source': '出处',
-  'quote.fromDate': '来自 {date} 的记录',
   'quote.empty': '第一次完成当天记录后，这里会出现一句随机的晨间彩蛋，并注明出处或原创。',
   'quote.share': '分享',
-  'quote.latest': '最近的一句',
+  'quote.openAria': '打开晨间彩蛋',
 
   'share.title': '分享这一刻',
   'share.subtitle': '保存图片，发到朋友圈或社群都可以。',

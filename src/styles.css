@@ -343,6 +343,7 @@ body[data-ds-dark-theme] .sc-page {
 /* Today: date */
 
 .sc-today {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.55fr);
   align-items: center;
@@ -437,6 +438,33 @@ body[data-ds-dark-theme] .sc-page {
   font-weight: 500;
   letter-spacing: 0.01em;
   text-wrap: balance;
+}
+
+.sc-todayEggBtn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--dsw-alias-brand-primary);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, var(--dsw-alias-bg-layer-1));
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 26%, var(--dsw-alias-border-l1));
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+}
+
+.sc-todayEggBtn:hover {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, var(--dsw-alias-bg-layer-1));
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 46%, var(--dsw-alias-border-l1));
+}
+
+.sc-todayEggBtn:active {
+  transform: translateY(1px);
 }
 
 /* Cards and overview */
@@ -1256,44 +1284,32 @@ body[data-ds-dark-theme] .sc-page {
 
 /* Quote and points cards */
 
-.sc-quoteCard {
+.sc-quoteEmptyDialog {
   display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-layer-1);
 }
 
-.sc-quoteEmpty {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-}
-
-.sc-quoteTop {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
-}
-
-.sc-eyebrow {
+.sc-quoteEmptyIcon {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  color: var(--dsw-alias-label-secondary);
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 0.03em;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  color: var(--dsw-alias-brand-primary);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, var(--dsw-alias-bg-layer-1));
+  border-radius: 999px;
 }
 
-.sc-quoteText {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.65;
-  overflow-wrap: anywhere;
+.sc-quoteEmptyDialog .sc-help {
+  padding-top: 2px;
+  font-size: 13px;
+  line-height: 20px;
 }
 
 .sc-quoteSource {
@@ -1313,28 +1329,6 @@ body[data-ds-dark-theme] .sc-page {
 
 .sc-quoteSource a:hover {
   text-decoration: underline;
-}
-
-.sc-quoteFooter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 6px 10px;
-  margin-top: auto;
-  padding-top: 4px;
-}
-
-.sc-quoteFooter .sc-quoteSource {
-  flex: 1 1 180px;
-  min-width: 0;
-}
-
-.sc-btnSmall {
-  min-height: 30px;
-  padding: 4px 9px;
-  font-size: 12px;
-  line-height: 18px;
 }
 
 .sc-pointsCard {
@@ -1932,6 +1926,13 @@ textarea.sc-textarea {
     font-size: clamp(20px, 5.7vw, 24px);
   }
 
+  .sc-todayEggBtn {
+    top: 14px;
+    right: 14px;
+    width: 44px;
+    height: 44px;
+  }
+
   .sc-formGrid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2064,6 +2065,7 @@ textarea.sc-textarea {
 
 @media (prefers-reduced-motion: reduce) {
   .sc-btn,
+  .sc-todayEggBtn,
   .sc-progressFill,
   .sc-metricNote {
     transition: none;

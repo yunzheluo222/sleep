@@ -473,7 +473,7 @@ test('both locale dictionaries have identical keys and cover state/factor/kind k
     assert.ok(en[`quote.collection.${collection}`])
     assert.ok(zh[`quote.collection.${collection}`])
   }
-  for (const key of ['weekday.mon', 'weekday.sun', 'report.week.title', 'report.weekCount', 'report.stage.title', 'report.stageCount', 'factor.correlation', 'form.dateFuture', 'stage.gap', 'stage.earlyTitle', 'stage.earlyBody', 'today.eyebrow', 'today.tuneLabel', 'share.title', 'quote.afterSaveTitle', 'quote.morningHint', 'form.sleepRecalc', 'records.sleepHours', 'records.cycleHint', 'records.detailsShow', 'records.detailsHide']) {
+  for (const key of ['weekday.mon', 'weekday.sun', 'report.week.title', 'report.weekCount', 'report.stage.title', 'report.stageCount', 'factor.correlation', 'form.dateFuture', 'stage.gap', 'stage.earlyTitle', 'stage.earlyBody', 'today.eyebrow', 'today.tuneLabel', 'share.title', 'quote.afterSaveTitle', 'quote.morningHint', 'quote.openAria', 'form.sleepRecalc', 'records.sleepHours', 'records.cycleHint', 'records.detailsShow', 'records.detailsHide']) {
     assert.ok(en[key], `missing en ${key}`)
     assert.ok(zh[key], `missing zh ${key}`)
   }
@@ -483,10 +483,12 @@ test('both locale dictionaries have identical keys and cover state/factor/kind k
   assert.equal(zh['records.detailsHide'], '收起详情')
   assert.equal(en['records.detailsShow'], 'Show details')
   assert.equal(en['records.detailsHide'], 'Hide details')
+  assert.equal(zh['quote.openAria'], '打开晨间彩蛋')
+  assert.equal(en['quote.openAria'], 'Open morning note')
   assert.equal(zh['panel.title'], '睡眠疗愈')
-  assert.equal(en['panel.title'], 'Sleep healing')
+  assert.equal(en['panel.title'], 'Sleep Tracking and Healing')
   assert.equal(zh['share.cardBrand'], '睡眠疗愈 · 晨间一句')
-  assert.equal(en['share.cardBrand'], 'Sleep Healing · Morning Note')
+  assert.equal(en['share.cardBrand'], 'Sleep Tracking and Healing · Morning Note')
   assert.ok(!zh['footer.disclaimer'].includes('睡眠周期'))
   assert.ok(!en['footer.disclaimer'].includes('Sleep cycles'))
   assert.ok(!Object.values(zh).some(value => typeof value === 'string' && value.includes('周报')))
@@ -495,6 +497,23 @@ test('both locale dictionaries have identical keys and cover state/factor/kind k
     assert.ok(en[match[1]], `missing en UI key ${match[1]}`)
     assert.ok(zh[match[1]], `missing zh UI key ${match[1]}`)
   }
+})
+
+test('morning note opens from the egg icon in the Today card', () => {
+  const source = fs.readFileSync(path.join(packageRoot, 'src/client.jsx'), 'utf8')
+  const css = fs.readFileSync(path.join(packageRoot, 'src/styles.css'), 'utf8')
+
+  assert.match(source, /className="sc-todayEggBtn"/)
+  assert.match(source, /aria-label=\{t\('quote\.openAria'\)\}/)
+  assert.match(source, /if \(name === 'egg'\).*M8\.6 9\.7l2\.1-1\.1/)
+  assert.match(source, /M19\.6 \.8l1 3 3 1/)
+  assert.doesNotMatch(source, /M8\.1 11\.5l2\.8 2\.2/)
+  assert.match(source, /titleKey: 'quote\.cardTitle'/)
+  assert.match(source, /titleKey=\{dialog\.titleKey\}/)
+  assert.doesNotMatch(source, /function QuoteCard\(/)
+  assert.doesNotMatch(source, /function QuoteEmpty\(/)
+  assert.doesNotMatch(css, /\.sc-quoteCard\s*\{/)
+  assert.match(css, /\.sc-todayEggBtn \{[\s\S]*?position: absolute;/)
 })
 
 test('the deep-green theme is scoped to the plugin in light and dark appearances', () => {
@@ -527,7 +546,7 @@ test('the deep-green theme is scoped to the plugin in light and dark appearances
 test('manifest, patch and resources keep the reserved package identity', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'))
   assert.equal(manifest.name, '@dsh-local/view-5eab93de-0087-4b04-b20e-8ae616200e0b')
-  assert.equal(manifest.version, '1.0.16')
+  assert.equal(manifest.version, '1.0.17')
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
   assert.equal(manifest.dsh.client.platform, 'web')
   assert.equal(manifest.exports['./client'], './client.js')
@@ -543,7 +562,7 @@ test('manifest, patch and resources keep the reserved package identity', () => {
     const data = JSON.parse(fs.readFileSync(path.join(packageRoot, 'locale', `${locale}.json`), 'utf8'))
     assert.ok(data.meta.title)
     assert.ok(data.meta.description)
-    assert.equal(data.meta.title, locale === 'zh' ? '睡眠疗愈' : 'Sleep healing')
+    assert.equal(data.meta.title, locale === 'zh' ? '睡眠疗愈' : 'Sleep Tracking and Healing')
   }
   const icon = fs.readFileSync(path.join(packageRoot, 'icon.svg'), 'utf8')
   assert.ok(icon.startsWith('<svg'))

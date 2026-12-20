@@ -230,6 +230,7 @@ function Icon({ name, size = 16 }) {
   if (name === 'trash') return <svg {...shape}><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg>
   if (name === 'moon') return <svg {...shape}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
   if (name === 'quote') return <svg {...shape}><path d="M9 7H5v5h4c0 3-1.7 4.6-4 5M19 7h-4v5h4c0 3-1.7 4.6-4 5" /></svg>
+  if (name === 'egg') return <svg {...shape}><path d="M12 3.4C9 3.4 5 8.2 5 13.1 5 17.5 8 20.7 12 20.7s7-3.2 7-7.6c0-4.9-4-9.7-7-9.7Z" /><path d="M8.6 9.7l2.1-1.1 1.8 1.4 2-1.4 1.7 1.1" /><path d="M19.6 .8l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z" fill="currentColor" stroke="none" /></svg>
   if (name === 'share') return <svg {...shape}><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6" /></svg>
   if (name === 'download') return <svg {...shape}><path d="M12 4v11M8 11l4 4 4-4M5 20h14" /></svg>
   if (name === 'copy') return <svg {...shape}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1" /></svg>
@@ -461,7 +462,7 @@ function WeekOverview({ t, week, currentWeek, onPrev, onNext, onThisWeek, onMiss
  * Quote card and points
  * ------------------------------------------------------------------------ */
 
-function TodayStrip({ t, today }) {
+function TodayStrip({ t, today, onOpenNote }) {
   const day = Number(today.slice(8, 10))
   const tuneIn = dailyTuningLine(today)
   return (
@@ -486,44 +487,32 @@ function TodayStrip({ t, today }) {
         <div className="sc-todayTuneLabel">{t('today.tuneLabel')}</div>
         <blockquote className="sc-todayTuneText" lang="zh-CN">{tuneIn}</blockquote>
       </div>
+      <button
+        type="button"
+        className="sc-todayEggBtn"
+        onClick={onOpenNote}
+        aria-label={t('quote.openAria')}
+        aria-haspopup="dialog"
+      >
+        <Icon name="egg" size={24} />
+      </button>
     </section>
   )
 }
 
-function QuoteCard({ t, date, quote, onShare }) {
+function QuoteEmptyDialog({ t, onClose }) {
   return (
-    <section className="sc-card sc-quoteCard" aria-label={t('quote.cardTitle')}>
-      <div className="sc-quoteTop">
-        <span className="sc-eyebrow">
-          <Icon name="quote" size={14} /> {t('quote.cardTitle')}
-        </span>
-        <span className="sc-muted">{t('quote.fromDate', { date: shortDate(date, t) })}</span>
-      </div>
-      <blockquote className="sc-quoteText" lang="zh-CN">{quote.text}</blockquote>
-      <div className="sc-quoteFooter">
-        <div className="sc-quoteSource">
-          <span>{t('quote.source')} · {quote.source}</span>
-          {quote.url ? (
-            <a href={quote.url} target="_blank" rel="noreferrer noopener">{t('action.viewSource')}</a>
-          ) : null}
+    <Dialog t={t} title={t('quote.cardTitle')} onClose={onClose} className="sc-dialogWide">
+      <div className="sc-dialogBody">
+        <div className="sc-quoteEmptyDialog">
+          <span className="sc-quoteEmptyIcon" aria-hidden="true"><Icon name="egg" size={26} /></span>
+          <p className="sc-help">{t('quote.empty')}</p>
         </div>
-        <button type="button" className="sc-btn sc-btnSmall" onClick={onShare}>
-          <Icon name="share" size={14} />
-          {t('quote.share')}
-        </button>
+        <div className="sc-dialogActions sc-dialogActionsInBody">
+          <button type="button" className="sc-btn" onClick={onClose}>{t('action.close')}</button>
+        </div>
       </div>
-    </section>
-  )
-}
-
-function QuoteEmpty({ t }) {
-  return (
-    <section className="sc-card sc-quoteEmpty" aria-label={t('quote.cardTitle')}>
-      <div className="sc-eyebrow">
-        <Icon name="quote" size={14} /> {t('quote.cardTitle')}
-      </div>
-      <p className="sc-help">{t('quote.empty')}</p>
-    </section>
+    </Dialog>
   )
 }
 
@@ -1560,7 +1549,7 @@ async function copyTextToClipboard(text) {
   if (!copied) throw new Error('Clipboard copy was not available')
 }
 
-function ShareDialog({ t, date, quote, onClose }) {
+function ShareDialog({ t, date, quote, onClose, titleKey = 'share.title' }) {
   const canvasRef = useRef(null)
   const [feedback, setFeedback] = useState(null)
   const [canvasFailed, setCanvasFailed] = useState(false)
@@ -1657,7 +1646,7 @@ function ShareDialog({ t, date, quote, onClose }) {
   }
 
   return (
-    <Dialog t={t} title={t('share.title')} onClose={onClose} className="sc-dialogWide">
+    <Dialog t={t} title={t(titleKey)} onClose={onClose} className="sc-dialogWide">
       <div className="sc-dialogBody sc-shareDialog">
         <p className="sc-help">{t('share.subtitle')}</p>
         <div className="sc-shareLayout">
@@ -1773,6 +1762,20 @@ function SleepCyclePage({ t }) {
     else openNewRecord(today)
   }
 
+  function openMorningNote() {
+    if (!latestQuote) {
+      setDialog({ type: 'quoteEmpty' })
+      return
+    }
+    setDialog({
+      type: 'share',
+      date: latestQuoteDateValue,
+      quoteId: state.quotes[latestQuoteDateValue],
+      returnTo: null,
+      titleKey: 'quote.cardTitle',
+    })
+  }
+
   function openFirstMissingSleep() {
     const missing = week.records.find(record => record.sleepMinutes === null)
     if (missing) openEditRecord(missing)
@@ -1880,7 +1883,7 @@ function SleepCyclePage({ t }) {
         {storageFailed ? <div className="sc-banner" role="alert">{t('toast.storage')}</div> : null}
 
         <div className="sc-sections">
-          <TodayStrip t={t} today={today} />
+          <TodayStrip t={t} today={today} onOpenNote={openMorningNote} />
 
           <WeekOverview
             t={t}
@@ -1891,22 +1894,6 @@ function SleepCyclePage({ t }) {
             onThisWeek={() => setWeekStart(currentWeek)}
             onMissingSleep={openFirstMissingSleep}
           />
-
-          {latestQuote
-            ? (
-              <QuoteCard
-                t={t}
-                date={latestQuoteDateValue}
-                quote={latestQuote}
-                onShare={() => setDialog({
-                  type: 'share',
-                  date: latestQuoteDateValue,
-                  quoteId: state.quotes[latestQuoteDateValue],
-                  returnTo: null,
-                })}
-              />
-            )
-            : <QuoteEmpty t={t} />}
 
           <RecordsSection
             t={t}
@@ -1966,6 +1953,10 @@ function SleepCyclePage({ t }) {
         />
       ) : null}
 
+      {dialog?.type === 'quoteEmpty' ? (
+        <QuoteEmptyDialog t={t} onClose={() => setDialog(null)} />
+      ) : null}
+
       {dialog?.type === 'quote' ? (() => {
         const quote = quoteById(dialog.quoteId)
         return quote
@@ -1995,6 +1986,7 @@ function SleepCyclePage({ t }) {
             t={t}
             date={dialog.date}
             quote={quote}
+            titleKey={dialog.titleKey}
             onClose={() => {
               if (dialog.returnTo === 'quote') {
                 setDialog({ type: 'quote', date: dialog.date, quoteId: dialog.quoteId })

@@ -377,6 +377,7 @@ body[data-ds-dark-theme] .sc-page {
 /* Today: date */
 
 .sc-today {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.55fr);
   align-items: center;
@@ -471,6 +472,33 @@ body[data-ds-dark-theme] .sc-page {
   font-weight: 500;
   letter-spacing: 0.01em;
   text-wrap: balance;
+}
+
+.sc-todayEggBtn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: var(--dsw-alias-brand-primary);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, var(--dsw-alias-bg-layer-1));
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 26%, var(--dsw-alias-border-l1));
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+}
+
+.sc-todayEggBtn:hover {
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, var(--dsw-alias-bg-layer-1));
+  border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 46%, var(--dsw-alias-border-l1));
+}
+
+.sc-todayEggBtn:active {
+  transform: translateY(1px);
 }
 
 /* Cards and overview */
@@ -1290,44 +1318,32 @@ body[data-ds-dark-theme] .sc-page {
 
 /* Quote and points cards */
 
-.sc-quoteCard {
+.sc-quoteEmptyDialog {
   display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-layer-1);
 }
 
-.sc-quoteEmpty {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-}
-
-.sc-quoteTop {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 12px;
-}
-
-.sc-eyebrow {
+.sc-quoteEmptyIcon {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  color: var(--dsw-alias-label-secondary);
-  font-size: 11px;
-  line-height: 16px;
-  letter-spacing: 0.03em;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  color: var(--dsw-alias-brand-primary);
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, var(--dsw-alias-bg-layer-1));
+  border-radius: 999px;
 }
 
-.sc-quoteText {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.65;
-  overflow-wrap: anywhere;
+.sc-quoteEmptyDialog .sc-help {
+  padding-top: 2px;
+  font-size: 13px;
+  line-height: 20px;
 }
 
 .sc-quoteSource {
@@ -1347,28 +1363,6 @@ body[data-ds-dark-theme] .sc-page {
 
 .sc-quoteSource a:hover {
   text-decoration: underline;
-}
-
-.sc-quoteFooter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 6px 10px;
-  margin-top: auto;
-  padding-top: 4px;
-}
-
-.sc-quoteFooter .sc-quoteSource {
-  flex: 1 1 180px;
-  min-width: 0;
-}
-
-.sc-btnSmall {
-  min-height: 30px;
-  padding: 4px 9px;
-  font-size: 12px;
-  line-height: 18px;
 }
 
 .sc-pointsCard {
@@ -1966,6 +1960,13 @@ textarea.sc-textarea {
     font-size: clamp(20px, 5.7vw, 24px);
   }
 
+  .sc-todayEggBtn {
+    top: 14px;
+    right: 14px;
+    width: 44px;
+    height: 44px;
+  }
+
   .sc-formGrid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2098,6 +2099,7 @@ textarea.sc-textarea {
 
 @media (prefers-reduced-motion: reduce) {
   .sc-btn,
+  .sc-todayEggBtn,
   .sc-progressFill,
   .sc-metricNote {
     transition: none;
@@ -3175,7 +3177,7 @@ var MINI_PROGRAM_CODE_URL = null;
 // src/locales.js
 var NS = "sleepcycle.view";
 var en = {
-  "panel.title": "Sleep healing",
+  "panel.title": "Sleep Tracking and Healing",
   "page.subtitle": "Treat each night as a data point, not a verdict on your day.",
   "badge.local": "Stored on this device",
   "badge.localTitle": "Records stay in this browser's local storage and are never sent over the network. Clearing site data will erase them.",
@@ -3343,10 +3345,9 @@ var en = {
   "quote.collection.original": "Original",
   "quote.collection.classic": "Classic",
   "quote.source": "Source",
-  "quote.fromDate": "From your {date} record",
   "quote.empty": "After your first record for a day, a random morning line appears here, with its source or marked as original.",
   "quote.share": "Share",
-  "quote.latest": "Latest line",
+  "quote.openAria": "Open morning note",
   "share.title": "Share this line",
   "share.subtitle": "Save the image and share it wherever feels right.",
   "share.previewLabel": "Share card preview",
@@ -3357,12 +3358,12 @@ var en = {
   "share.imageSaved": "Download started. Check your browser downloads.",
   "share.imageError": "Could not create the image. Try again.",
   "share.imageHint": "1080 \xD7 1440 \xB7 save the image to post it",
-  "share.cardBrand": "Sleep Healing \xB7 Morning Note",
+  "share.cardBrand": "Sleep Tracking and Healing \xB7 Morning Note",
   "share.cardTagline": "Today begins with this line.",
   "share.qrLabel": "Mini-program",
   "share.qrPlaceholder": "Placeholder",
   "share.qrPlaceholderHint": "Mini-program code coming soon",
-  "share.qrCaption": "Scan \xB7 Open the Sleep Healing mini-program",
+  "share.qrCaption": "Scan \xB7 Open the Sleep Tracking and Healing mini-program",
   "report.week.title": "Weekly summary",
   "report.weekCount": "{n} entries",
   "report.stage.title": "Three-week stage summary",
@@ -3451,7 +3452,7 @@ var en = {
   "import.appleDesc": "Reserved as an optional import method. This version does not connect to HealthKit or read Apple Health data or export files.",
   "import.disabledButton": "Choose export file (not available yet)",
   "footer.local": "Sleep records stay in this browser. Nothing leaves your device.",
-  "footer.disclaimer": "Sleep healing is a self-observation tool. It does not provide medical diagnosis or treatment advice.",
+  "footer.disclaimer": "Sleep Tracking and Healing is a self-observation tool. It does not provide medical diagnosis or treatment advice.",
   "toast.storage": "Could not write to local storage. This change may be lost when the page reloads. Check the browser's storage permission."
 };
 var zh = {
@@ -3623,10 +3624,9 @@ var zh = {
   "quote.collection.original": "\u539F\u521B",
   "quote.collection.classic": "\u7ECF\u5178",
   "quote.source": "\u51FA\u5904",
-  "quote.fromDate": "\u6765\u81EA {date} \u7684\u8BB0\u5F55",
   "quote.empty": "\u7B2C\u4E00\u6B21\u5B8C\u6210\u5F53\u5929\u8BB0\u5F55\u540E\uFF0C\u8FD9\u91CC\u4F1A\u51FA\u73B0\u4E00\u53E5\u968F\u673A\u7684\u6668\u95F4\u5F69\u86CB\uFF0C\u5E76\u6CE8\u660E\u51FA\u5904\u6216\u539F\u521B\u3002",
   "quote.share": "\u5206\u4EAB",
-  "quote.latest": "\u6700\u8FD1\u7684\u4E00\u53E5",
+  "quote.openAria": "\u6253\u5F00\u6668\u95F4\u5F69\u86CB",
   "share.title": "\u5206\u4EAB\u8FD9\u4E00\u523B",
   "share.subtitle": "\u4FDD\u5B58\u56FE\u7247\uFF0C\u53D1\u5230\u670B\u53CB\u5708\u6216\u793E\u7FA4\u90FD\u53EF\u4EE5\u3002",
   "share.previewLabel": "\u5206\u4EAB\u5361\u9884\u89C8",
@@ -3881,6 +3881,11 @@ function Icon({ name, size = 16 }) {
   if (name === "trash") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { ...shape, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" }) });
   if (name === "moon") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { ...shape, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" }) });
   if (name === "quote") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { ...shape, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M9 7H5v5h4c0 3-1.7 4.6-4 5M19 7h-4v5h4c0 3-1.7 4.6-4 5" }) });
+  if (name === "egg") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", { ...shape, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 3.4C9 3.4 5 8.2 5 13.1 5 17.5 8 20.7 12 20.7s7-3.2 7-7.6c0-4.9-4-9.7-7-9.7Z" }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8.6 9.7l2.1-1.1 1.8 1.4 2-1.4 1.7 1.1" }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M19.6 .8l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z", fill: "currentColor", stroke: "none" })
+  ] });
   if (name === "share") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { ...shape, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 15V4M8 8l4-4 4 4M5 13v6h14v-6" }) });
   if (name === "download") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { ...shape, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 4v11M8 11l4 4 4-4M5 20h14" }) });
   if (name === "copy") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", { ...shape, children: [
@@ -4080,7 +4085,7 @@ function WeekOverview({ t, week, currentWeek, onPrev, onNext, onThisWeek, onMiss
     ] })
   ] });
 }
-function TodayStrip({ t, today }) {
+function TodayStrip({ t, today, onOpenNote }) {
   const day = Number(today.slice(8, 10));
   const tuneIn = dailyTuningLine(today);
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "sc-today", "aria-label": t("today.aria"), children: [
@@ -4105,45 +4110,28 @@ function TodayStrip({ t, today }) {
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-todayTune", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-todayTuneLabel", children: t("today.tuneLabel") }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("blockquote", { className: "sc-todayTuneText", lang: "zh-CN", children: tuneIn })
-    ] })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+      "button",
+      {
+        type: "button",
+        className: "sc-todayEggBtn",
+        onClick: onOpenNote,
+        "aria-label": t("quote.openAria"),
+        "aria-haspopup": "dialog",
+        children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "egg", size: 24 })
+      }
+    )
   ] });
 }
-function QuoteCard({ t, date, quote, onShare }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "sc-card sc-quoteCard", "aria-label": t("quote.cardTitle"), children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-quoteTop", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "sc-eyebrow", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "quote", size: 14 }),
-        " ",
-        t("quote.cardTitle")
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-muted", children: t("quote.fromDate", { date: shortDate(date, t) }) })
+function QuoteEmptyDialog({ t, onClose }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, { t, title: t("quote.cardTitle"), onClose, className: "sc-dialogWide", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-dialogBody", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-quoteEmptyDialog", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-quoteEmptyIcon", "aria-hidden": "true", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "egg", size: 26 }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-help", children: t("quote.empty") })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("blockquote", { className: "sc-quoteText", lang: "zh-CN", children: quote.text }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-quoteFooter", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-quoteSource", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-          t("quote.source"),
-          " \xB7 ",
-          quote.source
-        ] }),
-        quote.url ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { href: quote.url, target: "_blank", rel: "noreferrer noopener", children: t("action.viewSource") }) : null
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { type: "button", className: "sc-btn sc-btnSmall", onClick: onShare, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "share", size: 14 }),
-        t("quote.share")
-      ] })
-    ] })
-  ] });
-}
-function QuoteEmpty({ t }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "sc-card sc-quoteEmpty", "aria-label": t("quote.cardTitle"), children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-eyebrow", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "quote", size: 14 }),
-      " ",
-      t("quote.cardTitle")
-    ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-help", children: t("quote.empty") })
-  ] });
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-dialogActions sc-dialogActionsInBody", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn", onClick: onClose, children: t("action.close") }) })
+  ] }) });
 }
 function PointsCard({ t, points }) {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "sc-card sc-pointsCard", children: [
@@ -5047,7 +5035,7 @@ async function copyTextToClipboard(text) {
   area.remove();
   if (!copied) throw new Error("Clipboard copy was not available");
 }
-function ShareDialog({ t, date, quote, onClose }) {
+function ShareDialog({ t, date, quote, onClose, titleKey = "share.title" }) {
   const canvasRef = (0, import_react.useRef)(null);
   const [feedback, setFeedback] = (0, import_react.useState)(null);
   const [canvasFailed, setCanvasFailed] = (0, import_react.useState)(false);
@@ -5142,7 +5130,7 @@ ${t("share.cardBrand")}\uFF5C${t("share.cardTagline")}`;
       setFeedback({ text: t("share.imageError"), kind: "error" });
     }
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, { t, title: t("share.title"), onClose, className: "sc-dialogWide", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-dialogBody sc-shareDialog", children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, { t, title: t(titleKey), onClose, className: "sc-dialogWide", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-dialogBody sc-shareDialog", children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-help", children: t("share.subtitle") }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-shareLayout", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-sharePreview", children: [
@@ -5235,6 +5223,19 @@ function SleepCyclePage({ t }) {
     const existing = state.records[today];
     if (existing) openEditRecord(existing);
     else openNewRecord(today);
+  }
+  function openMorningNote() {
+    if (!latestQuote) {
+      setDialog({ type: "quoteEmpty" });
+      return;
+    }
+    setDialog({
+      type: "share",
+      date: latestQuoteDateValue,
+      quoteId: state.quotes[latestQuoteDateValue],
+      returnTo: null,
+      titleKey: "quote.cardTitle"
+    });
   }
   function openFirstMissingSleep() {
     const missing = week.records.find((record) => record.sleepMinutes === null);
@@ -5333,7 +5334,7 @@ function SleepCyclePage({ t }) {
       ] }),
       storageFailed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-banner", role: "alert", children: t("toast.storage") }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-sections", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TodayStrip, { t, today }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TodayStrip, { t, today, onOpenNote: openMorningNote }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
           WeekOverview,
           {
@@ -5346,20 +5347,6 @@ function SleepCyclePage({ t }) {
             onMissingSleep: openFirstMissingSleep
           }
         ),
-        latestQuote ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          QuoteCard,
-          {
-            t,
-            date: latestQuoteDateValue,
-            quote: latestQuote,
-            onShare: () => setDialog({
-              type: "share",
-              date: latestQuoteDateValue,
-              quoteId: state.quotes[latestQuoteDateValue],
-              returnTo: null
-            })
-          }
-        ) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuoteEmpty, { t }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
           RecordsSection,
           {
@@ -5421,6 +5408,7 @@ function SleepCyclePage({ t }) {
         onClose: () => setDialog(null)
       }
     ) : null,
+    dialog?.type === "quoteEmpty" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuoteEmptyDialog, { t, onClose: () => setDialog(null) }) : null,
     dialog?.type === "quote" ? (() => {
       const quote = quoteById(dialog.quoteId);
       return quote ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
@@ -5448,6 +5436,7 @@ function SleepCyclePage({ t }) {
           t,
           date: dialog.date,
           quote,
+          titleKey: dialog.titleKey,
           onClose: () => {
             if (dialog.returnTo === "quote") {
               setDialog({ type: "quote", date: dialog.date, quoteId: dialog.quoteId });
