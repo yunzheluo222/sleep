@@ -1,6 +1,6 @@
 {
   "name": "@dsh-local/view-5eab93de-0087-4b04-b20e-8ae616200e0b",
-  "version": "1.0.19",
+  "version": "1.0.20",
   "description": "Sleep Tracking and Healing — a left-sidebar R90 sleep journal with weekly and three-week reviews, a mindful morning-quote pool, optional sleep / dream / awareness / success / gratitude diaries, and an optional DeepSeek sleep observation for the selected week or stage. Records stay in this browser; an enabled analysis sends only that period to the model configured in DSH.",
   "license": "MIT",
   "author": "yunzheluo222",

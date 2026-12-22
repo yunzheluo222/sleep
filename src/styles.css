@@ -1566,6 +1566,34 @@ body[data-ds-dark-theme] .sc-page {
   margin: 0;
 }
 
+.sc-footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-bottom: 8px;
+}
+
+.sc-footerLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-brand-primary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sc-footerLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Dialogs */
 
 .sc-dialog {
@@ -1587,6 +1615,48 @@ body[data-ds-dark-theme] .sc-page {
 
 .sc-dialogWide {
   width: min(640px, calc(100vw - 32px));
+}
+
+.sc-supportDialog {
+  width: min(420px, calc(100vw - 32px));
+}
+
+.sc-supportBody {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.sc-supportIntro {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.sc-supportQr {
+  display: block;
+  align-self: center;
+  width: min(256px, 68vw);
+  height: auto;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.sc-supportScan {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.sc-supportNote {
+  margin: 6px 0 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
 }
 
 .sc-dialogInner {

@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url'
 import * as M from '../src/model.js'
 import { DAILY_TUNING_LINES, MORNING_QUOTES, QUOTES, dailyTuningLine, pickQuote, quoteById, quoteCollection, quoteSourceLabel } from '../src/quotes.js'
 import { SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH, SHARE_QR_BOX, drawShareCard, fitQuoteText, loadShareImage, wrapText } from '../src/shareCard.js'
+import { MINI_PROGRAM_CODE_URL } from '../src/miniProgram.js'
+import { SUPPORT_QR_DATA_URL } from '../src/supportQr.js'
 import { en, zh } from '../src/locales.js'
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -455,6 +457,48 @@ test('the mini-program code hook loads an image and rejects a missing or failed 
   }
 })
 
+test('the share card carries a real embedded personal-WeChat QR, not a placeholder', () => {
+  assert.match(MINI_PROGRAM_CODE_URL, /^data:image\/png;base64,[A-Za-z0-9+/]+=*$/)
+  const png = Buffer.from(MINI_PROGRAM_CODE_URL.split(',')[1], 'base64')
+  assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10])
+  assert.ok(png.length > 1000)
+  assert.match(zh['share.qrCaption'], /睡眠/)
+  assert.match(zh['share.qrCaption'], /进群/)
+  assert.match(zh['share.qrLabel'], /微信/)
+  assert.doesNotMatch(zh['share.qrCaption'], /小程序/)
+})
+
+test('the support QR is an embedded WeChat Pay image, not a placeholder', () => {
+  assert.match(SUPPORT_QR_DATA_URL, /^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/)
+  const webp = Buffer.from(SUPPORT_QR_DATA_URL.split(',')[1], 'base64')
+  assert.equal(webp.subarray(0, 4).toString(), 'RIFF')
+  assert.equal(webp.subarray(8, 12).toString(), 'WEBP')
+  assert.ok(webp.length > 10000)
+})
+
+test('the footer exposes feedback and voluntary support entries', () => {
+  const source = fs.readFileSync(path.join(packageRoot, 'src/client.jsx'), 'utf8')
+  const css = fs.readFileSync(path.join(packageRoot, 'src/styles.css'), 'utf8')
+
+  assert.match(source, /const FEEDBACK_URL = 'https:\/\/my\.feishu\.cn\/share\/base\/form\/shrcnq2oHo6vMJ3QStf7omevxxh'/)
+  assert.match(source, /href=\{FEEDBACK_URL\}/)
+  assert.match(source, /target="_blank"/)
+  assert.match(source, /rel="noopener noreferrer"/)
+  assert.match(source, /t\('footer\.feedback'\)/)
+  assert.match(source, /t\('footer\.support'\)/)
+  assert.match(source, /function SupportDialog/)
+  assert.match(source, /SUPPORT_QR_DATA_URL/)
+  assert.match(source, /setDialog\(\{ type: 'support' \}\)/)
+  assert.match(source, /dialog\?\.type === 'support'/)
+  assert.match(css, /\.sc-footerLinks \{/)
+  assert.match(css, /\.sc-footerLink \{/)
+  assert.match(css, /\.sc-supportQr \{/)
+  assert.equal(zh['footer.feedback'], '反馈与建议')
+  assert.equal(zh['footer.support'], '支持我')
+  assert.equal(en['footer.feedback'], 'Feedback & suggestions')
+  assert.equal(en['footer.support'], 'Support me')
+})
+
 test('both locale dictionaries have identical keys and cover state/factor/kind keys', () => {
   assert.deepEqual(Object.keys(en).sort(), Object.keys(zh).sort())
   for (const id of M.STATE_IDS) {
@@ -525,14 +569,20 @@ test('morning note opens from the egg icon in the Today card', () => {
   assert.match(css, /\.sc-todayEggBtn \{[\s\S]*?position: absolute;/)
 })
 
-test('the after-save quote dialog keeps only a concise attribution', () => {
-  assert.equal(quoteSourceLabel({ source: '李欣频分享｜二手读者笔记（简书，非逐字稿）' }), '李欣频分享')
-  assert.equal(quoteSourceLabel({ source: '马可·奥勒留《沉思录》第七卷 §8（George Long 英译，本站中译）' }), '马可·奥勒留《沉思录》第七卷 §8')
+test('share attribution keeps only the creator and book title', () => {
+  assert.equal(quoteSourceLabel({ source: '李欣频分享｜二手读者笔记（简书，非逐字稿）' }), '李欣频')
+  assert.equal(quoteSourceLabel({ source: '李欣频 2015 演讲｜二手笔记（笔记侠整理，非逐字稿）' }), '李欣频')
+  assert.equal(quoteSourceLabel({ source: '一行禅师晨起偈｜梅村（本站译）' }), '一行禅师')
+  assert.equal(quoteSourceLabel({ source: '乔·卡巴金《正念：此刻是一枝花》｜机械工业出版社，2015' }), '乔·卡巴金《正念：此刻是一枝花》')
+  assert.equal(quoteSourceLabel({ source: '塞涅卡《致卢西利乌斯道德书简》第 13 封（Richard Mott Gummere 英译，本站中译）' }), '塞涅卡《致卢西利乌斯道德书简》')
+  assert.equal(quoteSourceLabel({ source: '马可·奥勒留《沉思录》第七卷 §8（George Long 英译，本站中译）' }), '马可·奥勒留《沉思录》')
+  assert.equal(quoteSourceLabel({ source: '《老子》第二十三章' }), '《老子》')
+  assert.equal(quoteSourceLabel({ source: '《礼记·杂记下》' }), '《礼记·杂记下》')
   assert.equal(quoteSourceLabel({ source: '睡眠疗愈原创' }), '睡眠疗愈原创')
   assert.equal(quoteSourceLabel(null), '')
   assert.ok(QUOTES.every(quote => {
     const label = quoteSourceLabel(quote)
-    return label.length > 0 && !label.includes('｜') && !/(二手|非逐字稿|可能非逐字稿)/.test(label)
+    return label.length > 0 && !label.includes('｜') && !/(二手|非逐字稿|可能非逐字稿|演讲|分享|晨起偈|第 13 封|第七卷)/.test(label)
   }))
 })
 
@@ -566,7 +616,7 @@ test('the deep-green theme is scoped to the plugin in light and dark appearances
 test('manifest, patch and resources keep the reserved package identity', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'))
   assert.equal(manifest.name, '@dsh-local/view-5eab93de-0087-4b04-b20e-8ae616200e0b')
-  assert.equal(manifest.version, '1.0.19')
+  assert.equal(manifest.version, '1.0.20')
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
   assert.equal(manifest.dsh.client.platform, 'web')
   assert.equal(manifest.exports['./client'], './client.js')

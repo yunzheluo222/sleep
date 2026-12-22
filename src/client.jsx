@@ -54,10 +54,12 @@ import {
 import { dailyTuningLine, pickQuote, quoteById, quoteSourceLabel } from './quotes.js'
 import { drawShareCard, loadShareImage } from './shareCard.js'
 import { MINI_PROGRAM_CODE_URL } from './miniProgram.js'
+import { SUPPORT_QR_DATA_URL } from './supportQr.js'
 import { NS, en, zh } from './locales.js'
 
 const PACKAGE_NAME = '@dsh-local/view-5eab93de-0087-4b04-b20e-8ae616200e0b'
 const PANEL_ID = `${PACKAGE_NAME}:sleep-cycle`
+const FEEDBACK_URL = 'https://my.feishu.cn/share/base/form/shrcnq2oHo6vMJ3QStf7omevxxh'
 
 const WEEKDAY_KEYS = ['weekday.mon', 'weekday.tue', 'weekday.wed', 'weekday.thu', 'weekday.fri', 'weekday.sat', 'weekday.sun']
 
@@ -243,6 +245,8 @@ function Icon({ name, size = 16 }) {
   if (name === 'share') return <svg {...shape}><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6" /></svg>
   if (name === 'download') return <svg {...shape}><path d="M12 4v11M8 11l4 4 4-4M5 20h14" /></svg>
   if (name === 'copy') return <svg {...shape}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1" /></svg>
+  if (name === 'message') return <svg {...shape}><path d="M5 5h14v11H9l-4 3V5Z" /></svg>
+  if (name === 'heart') return <svg {...shape}><path d="M12 20S4 14.8 4 9.5A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20 9.5C20 14.8 12 20 12 20Z" /></svg>
   return null
 }
 
@@ -1707,7 +1711,7 @@ function ShareDialog({ t, date, quote, onClose, titleKey = 'share.title' }) {
   const dateText = monthDayText(date, t)
   const weekday = weekdayText(date, t)
   const yearText = date.slice(0, 4)
-  const shareText = `${dateText} · ${weekday}\n\n「${quote.text}」\n—— ${quote.source}\n\n${t('share.cardBrand')}｜${t('share.cardTagline')}`
+  const shareText = `${dateText} · ${weekday}\n\n「${quote.text}」\n—— ${quoteSourceLabel(quote)}\n\n${t('share.cardBrand')}｜${t('share.cardTagline')}`
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -1828,6 +1832,22 @@ function ShareDialog({ t, date, quote, onClose, titleKey = 'share.title' }) {
             ) : null}
           </div>
         </div>
+        <div className="sc-dialogActions sc-dialogActionsInBody">
+          <button type="button" className="sc-btn" onClick={onClose}>{t('action.close')}</button>
+        </div>
+      </div>
+    </Dialog>
+  )
+}
+
+function SupportDialog({ t, onClose }) {
+  return (
+    <Dialog t={t} title={t('support.title')} onClose={onClose} className="sc-supportDialog">
+      <div className="sc-dialogBody sc-supportBody">
+        <p className="sc-supportIntro">{t('support.intro')}</p>
+        <img className="sc-supportQr" src={SUPPORT_QR_DATA_URL} alt={t('support.qrAlt')} />
+        <p className="sc-supportScan">{t('support.scan')}</p>
+        <p className="sc-supportNote">{t('support.note')}</p>
         <div className="sc-dialogActions sc-dialogActionsInBody">
           <button type="button" className="sc-btn" onClick={onClose}>{t('action.close')}</button>
         </div>
@@ -2198,6 +2218,25 @@ function SleepCyclePage({ t }) {
         </div>
 
         <footer className="sc-footer">
+          <div className="sc-footerLinks">
+            <a
+              className="sc-footerLink"
+              href={FEEDBACK_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Icon name="message" size={14} />
+              {t('footer.feedback')}
+            </a>
+            <button
+              type="button"
+              className="sc-footerLink"
+              onClick={() => setDialog({ type: 'support' })}
+            >
+              <Icon name="heart" size={14} />
+              {t('footer.support')}
+            </button>
+          </div>
           <p>{t('footer.local')}</p>
           <p>{t('footer.disclaimer')}</p>
         </footer>
@@ -2231,6 +2270,10 @@ function SleepCyclePage({ t }) {
 
       {dialog?.type === 'aiConsent' ? (
         <AiConsentDialog t={t} onAgree={enableAiAnalysis} onClose={() => setDialog(null)} />
+      ) : null}
+
+      {dialog?.type === 'support' ? (
+        <SupportDialog t={t} onClose={() => setDialog(null)} />
       ) : null}
 
       {dialog?.type === 'quote' ? (() => {

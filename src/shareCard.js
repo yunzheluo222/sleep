@@ -1,10 +1,12 @@
+import { quoteSourceLabel } from './quotes.js'
+
 const SERIF_FONT = '"Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif'
 const SANS_FONT = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif'
 const DISPLAY_FONT = 'Georgia, "Times New Roman", serif'
 
 export const SHARE_CARD_WIDTH = 1080
 export const SHARE_CARD_HEIGHT = 1440
-export const SHARE_QR_BOX = Object.freeze({ x: 794, y: 1104, size: 186, padding: 16 })
+export const SHARE_QR_BOX = Object.freeze({ x: 794, y: 1104, size: 186, padding: 15 })
 
 // Chinese typography rules: closing punctuation never starts a line, and
 // opening punctuation never ends one. Moving the neighbouring character down
@@ -127,6 +129,9 @@ function drawMiniProgramCode(ctx, options = {}) {
     ctx.save()
     roundedRect(ctx, innerX, innerY, innerSize, innerSize, 8)
     ctx.clip()
+    // The QR is drawn at 156 px; nearest-neighbour keeps its modules crisp
+    // enough for a phone camera to decode the embedded code reliably.
+    ctx.imageSmoothingEnabled = false
     ctx.drawImage(image, innerX, innerY, innerSize, innerSize)
     ctx.restore()
   } else {
@@ -273,7 +278,8 @@ export function drawShareCard(canvas, data) {
   }
 
   // Source, right-aligned lower in the quote block.
-  const sourceText = quote.source ? `—— ${quote.source}` : ''
+  const sourceLabel = quoteSourceLabel(quote)
+  const sourceText = sourceLabel ? `—— ${sourceLabel}` : ''
   if (sourceText) {
     const source = fitSource(ctx, sourceText, 820)
     ctx.font = `400 ${source.fontSize}px ${SANS_FONT}`

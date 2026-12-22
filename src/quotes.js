@@ -810,13 +810,23 @@ export function quoteById(id) {
 }
 
 /**
- * Compact attribution for the after-save dialog. Keep the full provenance in
- * `quote.source` for the share card and the source link.
+ * Short attribution for share cards and dialogs: an author name, plus the book
+ * title when there is one. Second-hand notes, translators and chapter/edition
+ * details stay in `quote.source` (the full provenance) and are not shown here.
  */
 export function quoteSourceLabel(quote) {
-  return String(quote?.source ?? '')
-    .split('｜')[0]
-    .replace(/\s*（[^（）]*）\s*$/u, '')
+  let label = String(quote?.source ?? '').split('｜')[0].trim()
+  for (;;) {
+    const next = label.replace(/\s*（[^（）]*）\s*$/u, '').trim()
+    if (next === label) break
+    label = next
+  }
+
+  const book = label.match(/^(.*?《[^》]+》)/u)
+  if (book) return book[1].trim()
+
+  return label
+    .replace(/\s*(?:(?:19|20)\d{2}\s*年?\s*)?(?:分享|演讲|开示|访谈|讲座|晨起偈)$/u, '')
     .trim()
 }
 
