@@ -209,8 +209,19 @@ export function stageReviewKey(stageStart) {
   return `stage:${stageStart}`
 }
 
+export function emptyAiSettings() {
+  return { enabled: false, consentedAt: 0 }
+}
+
 export function emptyState() {
-  return { version: STATE_VERSION, records: {}, reviews: {}, quotes: {} }
+  return {
+    version: STATE_VERSION,
+    records: {},
+    reviews: {},
+    quotes: {},
+    ai: emptyAiSettings(),
+    analyses: {},
+  }
 }
 
 /** The cycle value of one record, or null when actual sleep was not filled in. */
@@ -421,6 +432,8 @@ export function sanitizeState(value) {
         factors,
         sleepLog: typeof record.sleepLog === 'string' ? record.sleepLog.slice(0, MAX_LOG_LENGTH) : '',
         dreamLog: typeof record.dreamLog === 'string' ? record.dreamLog.slice(0, MAX_LOG_LENGTH) : '',
+        successLog: typeof record.successLog === 'string' ? record.successLog.slice(0, MAX_LOG_LENGTH) : '',
+        gratitudeLog: typeof record.gratitudeLog === 'string' ? record.gratitudeLog.slice(0, MAX_LOG_LENGTH) : '',
         note: typeof record.note === 'string' ? record.note.slice(0, 300) : '',
         createdAt: Number.isFinite(record.createdAt) ? record.createdAt : 0,
         updatedAt: Number.isFinite(record.updatedAt) ? record.updatedAt : 0,
@@ -439,6 +452,36 @@ export function sanitizeState(value) {
   if (value.quotes && typeof value.quotes === 'object' && !Array.isArray(value.quotes)) {
     for (const [date, quoteId] of Object.entries(value.quotes)) {
       if (isValidISODate(date) && typeof quoteId === 'string' && quoteId.length > 0) state.quotes[date] = quoteId
+    }
+  }
+
+  if (value.ai && typeof value.ai === 'object' && !Array.isArray(value.ai)) {
+    const consentedAt = Number.isFinite(value.ai.consentedAt) && value.ai.consentedAt > 0 ? value.ai.consentedAt : 0
+    state.ai = { enabled: value.ai.enabled === true && consentedAt > 0, consentedAt }
+  }
+
+  if (value.analyses && typeof value.analyses === 'object' && !Array.isArray(value.analyses)) {
+    for (const [key, entry] of Object.entries(value.analyses)) {
+      if (!/^(week|stage):\d{4}-\d{2}-\d{2}$/.test(key)) continue
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue
+      if (!Number.isInteger(entry.version) || entry.version <= 0) continue
+      const fingerprint = typeof entry.fingerprint === 'string' ? entry.fingerprint.slice(0, 80) : ''
+      const seen = typeof entry.seen === 'string' ? entry.seen.slice(0, 500) : ''
+      const observation = typeof entry.observation === 'string' ? entry.observation.slice(0, 2000) : ''
+      const suggestion = typeof entry.suggestion === 'string' ? entry.suggestion.slice(0, 1000) : ''
+      const closing = typeof entry.closing === 'string' ? entry.closing.slice(0, 500) : ''
+      if (!fingerprint || !seen || !observation || !suggestion || !closing) continue
+      state.analyses[key] = {
+        version: entry.version,
+        fingerprint,
+        seen,
+        observation,
+        suggestion,
+        closing,
+        generatedAt: Number.isFinite(entry.generatedAt) ? entry.generatedAt : 0,
+        provider: typeof entry.provider === 'string' ? entry.provider.slice(0, 100) : '',
+        model: typeof entry.model === 'string' ? entry.model.slice(0, 200) : '',
+      }
     }
   }
 

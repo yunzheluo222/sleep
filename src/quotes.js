@@ -418,10 +418,340 @@ export const QUOTES = Object.freeze([
     text: '今天不必赢过谁，先好好在场。',
     source: '睡眠疗愈原创',
   },
+  {
+    id: 'kernel-morning-01',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '允许自己睡不好——这件事，从来不是你的错。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-02',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '我可以想睡个好觉，也可以允许今晚不完美。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-03',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '睡少了，不等于我做得不够好。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-04',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '今晚没睡好，今天我依然可以对自己温柔一点。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-05',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '我不必用“睡得好”来证明自己够努力。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-06',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '情绪来了，就让它待一会儿；我不必立刻把它赶走。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-07',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '不强迫、不内疚。我先接住此刻的自己。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-08',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '一个晚上只是一个数据点，不是对我的判决。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-09',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '我可以放下今天的失误，它们不定义我。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-10',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '今天还没做到的事，不妨碍我值得被善待。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-11',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '念头飘走了，就发现它，再轻轻回到一呼一吸。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-12',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '此刻，我只需要照顾好这一次呼吸。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-13',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '想法是想法，它不一定是事实。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-14',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '我看见自己正在担心——看见，就已经在回到当下。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-15',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '今天，把注意力放在正在做的这一件事上。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-16',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '身体哪里紧着？先看见它，再允许它松一点。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-17',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '我不必想清楚所有事，才配拥有这一刻的平静。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-18',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '我看见你了。我允许这些发生，也给你支持。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-19',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '错过了一个睡眠窗口，还有下一个 90 分钟。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-20',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '困意来的时候，我就去接住它。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-21',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '看周平均，不纠结某一晚。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-22',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '不要一下子变好，我们先学会稳定下来。',
+    source: '睡眠疗愈原创｜第一期睡眠陪伴营资料包',
+  },
+  {
+    id: 'kernel-morning-23',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '先固定起床时间，再让身体慢慢找到节律。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-24',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '睡前半小时放下手机，是给今晚留一盏暗下来的灯。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-25',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '睡多睡少，都从接纳开始调整；不追求一步到位。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-26',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '醒来后的第一个 90 分钟，留给重要且不紧急的事。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-27',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '白天困了，也可以安心休息一会儿。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-28',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '日出而作，日落而息；我慢慢找回自己的节律。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-29',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '今天醒来，先对自己说一声：辛苦了。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-30',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '早起的黄金一小时，留给真正想去做的事。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-31',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '今天先把最重要的一件事，放进黄金一小时。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-32',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '今天有三件值得感谢的小事，哪怕都很小。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-33',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '今天我做成的那一点，也值得写进成功日记。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-34',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '我不用等到变好，才配记下自己的进步。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-35',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '我也谢谢今天努力撑过来的自己。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-36',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '三分钟，写下我想去的未来，然后做今天能做的一步。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-37',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '我想成为的样子，藏在今天这一小步里。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-38',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '我允许自己向往更好的生活，也允许它慢慢来。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-39',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '先调频，再做事：做之前，先深呼吸三次。',
+    source: '睡眠疗愈原创',
+  },
+  {
+    id: 'kernel-morning-40',
+    kind: 'awareness',
+    collection: 'original',
+    morning: true,
+    text: '低谷是此刻的位置，不是我一生的样子。',
+    source: '睡眠疗愈原创',
+  },
 ])
 
-/** The daily reward pool. Legacy night reflections stay readable in history. */
+/**
+ * All morning lines, including the frequency-tuning excerpts kept for the
+ * "wish fulfilled" corner / later weeks.
+ */
 export const MORNING_QUOTES = Object.freeze(QUOTES.filter(quote => quote.morning === true))
+
+/**
+ * The after-save default pool: mindful, original and kernel lines. The
+ * frequency-tuning excerpts stay in MORNING_QUOTES but are not mixed into
+ * the moment right after pressing save.
+ */
+export const AFTER_SAVE_QUOTES = Object.freeze(MORNING_QUOTES.filter(quote => quoteCollection(quote) !== 'frequency'))
 
 /**
  * Original, present-tense frequency-tuning lines for the date card.
@@ -504,8 +834,8 @@ export function quoteCollection(quote) {
  */
 export function pickQuote(quotesByDate, random = Math.random) {
   const used = new Set(Object.values(quotesByDate || {}))
-  const unused = MORNING_QUOTES.filter(quote => !used.has(quote.id))
-  const pool = unused.length > 0 ? unused : MORNING_QUOTES
+  const unused = AFTER_SAVE_QUOTES.filter(quote => !used.has(quote.id))
+  const pool = unused.length > 0 ? unused : AFTER_SAVE_QUOTES
   const index = Math.max(0, Math.min(pool.length - 1, Math.floor(random() * pool.length)))
   return pool[index]
 }

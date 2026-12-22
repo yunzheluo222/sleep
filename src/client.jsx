@@ -42,6 +42,15 @@ import {
   weekSummary,
   weekdayIndex,
 } from './model.js'
+import {
+  ANALYSIS_ENDPOINT,
+  analysisEligible,
+  analysisEntryFresh,
+  analysisFingerprint,
+  analysisKey,
+  buildAnalysisPayload,
+  buildAnalysisRequestState,
+} from './analysis.js'
 import { dailyTuningLine, pickQuote, quoteById, quoteSourceLabel } from './quotes.js'
 import { drawShareCard, loadShareImage } from './shareCard.js'
 import { MINI_PROGRAM_CODE_URL } from './miniProgram.js'
@@ -546,7 +555,7 @@ function RecordCard({ t, record, onEdit, onDelete }) {
   const detailsId = useId()
   const windowInfo = nightWindow(record.bedtime, record.waketime)
   const windowStart = windowInfo?.crossesMidnight ? addDays(record.date, -1) : record.date
-  const hasDetails = Boolean(record.sleepLog || record.dreamLog || record.note || record.factors.length)
+  const hasDetails = Boolean(record.sleepLog || record.dreamLog || record.note || record.successLog || record.gratitudeLog || record.factors.length)
   return (
     <li className="sc-record">
       <div className="sc-recordTop">
@@ -639,6 +648,20 @@ function RecordCard({ t, record, onEdit, onDelete }) {
               <p className="sc-recordNote">
                 <span className="sc-recordNoteLabel">{t('records.dreamLogLabel')}</span>
                 {record.dreamLog}
+              </p>
+            ) : null}
+
+            {record.successLog ? (
+              <p className="sc-recordNote">
+                <span className="sc-recordNoteLabel">{t('records.successLogLabel')}</span>
+                {record.successLog}
+              </p>
+            ) : null}
+
+            {record.gratitudeLog ? (
+              <p className="sc-recordNote">
+                <span className="sc-recordNoteLabel">{t('records.gratitudeLogLabel')}</span>
+                {record.gratitudeLog}
               </p>
             ) : null}
 
@@ -851,7 +874,101 @@ function ReviewBox({ t, kind, review, canReview, onSave }) {
   )
 }
 
-function WeeklyReport({ t, week, analysis, review, isCurrent, onSaveReview }) {
+const AI_ERROR_CODES = new Set([
+  'unauthorized', 'not_enough_records', 'invalid_period', 'model_unavailable',
+  'model_timeout', 'model_failed', 'unreadable_response', 'network', 'unknown',
+])
+
+function aiErrorText(t, code) {
+  const normalized = code === 'forbidden' ? 'unauthorized' : (typeof code === 'string' ? code : 'unknown')
+  return t(`ai.error.${AI_ERROR_CODES.has(normalized) ? normalized : 'unknown'}`)
+}
+
+function AiObservationCard({ t, kind, ai, entry, busy, error, stale, onEnable, onDisable, onRegenerate }) {
+  const title = t(kind === 'week' ? 'ai.weekTitle' : 'ai.stageTitle')
+  const fields = ['seen', 'observation', 'suggestion', 'closing']
+  const waiting = busy || (ai.enabled && !entry && !error)
+  const generatedDate = entry?.generatedAt ? shortDate(todayISO(new Date(entry.generatedAt)), t) : ''
+  return (
+    <section className="sc-aiCard" aria-live="polite">
+      <div className="sc-aiHead">
+        <div>
+          <div className="sc-eyebrow">{t('ai.eyebrow')}</div>
+          <h3 className="sc-subTitle">{title}</h3>
+        </div>
+        {ai.enabled ? (
+          <button type="button" className="sc-btn sc-btnSmall" onClick={onDisable}>{t('ai.turnOff')}</button>
+        ) : null}
+      </div>
+
+      {entry ? (
+        <>
+          <div className="sc-aiFields">
+            {fields.map(field => (
+              <div className="sc-aiField" key={field}>
+                <div className="sc-aiFieldLabel">{t(`ai.field.${field}`)}</div>
+                <p className="sc-aiFieldText">{entry[field]}</p>
+              </div>
+            ))}
+          </div>
+          {stale ? (
+            <p className="sc-aiStale">
+              <span>{t('ai.stale')}</span>
+              {!busy ? <button type="button" className="sc-btn sc-btnSmall" onClick={onRegenerate}>{t('ai.regenerate')}</button> : null}
+            </p>
+          ) : null}
+          <p className="sc-aiFoot">
+            {t('ai.generatedAt', { date: generatedDate })}
+            {' · '}
+            {t('ai.footerNote', { model: entry.model || 'DeepSeek' })}
+          </p>
+        </>
+      ) : null}
+
+      {waiting ? (
+        <p className="sc-aiWaiting" role="status">
+          {t('ai.loading')} <span>{t('ai.loadingHint')}</span>
+        </p>
+      ) : null}
+
+      {ai.enabled && error && !busy ? (
+        <p className="sc-aiError" role="alert">
+          {t('ai.errorPrefix')} {aiErrorText(t, error)}
+          <button type="button" className="sc-btn sc-btnSmall" onClick={onRegenerate}>{t('ai.retry')}</button>
+        </p>
+      ) : null}
+
+      {!ai.enabled ? (
+        <div className="sc-aiEnable">
+          <p className="sc-help">{entry ? t('ai.disabled') : t('ai.intro')}</p>
+          <button type="button" className="sc-btn sc-btnPrimary" onClick={onEnable}>{t('ai.enable')}</button>
+        </div>
+      ) : null}
+    </section>
+  )
+}
+
+function AiConsentDialog({ t, onAgree, onClose }) {
+  return (
+    <Dialog t={t} title={t('ai.consentTitle')} onClose={onClose}>
+      <div className="sc-dialogBody">
+        <p className="sc-confirmText">{t('ai.consentBody')}</p>
+        <ul className="sc-consentList">
+          <li><strong>{t('ai.consentDataTitle')}</strong> {t('ai.consentData')}</li>
+          <li>{t('ai.consentAuto')}</li>
+          <li>{t('ai.consentOff')}</li>
+          <li>{t('ai.consentMedical')}</li>
+        </ul>
+        <div className="sc-dialogActions sc-dialogActionsInBody">
+          <button type="button" className="sc-btn" onClick={onClose}>{t('action.cancel')}</button>
+          <button type="button" className="sc-btn sc-btnPrimary" onClick={onAgree}>{t('ai.consentAgree')}</button>
+        </div>
+      </div>
+    </Dialog>
+  )
+}
+
+function WeeklyReport({ t, week, analysis, review, isCurrent, onSaveReview, aiProps }) {
   const stats = week.stats
   const paragraphs = []
   if (stats.recordDays === 0) {
@@ -888,12 +1005,13 @@ function WeeklyReport({ t, week, analysis, review, isCurrent, onSaveReview }) {
       </div>
       {paragraphs.map((text, index) => <p className="sc-reportText" key={index}>{text}</p>)}
       <FactorComparison t={t} analysis={analysis} />
+      {aiProps ? <AiObservationCard t={t} kind="week" {...aiProps} /> : null}
       <ReviewBox key={week.weekStart} t={t} kind="week" review={review} canReview={stats.recordDays > 0} onSave={onSaveReview} />
     </section>
   )
 }
 
-function StageSection({ t, stage, analysis, review, currentWeek, weeklyReviews, onSaveReview }) {
+function StageSection({ t, stage, analysis, review, currentWeek, weeklyReviews, onSaveReview, aiProps }) {
   const stats = stage.stats
   const isCurrent = stage.weeks.some(week => week.weekStart === currentWeek)
 
@@ -1017,6 +1135,7 @@ function StageSection({ t, stage, analysis, review, currentWeek, weeklyReviews, 
         </div>
       ) : null}
       <FactorComparison t={t} analysis={analysis} />
+      {aiProps ? <AiObservationCard t={t} kind="stage" {...aiProps} /> : null}
       <ReviewBox key={stage.start} t={t} kind="stage" review={review} canReview={stats.recordDays > 0} onSave={onSaveReview} />
     </section>
   )
@@ -1073,6 +1192,8 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
   const [factors, setFactors] = useState(Array.isArray(initial.factors) ? initial.factors : [])
   const [sleepLog, setSleepLog] = useState(initial.sleepLog ?? '')
   const [dreamLog, setDreamLog] = useState(initial.dreamLog ?? '')
+  const [successLog, setSuccessLog] = useState(initial.successLog ?? '')
+  const [gratitudeLog, setGratitudeLog] = useState(initial.gratitudeLog ?? '')
   const [note, setNote] = useState(initial.note ?? '')
   const [customText, setCustomText] = useState('')
   const [errors, setErrors] = useState({})
@@ -1156,6 +1277,8 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
     if (!STATE_IDS.includes(stateId)) nextErrors.state = t('form.stateRequired')
     if (sleepLog.trim().length > MAX_LOG_LENGTH) nextErrors.sleepLog = t('form.sleepLogMax')
     if (dreamLog.trim().length > MAX_LOG_LENGTH) nextErrors.dreamLog = t('form.dreamLogMax')
+    if (successLog.trim().length > MAX_LOG_LENGTH) nextErrors.successLog = t('form.successLogMax')
+    if (gratitudeLog.trim().length > MAX_LOG_LENGTH) nextErrors.gratitudeLog = t('form.gratitudeLogMax')
     if (note.trim().length > 200) nextErrors.note = t('form.noteMax')
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) {
@@ -1175,6 +1298,8 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
       factors,
       sleepLog: sleepLog.trim(),
       dreamLog: dreamLog.trim(),
+      successLog: successLog.trim(),
+      gratitudeLog: gratitudeLog.trim(),
       note: note.trim(),
     })
   }
@@ -1462,6 +1587,34 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
             </label>
 
             <label className="sc-field sc-fieldWide">
+              <span className="sc-label">{t('form.successLog')}</span>
+              <textarea
+                className="sc-textarea"
+                rows={2}
+                value={successLog}
+                placeholder={t('form.successLogPlaceholder')}
+                maxLength={MAX_LOG_LENGTH}
+                aria-invalid={errors.successLog ? 'true' : undefined}
+                onChange={(event) => { setSuccessLog(event.target.value); clearError('successLog') }}
+              />
+              {errors.successLog ? <span className="sc-errorText" role="alert">{errors.successLog}</span> : null}
+            </label>
+
+            <label className="sc-field sc-fieldWide">
+              <span className="sc-label">{t('form.gratitudeLog')}</span>
+              <textarea
+                className="sc-textarea"
+                rows={2}
+                value={gratitudeLog}
+                placeholder={t('form.gratitudeLogPlaceholder')}
+                maxLength={MAX_LOG_LENGTH}
+                aria-invalid={errors.gratitudeLog ? 'true' : undefined}
+                onChange={(event) => { setGratitudeLog(event.target.value); clearError('gratitudeLog') }}
+              />
+              {errors.gratitudeLog ? <span className="sc-errorText" role="alert">{errors.gratitudeLog}</span> : null}
+            </label>
+
+            <label className="sc-field sc-fieldWide">
               <span className="sc-label">{t('form.note')}</span>
               <textarea
                 className="sc-textarea"
@@ -1694,6 +1847,9 @@ function SleepCyclePage({ t }) {
   const [dialog, setDialog] = useState(null)
   const [toast, setToast] = useState(null)
   const [storageFailed, setStorageFailed] = useState(false)
+  const [aiBusy, setAiBusy] = useState({})
+  const [aiError, setAiError] = useState({})
+  const aiInFlight = useRef(new Set())
 
   const today = todayISO(now)
   const currentWeek = weekStartOf(today)
@@ -1733,6 +1889,90 @@ function SleepCyclePage({ t }) {
     return () => clearInterval(timer)
   }, [])
 
+  useEffect(() => {
+    if (!state.ai.enabled) return
+    for (const [kind, start] of [['week', week.weekStart], ['stage', stage.start]]) {
+      if (!analysisEligible(state, kind, start)) continue
+      const key = analysisKey(kind, start)
+      const payload = buildAnalysisPayload(state, kind, start, t('locale.code'))
+      if (!payload) continue
+      if (analysisEntryFresh(state.analyses[key], analysisFingerprint(payload))) continue
+      void runAnalysis(kind, start)
+    }
+  }, [state, week.weekStart, stage.start])
+
+  async function runAnalysis(kind, start) {
+    const key = analysisKey(kind, start)
+    if (aiInFlight.current.has(key)) return
+    if (!state.ai.enabled || !analysisEligible(state, kind, start)) return
+    const locale = t('locale.code')
+    const payload = buildAnalysisPayload(state, kind, start, locale)
+    const requestState = buildAnalysisRequestState(state, kind, start)
+    if (!payload || !requestState) return
+    aiInFlight.current.add(key)
+    setAiBusy(prev => ({ ...prev, [key]: true }))
+    setAiError(prev => {
+      if (!(key in prev)) return prev
+      const next = { ...prev }
+      delete next[key]
+      return next
+    })
+    try {
+      const response = await fetch(ANALYSIS_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ kind, start, locale, state: requestState }),
+      })
+      let body = null
+      try { body = await response.json() } catch {}
+      if (!response.ok || !body?.ok || !body.analysis) {
+        const error = new Error(body?.error?.message || `Analysis request failed (${response.status})`)
+        error.code = body?.error?.code || (response.status === 401 || response.status === 403 ? 'unauthorized' : 'unknown')
+        throw error
+      }
+      const entry = {
+        ...body.analysis,
+        version: body.version,
+        fingerprint: body.fingerprint,
+        generatedAt: body.generatedAt,
+        provider: body.provider,
+        model: body.model,
+      }
+      setState(prev => {
+        const next = { ...prev, analyses: { ...prev.analyses, [key]: entry } }
+        setStorageFailed(!writeStoredState(next))
+        return next
+      })
+    } catch (error) {
+      setAiError(prev => ({ ...prev, [key]: error?.code || 'network' }))
+    } finally {
+      aiInFlight.current.delete(key)
+      setAiBusy(prev => {
+        if (!(key in prev)) return prev
+        const next = { ...prev }
+        delete next[key]
+        return next
+      })
+    }
+  }
+
+  function enableAiAnalysis() {
+    setDialog(null)
+    commit({ ...state, ai: { enabled: true, consentedAt: state.ai.consentedAt || Date.now() } })
+    notify(t('ai.turnedOn'))
+  }
+
+  function disableAiAnalysis() {
+    commit({ ...state, ai: { ...state.ai, enabled: false } })
+    notify(t('ai.turnedOff'))
+  }
+
+  function requestAiEnable() {
+    if (state.ai.consentedAt > 0) enableAiAnalysis()
+    else setDialog({ type: 'aiConsent' })
+  }
+
   function notify(text) {
     setToast({ id: Date.now() + Math.random(), text })
   }
@@ -1746,7 +1986,7 @@ function SleepCyclePage({ t }) {
     setDialog({
       type: 'record',
       mode: 'new',
-      initial: { date, bedtime: '', waketime: '', sleepMinutes: null, state: '', factors: [], sleepLog: '', dreamLog: '', note: '' },
+      initial: { date, bedtime: '', waketime: '', sleepMinutes: null, state: '', factors: [], sleepLog: '', dreamLog: '', successLog: '', gratitudeLog: '', note: '' },
     })
   }
 
@@ -1842,6 +2082,38 @@ function SleepCyclePage({ t }) {
 
   const weekReview = state.reviews[weekReviewKey(week.weekStart)] ?? null
   const stageReview = state.reviews[stageReviewKey(stage.start)] ?? null
+
+  const weekAiKey = analysisKey('week', week.weekStart)
+  const stageAiKey = analysisKey('stage', stage.start)
+  const weekAiPayload = analysisEligible(state, 'week', week.weekStart)
+    ? buildAnalysisPayload(state, 'week', week.weekStart, t('locale.code'))
+    : null
+  const stageAiPayload = analysisEligible(state, 'stage', stage.start)
+    ? buildAnalysisPayload(state, 'stage', stage.start, t('locale.code'))
+    : null
+  const weekAiEntry = state.analyses[weekAiKey] ?? null
+  const stageAiEntry = state.analyses[stageAiKey] ?? null
+  const weekAiProps = weekAiPayload ? {
+    ai: state.ai,
+    entry: weekAiEntry,
+    busy: Boolean(aiBusy[weekAiKey]),
+    error: aiError[weekAiKey] || null,
+    stale: Boolean(weekAiEntry && !analysisEntryFresh(weekAiEntry, analysisFingerprint(weekAiPayload))),
+    onEnable: requestAiEnable,
+    onDisable: disableAiAnalysis,
+    onRegenerate: () => { void runAnalysis('week', week.weekStart) },
+  } : null
+  const stageAiProps = stageAiPayload ? {
+    ai: state.ai,
+    entry: stageAiEntry,
+    busy: Boolean(aiBusy[stageAiKey]),
+    error: aiError[stageAiKey] || null,
+    stale: Boolean(stageAiEntry && !analysisEntryFresh(stageAiEntry, analysisFingerprint(stageAiPayload))),
+    onEnable: requestAiEnable,
+    onDisable: disableAiAnalysis,
+    onRegenerate: () => { void runAnalysis('stage', stage.start) },
+  } : null
+
   const openDates = week.dates.filter(date => date <= today && !state.records[date])
   const newRecordDate = openDates.includes(today) ? today : (openDates[0] ?? null)
 
@@ -1908,6 +2180,7 @@ function SleepCyclePage({ t }) {
             review={weekReview}
             isCurrent={week.weekStart === currentWeek}
             onSaveReview={saveWeekReview}
+            aiProps={weekAiProps}
           />
 
           <StageSection
@@ -1918,6 +2191,7 @@ function SleepCyclePage({ t }) {
             currentWeek={currentWeek}
             weeklyReviews={state.reviews}
             onSaveReview={saveStageReview}
+            aiProps={stageAiProps}
           />
 
           {/* 导入方式模块暂时不显示；组件和文案保留，后续可直接恢复。 */}
@@ -1953,6 +2227,10 @@ function SleepCyclePage({ t }) {
 
       {dialog?.type === 'quoteEmpty' ? (
         <QuoteEmptyDialog t={t} onClose={() => setDialog(null)} />
+      ) : null}
+
+      {dialog?.type === 'aiConsent' ? (
+        <AiConsentDialog t={t} onAgree={enableAiAnalysis} onClose={() => setDialog(null)} />
       ) : null}
 
       {dialog?.type === 'quote' ? (() => {

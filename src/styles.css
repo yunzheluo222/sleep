@@ -1233,6 +1233,138 @@ body[data-ds-dark-theme] .sc-page {
   margin-top: 6px;
 }
 
+/* DeepSeek observation */
+
+.sc-eyebrow {
+  margin-bottom: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  color: var(--dsw-alias-brand-primary);
+}
+
+.sc-aiCard {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 26%, var(--dsw-alias-border-l1));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 4%, var(--dsw-alias-bg-layer-1));
+}
+
+.sc-aiHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 12px;
+}
+
+.sc-aiFields {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.sc-aiField {
+  padding-left: 11px;
+  border-left: 2px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 40%, transparent);
+}
+
+.sc-aiFieldLabel {
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--dsw-alias-brand-primary);
+}
+
+.sc-aiFieldText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 21px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sc-aiStale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  color: var(--dsw-alias-state-warn-primary);
+  font-size: 12px;
+  line-height: 19px;
+}
+
+.sc-aiFoot {
+  margin: 12px 0 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 17px;
+}
+
+.sc-aiWaiting,
+.sc-aiError {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 21px;
+}
+
+.sc-aiWaiting {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.sc-aiWaiting span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 19px;
+}
+
+.sc-aiError {
+  color: var(--dsw-alias-state-error-primary);
+  overflow-wrap: anywhere;
+}
+
+.sc-aiError .sc-btn,
+.sc-aiStale .sc-btn {
+  margin-left: 4px;
+  font-size: 12px;
+}
+
+.sc-aiEnable {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.sc-aiEnable .sc-help {
+  flex: 1 1 260px;
+  margin: 0;
+}
+
+.sc-btnSmall {
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.sc-consentList {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
 /* Reviews */
 
 .sc-review {

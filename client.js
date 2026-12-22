@@ -1267,6 +1267,138 @@ body[data-ds-dark-theme] .sc-page {
   margin-top: 6px;
 }
 
+/* DeepSeek observation */
+
+.sc-eyebrow {
+  margin-bottom: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  color: var(--dsw-alias-brand-primary);
+}
+
+.sc-aiCard {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 26%, var(--dsw-alias-border-l1));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 4%, var(--dsw-alias-bg-layer-1));
+}
+
+.sc-aiHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 12px;
+}
+
+.sc-aiFields {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.sc-aiField {
+  padding-left: 11px;
+  border-left: 2px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 40%, transparent);
+}
+
+.sc-aiFieldLabel {
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--dsw-alias-brand-primary);
+}
+
+.sc-aiFieldText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 21px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sc-aiStale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  color: var(--dsw-alias-state-warn-primary);
+  font-size: 12px;
+  line-height: 19px;
+}
+
+.sc-aiFoot {
+  margin: 12px 0 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 17px;
+}
+
+.sc-aiWaiting,
+.sc-aiError {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 21px;
+}
+
+.sc-aiWaiting {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.sc-aiWaiting span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 19px;
+}
+
+.sc-aiError {
+  color: var(--dsw-alias-state-error-primary);
+  overflow-wrap: anywhere;
+}
+
+.sc-aiError .sc-btn,
+.sc-aiStale .sc-btn {
+  margin-left: 4px;
+  font-size: 12px;
+}
+
+.sc-aiEnable {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.sc-aiEnable .sc-help {
+  flex: 1 1 260px;
+  margin: 0;
+}
+
+.sc-btnSmall {
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.sc-consentList {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
 /* Reviews */
 
 .sc-review {
@@ -2243,8 +2375,18 @@ function weekReviewKey(weekStart) {
 function stageReviewKey(stageStart) {
   return `stage:${stageStart}`;
 }
+function emptyAiSettings() {
+  return { enabled: false, consentedAt: 0 };
+}
 function emptyState() {
-  return { version: STATE_VERSION, records: {}, reviews: {}, quotes: {} };
+  return {
+    version: STATE_VERSION,
+    records: {},
+    reviews: {},
+    quotes: {},
+    ai: emptyAiSettings(),
+    analyses: {}
+  };
 }
 function cycleOf(record) {
   if (!record || typeof record.sleepMinutes !== "number" || !Number.isFinite(record.sleepMinutes) || record.sleepMinutes <= 0) return null;
@@ -2411,6 +2553,8 @@ function sanitizeState(value) {
         factors,
         sleepLog: typeof record.sleepLog === "string" ? record.sleepLog.slice(0, MAX_LOG_LENGTH) : "",
         dreamLog: typeof record.dreamLog === "string" ? record.dreamLog.slice(0, MAX_LOG_LENGTH) : "",
+        successLog: typeof record.successLog === "string" ? record.successLog.slice(0, MAX_LOG_LENGTH) : "",
+        gratitudeLog: typeof record.gratitudeLog === "string" ? record.gratitudeLog.slice(0, MAX_LOG_LENGTH) : "",
         note: typeof record.note === "string" ? record.note.slice(0, 300) : "",
         createdAt: Number.isFinite(record.createdAt) ? record.createdAt : 0,
         updatedAt: Number.isFinite(record.updatedAt) ? record.updatedAt : 0
@@ -2427,6 +2571,34 @@ function sanitizeState(value) {
   if (value.quotes && typeof value.quotes === "object" && !Array.isArray(value.quotes)) {
     for (const [date, quoteId] of Object.entries(value.quotes)) {
       if (isValidISODate(date) && typeof quoteId === "string" && quoteId.length > 0) state.quotes[date] = quoteId;
+    }
+  }
+  if (value.ai && typeof value.ai === "object" && !Array.isArray(value.ai)) {
+    const consentedAt = Number.isFinite(value.ai.consentedAt) && value.ai.consentedAt > 0 ? value.ai.consentedAt : 0;
+    state.ai = { enabled: value.ai.enabled === true && consentedAt > 0, consentedAt };
+  }
+  if (value.analyses && typeof value.analyses === "object" && !Array.isArray(value.analyses)) {
+    for (const [key, entry] of Object.entries(value.analyses)) {
+      if (!/^(week|stage):\d{4}-\d{2}-\d{2}$/.test(key)) continue;
+      if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
+      if (!Number.isInteger(entry.version) || entry.version <= 0) continue;
+      const fingerprint = typeof entry.fingerprint === "string" ? entry.fingerprint.slice(0, 80) : "";
+      const seen = typeof entry.seen === "string" ? entry.seen.slice(0, 500) : "";
+      const observation = typeof entry.observation === "string" ? entry.observation.slice(0, 2e3) : "";
+      const suggestion = typeof entry.suggestion === "string" ? entry.suggestion.slice(0, 1e3) : "";
+      const closing = typeof entry.closing === "string" ? entry.closing.slice(0, 500) : "";
+      if (!fingerprint || !seen || !observation || !suggestion || !closing) continue;
+      state.analyses[key] = {
+        version: entry.version,
+        fingerprint,
+        seen,
+        observation,
+        suggestion,
+        closing,
+        generatedAt: Number.isFinite(entry.generatedAt) ? entry.generatedAt : 0,
+        provider: typeof entry.provider === "string" ? entry.provider.slice(0, 100) : "",
+        model: typeof entry.model === "string" ? entry.model.slice(0, 200) : ""
+      };
     }
   }
   return state;
@@ -2847,9 +3019,330 @@ var QUOTES = Object.freeze([
     morning: true,
     text: "\u4ECA\u5929\u4E0D\u5FC5\u8D62\u8FC7\u8C01\uFF0C\u5148\u597D\u597D\u5728\u573A\u3002",
     source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-01",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u5141\u8BB8\u81EA\u5DF1\u7761\u4E0D\u597D\u2014\u2014\u8FD9\u4EF6\u4E8B\uFF0C\u4ECE\u6765\u4E0D\u662F\u4F60\u7684\u9519\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-02",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u6211\u53EF\u4EE5\u60F3\u7761\u4E2A\u597D\u89C9\uFF0C\u4E5F\u53EF\u4EE5\u5141\u8BB8\u4ECA\u665A\u4E0D\u5B8C\u7F8E\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-03",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u7761\u5C11\u4E86\uFF0C\u4E0D\u7B49\u4E8E\u6211\u505A\u5F97\u4E0D\u591F\u597D\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-04",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u4ECA\u665A\u6CA1\u7761\u597D\uFF0C\u4ECA\u5929\u6211\u4F9D\u7136\u53EF\u4EE5\u5BF9\u81EA\u5DF1\u6E29\u67D4\u4E00\u70B9\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-05",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u6211\u4E0D\u5FC5\u7528\u201C\u7761\u5F97\u597D\u201D\u6765\u8BC1\u660E\u81EA\u5DF1\u591F\u52AA\u529B\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-06",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u60C5\u7EEA\u6765\u4E86\uFF0C\u5C31\u8BA9\u5B83\u5F85\u4E00\u4F1A\u513F\uFF1B\u6211\u4E0D\u5FC5\u7ACB\u523B\u628A\u5B83\u8D76\u8D70\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-07",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u4E0D\u5F3A\u8FEB\u3001\u4E0D\u5185\u759A\u3002\u6211\u5148\u63A5\u4F4F\u6B64\u523B\u7684\u81EA\u5DF1\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-08",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u4E00\u4E2A\u665A\u4E0A\u53EA\u662F\u4E00\u4E2A\u6570\u636E\u70B9\uFF0C\u4E0D\u662F\u5BF9\u6211\u7684\u5224\u51B3\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-09",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u6211\u53EF\u4EE5\u653E\u4E0B\u4ECA\u5929\u7684\u5931\u8BEF\uFF0C\u5B83\u4EEC\u4E0D\u5B9A\u4E49\u6211\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-10",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u4ECA\u5929\u8FD8\u6CA1\u505A\u5230\u7684\u4E8B\uFF0C\u4E0D\u59A8\u788D\u6211\u503C\u5F97\u88AB\u5584\u5F85\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-11",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u5FF5\u5934\u98D8\u8D70\u4E86\uFF0C\u5C31\u53D1\u73B0\u5B83\uFF0C\u518D\u8F7B\u8F7B\u56DE\u5230\u4E00\u547C\u4E00\u5438\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-12",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u6B64\u523B\uFF0C\u6211\u53EA\u9700\u8981\u7167\u987E\u597D\u8FD9\u4E00\u6B21\u547C\u5438\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-13",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u60F3\u6CD5\u662F\u60F3\u6CD5\uFF0C\u5B83\u4E0D\u4E00\u5B9A\u662F\u4E8B\u5B9E\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-14",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u6211\u770B\u89C1\u81EA\u5DF1\u6B63\u5728\u62C5\u5FC3\u2014\u2014\u770B\u89C1\uFF0C\u5C31\u5DF2\u7ECF\u5728\u56DE\u5230\u5F53\u4E0B\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-15",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u4ECA\u5929\uFF0C\u628A\u6CE8\u610F\u529B\u653E\u5728\u6B63\u5728\u505A\u7684\u8FD9\u4E00\u4EF6\u4E8B\u4E0A\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-16",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u8EAB\u4F53\u54EA\u91CC\u7D27\u7740\uFF1F\u5148\u770B\u89C1\u5B83\uFF0C\u518D\u5141\u8BB8\u5B83\u677E\u4E00\u70B9\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-17",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u6211\u4E0D\u5FC5\u60F3\u6E05\u695A\u6240\u6709\u4E8B\uFF0C\u624D\u914D\u62E5\u6709\u8FD9\u4E00\u523B\u7684\u5E73\u9759\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-18",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u6211\u770B\u89C1\u4F60\u4E86\u3002\u6211\u5141\u8BB8\u8FD9\u4E9B\u53D1\u751F\uFF0C\u4E5F\u7ED9\u4F60\u652F\u6301\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-19",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u9519\u8FC7\u4E86\u4E00\u4E2A\u7761\u7720\u7A97\u53E3\uFF0C\u8FD8\u6709\u4E0B\u4E00\u4E2A 90 \u5206\u949F\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-20",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u56F0\u610F\u6765\u7684\u65F6\u5019\uFF0C\u6211\u5C31\u53BB\u63A5\u4F4F\u5B83\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-21",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u770B\u5468\u5E73\u5747\uFF0C\u4E0D\u7EA0\u7ED3\u67D0\u4E00\u665A\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-22",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u4E0D\u8981\u4E00\u4E0B\u5B50\u53D8\u597D\uFF0C\u6211\u4EEC\u5148\u5B66\u4F1A\u7A33\u5B9A\u4E0B\u6765\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B\uFF5C\u7B2C\u4E00\u671F\u7761\u7720\u966A\u4F34\u8425\u8D44\u6599\u5305"
+  },
+  {
+    id: "kernel-morning-23",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u5148\u56FA\u5B9A\u8D77\u5E8A\u65F6\u95F4\uFF0C\u518D\u8BA9\u8EAB\u4F53\u6162\u6162\u627E\u5230\u8282\u5F8B\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-24",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u7761\u524D\u534A\u5C0F\u65F6\u653E\u4E0B\u624B\u673A\uFF0C\u662F\u7ED9\u4ECA\u665A\u7559\u4E00\u76CF\u6697\u4E0B\u6765\u7684\u706F\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-25",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u7761\u591A\u7761\u5C11\uFF0C\u90FD\u4ECE\u63A5\u7EB3\u5F00\u59CB\u8C03\u6574\uFF1B\u4E0D\u8FFD\u6C42\u4E00\u6B65\u5230\u4F4D\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-26",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u9192\u6765\u540E\u7684\u7B2C\u4E00\u4E2A 90 \u5206\u949F\uFF0C\u7559\u7ED9\u91CD\u8981\u4E14\u4E0D\u7D27\u6025\u7684\u4E8B\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-27",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u767D\u5929\u56F0\u4E86\uFF0C\u4E5F\u53EF\u4EE5\u5B89\u5FC3\u4F11\u606F\u4E00\u4F1A\u513F\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-28",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u65E5\u51FA\u800C\u4F5C\uFF0C\u65E5\u843D\u800C\u606F\uFF1B\u6211\u6162\u6162\u627E\u56DE\u81EA\u5DF1\u7684\u8282\u5F8B\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-29",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u4ECA\u5929\u9192\u6765\uFF0C\u5148\u5BF9\u81EA\u5DF1\u8BF4\u4E00\u58F0\uFF1A\u8F9B\u82E6\u4E86\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-30",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u65E9\u8D77\u7684\u9EC4\u91D1\u4E00\u5C0F\u65F6\uFF0C\u7559\u7ED9\u771F\u6B63\u60F3\u53BB\u505A\u7684\u4E8B\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-31",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u4ECA\u5929\u5148\u628A\u6700\u91CD\u8981\u7684\u4E00\u4EF6\u4E8B\uFF0C\u653E\u8FDB\u9EC4\u91D1\u4E00\u5C0F\u65F6\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-32",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u4ECA\u5929\u6709\u4E09\u4EF6\u503C\u5F97\u611F\u8C22\u7684\u5C0F\u4E8B\uFF0C\u54EA\u6015\u90FD\u5F88\u5C0F\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-33",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u4ECA\u5929\u6211\u505A\u6210\u7684\u90A3\u4E00\u70B9\uFF0C\u4E5F\u503C\u5F97\u5199\u8FDB\u6210\u529F\u65E5\u8BB0\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-34",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u6211\u4E0D\u7528\u7B49\u5230\u53D8\u597D\uFF0C\u624D\u914D\u8BB0\u4E0B\u81EA\u5DF1\u7684\u8FDB\u6B65\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-35",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u6211\u4E5F\u8C22\u8C22\u4ECA\u5929\u52AA\u529B\u6491\u8FC7\u6765\u7684\u81EA\u5DF1\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-36",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u4E09\u5206\u949F\uFF0C\u5199\u4E0B\u6211\u60F3\u53BB\u7684\u672A\u6765\uFF0C\u7136\u540E\u505A\u4ECA\u5929\u80FD\u505A\u7684\u4E00\u6B65\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-37",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u6211\u60F3\u6210\u4E3A\u7684\u6837\u5B50\uFF0C\u85CF\u5728\u4ECA\u5929\u8FD9\u4E00\u5C0F\u6B65\u91CC\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-38",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u6211\u5141\u8BB8\u81EA\u5DF1\u5411\u5F80\u66F4\u597D\u7684\u751F\u6D3B\uFF0C\u4E5F\u5141\u8BB8\u5B83\u6162\u6162\u6765\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-39",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u5148\u8C03\u9891\uFF0C\u518D\u505A\u4E8B\uFF1A\u505A\u4E4B\u524D\uFF0C\u5148\u6DF1\u547C\u5438\u4E09\u6B21\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
+  },
+  {
+    id: "kernel-morning-40",
+    kind: "awareness",
+    collection: "original",
+    morning: true,
+    text: "\u4F4E\u8C37\u662F\u6B64\u523B\u7684\u4F4D\u7F6E\uFF0C\u4E0D\u662F\u6211\u4E00\u751F\u7684\u6837\u5B50\u3002",
+    source: "\u7761\u7720\u7597\u6108\u539F\u521B"
   }
 ]);
 var MORNING_QUOTES = Object.freeze(QUOTES.filter((quote) => quote.morning === true));
+var AFTER_SAVE_QUOTES = Object.freeze(MORNING_QUOTES.filter((quote) => quoteCollection(quote) !== "frequency"));
 var DAILY_TUNING_LINES = Object.freeze([
   "\u4ECA\u5929\uFF0C\u6211\u5148\u628A\u6CE8\u610F\u529B\u8C03\u5230\u81EA\u5DF1\u60F3\u53BB\u7684\u65B9\u5411\u3002",
   "\u6211\u60F3\u8981\u7684\u9891\u7387\uFF0C\u4E0D\u5FC5\u7B49\u51C6\u5907\u597D\u4E86\u624D\u5F00\u59CB\u3002",
@@ -2898,12 +3391,233 @@ function quoteById(id) {
 function quoteSourceLabel(quote) {
   return String(quote?.source ?? "").split("\uFF5C")[0].replace(/\s*（[^（）]*）\s*$/u, "").trim();
 }
+function quoteCollection(quote) {
+  if (quote?.collection) return quote.collection;
+  if (typeof quote?.source === "string" && quote.source.includes("\u539F\u521B")) return "original";
+  return "classic";
+}
 function pickQuote(quotesByDate, random = Math.random) {
   const used = new Set(Object.values(quotesByDate || {}));
-  const unused = MORNING_QUOTES.filter((quote) => !used.has(quote.id));
-  const pool = unused.length > 0 ? unused : MORNING_QUOTES;
+  const unused = AFTER_SAVE_QUOTES.filter((quote) => !used.has(quote.id));
+  const pool = unused.length > 0 ? unused : AFTER_SAVE_QUOTES;
   const index = Math.max(0, Math.min(pool.length - 1, Math.floor(random() * pool.length)));
   return pool[index];
+}
+
+// src/analysis.js
+var ANALYSIS_ENDPOINT = "/sleep-healing/analysis";
+var ANALYSIS_VERSION = 1;
+var ANALYSIS_MIN_RECORD_DAYS = 1;
+var ANALYSIS_LIMITS = Object.freeze({
+  seen: 240,
+  observation: 1400,
+  suggestion: 600,
+  closing: 240
+});
+var STATE_LABELS = Object.freeze({
+  energized: "\u7CBE\u529B\u5145\u6C9B",
+  steady: "\u5E73\u7A33",
+  tired: "\u6709\u4E9B\u75B2\u60EB",
+  foggy: "\u660F\u6C89",
+  tense: "\u7D27\u7EF7",
+  low: "\u4F4E\u843D"
+});
+var FACTOR_LABELS = Object.freeze({
+  caffeine: "\u5496\u5561\u56E0\uFF08\u4E0B\u5348\u6216\u665A\u4E0A\uFF09",
+  alcohol: "\u9152\u7CBE",
+  lateMeal: "\u7761\u524D\u5403\u5F97\u592A\u9971\u6216\u592A\u665A",
+  screens: "\u7761\u524D\u5C4F\u5E55\u6216\u5F3A\u5149",
+  hardExercise: "\u7761\u524D\u5267\u70C8\u8FD0\u52A8",
+  stress: "\u538B\u529B\u6216\u53CD\u590D\u601D\u8651",
+  nap: "\u767D\u5929\u5C0F\u7761",
+  regularRoutine: "\u89C4\u5F8B\u4F5C\u606F",
+  reading: "\u7761\u524D\u9605\u8BFB",
+  windDown: "\u653E\u677E\u7EC3\u4E60\uFF08\u547C\u5438\u3001\u51A5\u60F3\u7B49\uFF09",
+  calmRoom: "\u5B89\u9759\u3001\u660F\u6697\u7684\u73AF\u5883",
+  daylight: "\u767D\u5929\u6237\u5916\u5149\u7167"
+});
+function normalizeAnalysisLanguage(locale) {
+  return String(locale ?? "").toLowerCase().startsWith("en") ? "en" : "zh";
+}
+function round(value, digits = 2) {
+  if (value === null || value === void 0 || !Number.isFinite(value)) return null;
+  const factor = 10 ** digits;
+  return Math.round(value * factor) / factor;
+}
+function stringHash(value) {
+  const text = String(value ?? "");
+  let hash = 2166136261;
+  for (let index = 0; index < text.length; index += 1) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+}
+function analysisKey(kind, start) {
+  return `${kind}:${start}`;
+}
+function analysisFingerprint(payload) {
+  const text = JSON.stringify(payload);
+  return `${stringHash(text)}-${text.length}`;
+}
+function analysisEntryFresh(entry, fingerprint) {
+  return Boolean(
+    entry && fingerprint && entry.version === ANALYSIS_VERSION && entry.fingerprint === fingerprint && typeof entry.seen === "string" && entry.seen.trim().length > 0 && typeof entry.observation === "string" && entry.observation.trim().length > 0 && typeof entry.suggestion === "string" && entry.suggestion.trim().length > 0 && typeof entry.closing === "string" && entry.closing.trim().length > 0
+  );
+}
+function factorText(key) {
+  if (typeof key !== "string") return "";
+  if (key.startsWith(CUSTOM_FACTOR_PREFIX)) return key.slice(CUSTOM_FACTOR_PREFIX.length);
+  return FACTOR_LABELS[key] ?? key;
+}
+function statsForAnalysis(stats) {
+  return {
+    recordDays: stats.recordDays,
+    cycleDays: stats.cycleDays,
+    totalMinutes: stats.totalMinutes,
+    totalCycles: round(stats.totalCycles),
+    averageCycles: round(stats.averageCycles),
+    targetCycles: stats.target,
+    gapCycles: round(stats.gap),
+    surplusCycles: round(stats.surplus),
+    met: stats.met,
+    ratio: round(stats.ratio, 3),
+    progressPercent: round(stats.progressPercent, 1)
+  };
+}
+function factorObservation(records) {
+  const analysis = analyzeFactors(records);
+  return {
+    totalNights: analysis.totalNights,
+    hasEnoughNights: analysis.hasEnoughNights,
+    thresholds: analysis.thresholds,
+    items: analysis.items.map((item) => ({
+      factor: factorText(item.key),
+      withN: item.withN,
+      withoutN: item.withoutN,
+      withAvgCycles: round(item.withAvg),
+      withoutAvgCycles: round(item.withoutAvg),
+      diffCycles: round(item.diff),
+      sufficient: item.sufficient,
+      status: item.status
+    })).sort((left, right) => right.withN - left.withN)
+  };
+}
+function recordForAnalysis(state, record) {
+  const cycles = cycleOf(record);
+  const quote = quoteById(state.quotes?.[record.date] ?? "");
+  return {
+    date: record.date,
+    bedtime: record.bedtime,
+    waketime: record.waketime,
+    sleepMinutes: Number.isFinite(record.sleepMinutes) ? record.sleepMinutes : null,
+    sleepCycles: round(cycles),
+    feeling: STATE_LABELS[record.state] ?? record.state ?? "",
+    factors: (Array.isArray(record.factors) ? record.factors : []).map(factorText),
+    sleepLog: record.sleepLog ?? "",
+    dreamLog: record.dreamLog ?? "",
+    awareness: record.note ?? "",
+    successDiary: record.successLog ?? "",
+    gratitudeDiary: record.gratitudeLog ?? "",
+    afterSaveQuote: quote?.text ?? "",
+    tuneInLine: dailyTuningLine(record.date)
+  };
+}
+function buildAnalysisPayload(state, kind, start, locale = "zh-CN") {
+  const language = normalizeAnalysisLanguage(locale);
+  if (kind === "week") {
+    const week = weekSummary(state, start);
+    if (!week || week.weekStart !== start) return null;
+    const review = state.reviews?.[weekReviewKey(start)];
+    return {
+      analysisVersion: ANALYSIS_VERSION,
+      kind: "week",
+      language,
+      period: {
+        start: week.weekStart,
+        end: week.weekEnd,
+        weekNumber: week.weekNumber
+      },
+      stats: statsForAnalysis(week.stats),
+      factorObservation: factorObservation(week.records),
+      records: week.records.map((record) => recordForAnalysis(state, record)),
+      weeklyReview: review?.note ?? ""
+    };
+  }
+  if (kind === "stage") {
+    const stage = stageSummary(state, start);
+    if (!stage || stage.start !== start) return null;
+    const review = state.reviews?.[stageReviewKey(start)];
+    return {
+      analysisVersion: ANALYSIS_VERSION,
+      kind: "stage",
+      language,
+      period: {
+        start: stage.start,
+        end: stage.end,
+        weekStarts: stage.weeks.map((week) => week.weekStart)
+      },
+      stats: statsForAnalysis(stage.stats),
+      factorObservation: factorObservation(stage.records),
+      weeks: stage.weeks.map((week, index) => {
+        const weekReview = state.reviews?.[weekReviewKey(week.weekStart)];
+        return {
+          label: `\u7B2C ${index + 1} \u5468`,
+          weekStart: week.weekStart,
+          weekEnd: week.weekEnd,
+          recordDays: week.recordDays,
+          cycleDays: week.cycleDays,
+          totalCycles: round(week.totalCycles),
+          hasRecord: week.hasRecord,
+          reviewed: week.reviewed,
+          weeklyReview: weekReview?.note ?? ""
+        };
+      }),
+      records: stage.records.map((record) => recordForAnalysis(state, record)),
+      stageReview: review?.note ?? ""
+    };
+  }
+  return null;
+}
+function buildAnalysisRequestState(state, kind, start) {
+  if (!state || kind !== "week" && kind !== "stage") return null;
+  const period = kind === "week" ? weekSummary(state, start) : stageSummary(state, start);
+  if (!period) return null;
+  const records = {};
+  const quotes = {};
+  for (const record of period.records) {
+    records[record.date] = record;
+    if (state.quotes?.[record.date]) quotes[record.date] = state.quotes[record.date];
+  }
+  const reviews = {};
+  if (kind === "week") {
+    const review = state.reviews?.[weekReviewKey(start)];
+    if (review) reviews[weekReviewKey(start)] = review;
+  } else {
+    const review = state.reviews?.[stageReviewKey(start)];
+    if (review) reviews[stageReviewKey(start)] = review;
+    for (const week of period.weeks) {
+      const weekly = state.reviews?.[weekReviewKey(week.weekStart)];
+      if (weekly) reviews[weekReviewKey(week.weekStart)] = weekly;
+    }
+  }
+  return {
+    version: state.version,
+    records,
+    reviews,
+    quotes,
+    ai: { enabled: true, consentedAt: state.ai?.consentedAt || 1 },
+    analyses: {}
+  };
+}
+function analysisEligible(state, kind, start) {
+  if (!state || kind !== "week" && kind !== "stage") return false;
+  if (kind === "week") {
+    const week = weekSummary(state, start);
+    return Boolean(week) && week.stats.recordDays >= ANALYSIS_MIN_RECORD_DAYS;
+  }
+  const stage = stageSummary(state, start);
+  return Boolean(stage) && stageReportReady(stage);
 }
 
 // src/shareCard.js
@@ -3173,7 +3887,7 @@ var NS = "sleepcycle.view";
 var en = {
   "panel.title": "Sleep Tracking and Healing",
   "page.subtitle": "Treat each night as a data point, not a verdict on your day.",
-  "badge.local": "Stored on this device",
+  "badge.local": "Records on this device",
   "badge.localTitle": "Records stay in this browser's local storage and are never sent over the network. Clearing site data will erase them.",
   "action.logSleep": "Log sleep",
   "action.editToday": "Edit today",
@@ -3249,6 +3963,8 @@ var en = {
   "records.factorsLabel": "Wind-down habits / factors",
   "records.sleepLogLabel": "Sleep notes",
   "records.dreamLogLabel": "Dream notes",
+  "records.successLogLabel": "Success diary",
+  "records.gratitudeLogLabel": "Gratitude diary",
   "records.noteLabel": "Present-moment awareness",
   "records.noFactors": "None selected",
   "records.editAria": "Edit the record for {date}",
@@ -3294,6 +4010,12 @@ var en = {
   "form.dreamLog": "Dream notes (optional)",
   "form.dreamLogPlaceholder": "Any dream fragments or feelings on waking\u2026",
   "form.dreamLogMax": "Dream notes can be up to 500 characters.",
+  "form.successLog": "Success diary (optional)",
+  "form.successLogPlaceholder": "Today, even a tiny thing I did or a small step forward counts\u2026",
+  "form.successLogMax": "Success diary can be up to 500 characters.",
+  "form.gratitudeLog": "Gratitude diary (optional)",
+  "form.gratitudeLogPlaceholder": "What or who would I like to thank today, even something very small\u2026",
+  "form.gratitudeLogMax": "Gratitude diary can be up to 500 characters.",
   "form.note": "Present-moment awareness (optional)",
   "form.notePlaceholder": "A line about how you feel right now\u2026",
   "form.dateTaken": "There is already a record for this date. Close this form and edit it instead.",
@@ -3443,15 +4165,53 @@ var en = {
   "import.reserved": "Reserved \xB7 not connected",
   "import.appleDesc": "Reserved as an optional import method. This version does not connect to HealthKit or read Apple Health data or export files.",
   "import.disabledButton": "Choose export file (not available yet)",
-  "footer.local": "Sleep records stay in this browser. Nothing leaves your device.",
-  "footer.disclaimer": "Sleep Tracking and Healing is a self-observation tool. It does not provide medical diagnosis or treatment advice.",
+  "ai.eyebrow": "DeepSeek \xB7 sleep observation",
+  "ai.weekTitle": "Let DeepSeek read this week with you",
+  "ai.stageTitle": "Let DeepSeek read these three weeks with you",
+  "ai.intro": "When automatic analysis is on, DeepSeek reads this period\u2019s sleep rhythm, records, dreams and diaries and writes a gentle observation. Results are saved in this browser only.",
+  "ai.enable": "Turn on automatic analysis",
+  "ai.consentTitle": "Before DeepSeek reads your records",
+  "ai.consentBody": "Your records are stored in this browser\u2019s local storage. To write an observation, the plugin sends the selected period\u2019s record content directly to the model provider configured in DSH over HTTPS. No plugin server is involved.",
+  "ai.consentDataTitle": "Content included in the analysis",
+  "ai.consentData": "Sleep and wake times, sleep cycles, current state, factors, sleep notes, dream notes, present-moment awareness, success diary, gratitude diary, weekly/stage review notes, and the statistics derived from them.",
+  "ai.consentAuto": "While it is on, DeepSeek automatically generates an observation for each eligible week and three-week stage. If that period\u2019s records change, a new observation is generated for the new content.",
+  "ai.consentOff": "You can turn automatic analysis off at any time. Turning it off stops new requests; observations already saved in this browser remain.",
+  "ai.consentMedical": "DeepSeek\u2019s observation is for self-reflection only. It is not a medical diagnosis or treatment advice.",
+  "ai.consentAgree": "I understand \u2014 turn it on",
+  "ai.loading": "DeepSeek is reading this period\u2026",
+  "ai.loadingHint": "This may take a few seconds. You can keep using the page.",
+  "ai.retry": "Try again",
+  "ai.regenerate": "Generate again",
+  "ai.generatedAt": "Generated {date}",
+  "ai.stale": "The records for this period changed after this observation. Generate again to include the new content.",
+  "ai.disabled": "Automatic analysis is off. Previous observations are kept.",
+  "ai.turnOff": "Turn off automatic analysis",
+  "ai.turnedOn": "Automatic analysis is on. DeepSeek will start in a moment.",
+  "ai.turnedOff": "Automatic analysis turned off.",
+  "ai.errorPrefix": "The observation could not be generated this time.",
+  "ai.error.unauthorized": "Your DSH sign-in may have expired. Refresh the page and try again.",
+  "ai.error.not_enough_records": "There is not enough recorded content for this period yet.",
+  "ai.error.invalid_period": "This period does not match the request. Switch the week and try again.",
+  "ai.error.model_unavailable": "No DeepSeek model is configured in DSH right now. Check the model setting and try again.",
+  "ai.error.model_timeout": "DeepSeek took too long to reply. Try again later.",
+  "ai.error.model_failed": "The model could not finish the observation. Try again later.",
+  "ai.error.unreadable_response": "The reply was not in the expected form. Try again.",
+  "ai.error.network": "The request could not reach the analysis service. Check your connection and try again.",
+  "ai.error.unknown": "Please try again later.",
+  "ai.field.seen": "What was seen",
+  "ai.field.observation": "Possible connections",
+  "ai.field.suggestion": "One small thing for today",
+  "ai.field.closing": "A line to keep",
+  "ai.footerNote": "Generated by {model} for this analysis. Saved in this browser only. Not a medical diagnosis.",
+  "footer.local": "Sleep records and observations are saved in this browser. When DeepSeek analysis is on, only the selected period is sent to your configured model provider to generate the observation.",
+  "footer.disclaimer": "Sleep Tracking and Healing is a self-observation tool. DeepSeek observations are generated by a model and are not medical diagnosis or treatment advice.",
   "toast.storage": "Could not write to local storage. This change may be lost when the page reloads. Check the browser's storage permission."
 };
 var zh = {
   "panel.title": "\u7761\u7720\u7597\u6108",
   "page.subtitle": "\u628A\u6BCF\u665A\u5F53\u4F5C\u6570\u636E\u70B9\uFF0C\u4E0D\u628A\u4E00\u5929\u5F53\u4F5C\u7ED3\u8BBA\u3002",
-  "badge.local": "\u4EC5\u4FDD\u5B58\u5728\u672C\u673A",
-  "badge.localTitle": "\u8BB0\u5F55\u4FDD\u5B58\u5728\u6B64\u6D4F\u89C8\u5668\u7684\u672C\u5730\u5B58\u50A8\uFF0C\u4E0D\u4F1A\u53D1\u9001\u5230\u7F51\u7EDC\u3002\u6E05\u9664\u7AD9\u70B9\u6570\u636E\u4F1A\u4E22\u5931\u8BB0\u5F55\u3002",
+  "badge.local": "\u8BB0\u5F55\u5B58\u4E8E\u672C\u673A",
+  "badge.localTitle": "\u7761\u7720\u8BB0\u5F55\u4FDD\u5B58\u5728\u6B64\u6D4F\u89C8\u5668\u7684\u672C\u5730\u5B58\u50A8\u3002\u5F00\u542F DeepSeek \u7761\u7720\u89C2\u5BDF\u540E\uFF0C\u6240\u9009\u65F6\u671F\u7684\u8BB0\u5F55\u5185\u5BB9\u4F1A\u53D1\u9001\u7ED9\u4F60\u914D\u7F6E\u7684\u6A21\u578B\u63D0\u4F9B\u65B9\u7528\u4E8E\u751F\u6210\u5206\u6790\uFF0C\u4E0D\u7ECF\u63D2\u4EF6\u670D\u52A1\u5668\u3002\u6E05\u9664\u7AD9\u70B9\u6570\u636E\u4F1A\u4E22\u5931\u8BB0\u5F55\u4E0E\u5206\u6790\u3002",
   "action.logSleep": "\u8BB0\u5F55\u7761\u7720",
   "action.editToday": "\u7F16\u8F91\u4ECA\u5929",
   "action.addRecord": "\u6DFB\u52A0\u8BB0\u5F55",
@@ -3526,6 +4286,8 @@ var zh = {
   "records.factorsLabel": "\u7761\u524D\u884C\u4E3A / \u56E0\u7D20",
   "records.sleepLogLabel": "\u7761\u7720\u8BB0\u5F55",
   "records.dreamLogLabel": "\u68A6\u5883\u8BB0\u5F55",
+  "records.successLogLabel": "\u6210\u529F\u65E5\u8BB0",
+  "records.gratitudeLogLabel": "\u611F\u6069\u65E5\u8BB0",
   "records.noteLabel": "\u5F53\u4E0B\u89C9\u5BDF",
   "records.noFactors": "\u672A\u52FE\u9009\u4EFB\u4F55\u56E0\u7D20",
   "records.editAria": "\u7F16\u8F91 {date} \u7684\u8BB0\u5F55",
@@ -3571,6 +4333,12 @@ var zh = {
   "form.dreamLog": "\u68A6\u5883\u8BB0\u5F55\uFF08\u53EF\u9009\uFF09",
   "form.dreamLogPlaceholder": "\u8FD8\u8BB0\u5F97\u7684\u68A6\u5883\u7247\u6BB5\uFF0C\u6216\u9192\u6765\u65F6\u7684\u611F\u53D7\u2026",
   "form.dreamLogMax": "\u68A6\u5883\u8BB0\u5F55\u6700\u591A 500 \u4E2A\u5B57\u3002",
+  "form.successLog": "\u6210\u529F\u65E5\u8BB0\uFF08\u53EF\u9009\uFF09",
+  "form.successLogPlaceholder": "\u4ECA\u5929\u505A\u6210\u4E86\u54EA\u4EF6\u5C0F\u4E8B\uFF0C\u6216\u5411\u524D\u8FC8\u51FA\u7684\u54EA\u4E00\u6B65\uFF1F",
+  "form.successLogMax": "\u6210\u529F\u65E5\u8BB0\u6700\u591A 500 \u4E2A\u5B57\u3002",
+  "form.gratitudeLog": "\u611F\u6069\u65E5\u8BB0\uFF08\u53EF\u9009\uFF09",
+  "form.gratitudeLogPlaceholder": "\u4ECA\u5929\u60F3\u611F\u8C22\u4EC0\u4E48\u3001\u611F\u8C22\u8C01\uFF1F\u5F88\u5C0F\u7684\u4E8B\u4E5F\u7B97\u3002",
+  "form.gratitudeLogMax": "\u611F\u6069\u65E5\u8BB0\u6700\u591A 500 \u4E2A\u5B57\u3002",
   "form.note": "\u5F53\u4E0B\u89C9\u5BDF\uFF08\u53EF\u9009\uFF09",
   "form.notePlaceholder": "\u6B64\u523B\uFF0C\u4F60\u6709\u4EC0\u4E48\u611F\u53D7\u6216\u5BDF\u89C9\uFF1F",
   "form.dateTaken": "\u8FD9\u4E00\u5929\u5DF2\u6709\u8BB0\u5F55\u3002\u8BF7\u5173\u95ED\u540E\u7F16\u8F91\u5DF2\u6709\u8BB0\u5F55\u3002",
@@ -3720,8 +4488,46 @@ var zh = {
   "import.reserved": "\u9884\u7559 \xB7 \u5C1A\u672A\u63A5\u5165",
   "import.appleDesc": "\u5DF2\u9884\u7559\u4E3A\u53EF\u9009\u7684\u5BFC\u5165\u65B9\u5F0F\u3002\u5F53\u524D\u7248\u672C\u4E0D\u8FDE\u63A5 HealthKit\uFF0C\u4E5F\u4E0D\u8BFB\u53D6 Apple \u5065\u5EB7\u6570\u636E\u6216\u5BFC\u51FA\u6587\u4EF6\u3002",
   "import.disabledButton": "\u9009\u62E9\u5BFC\u51FA\u6587\u4EF6\uFF08\u5C1A\u672A\u5F00\u653E\uFF09",
-  "footer.local": "\u7761\u7720\u8BB0\u5F55\u53EA\u4FDD\u5B58\u5728\u672C\u673A\u6D4F\u89C8\u5668\uFF0C\u4E0D\u4F1A\u79BB\u5F00\u8FD9\u53F0\u8BBE\u5907\u3002",
-  "footer.disclaimer": "\u7761\u7720\u7597\u6108\u662F\u81EA\u6211\u89C2\u5BDF\u5DE5\u5177\uFF0C\u4E0D\u63D0\u4F9B\u533B\u7597\u8BCA\u65AD\u6216\u6CBB\u7597\u5EFA\u8BAE\u3002",
+  "ai.eyebrow": "DeepSeek \xB7 \u7761\u7720\u89C2\u5BDF",
+  "ai.weekTitle": "\u8BA9 DeepSeek \u966A\u4F60\u8BFB\u8FD9\u4E00\u5468",
+  "ai.stageTitle": "\u8BA9 DeepSeek \u966A\u4F60\u8BFB\u8FD9\u4E09\u5468",
+  "ai.intro": "\u5F00\u542F\u81EA\u52A8\u5206\u6790\u540E\uFF0CDeepSeek \u4F1A\u9605\u8BFB\u8FD9\u4E00\u65F6\u671F\u7684\u7761\u7720\u8282\u5F8B\u3001\u8BB0\u5F55\u3001\u68A6\u5883\u4E0E\u65E5\u8BB0\uFF0C\u5199\u4E0B\u4E00\u6BB5\u6E29\u548C\u7684\u89C2\u5BDF\u3002\u7ED3\u679C\u53EA\u4FDD\u5B58\u5728\u672C\u673A\u6D4F\u89C8\u5668\u3002",
+  "ai.enable": "\u5F00\u542F\u81EA\u52A8\u5206\u6790",
+  "ai.consentTitle": "\u8BA9 DeepSeek \u9605\u8BFB\u8BB0\u5F55\u4E4B\u524D",
+  "ai.consentBody": "\u4F60\u7684\u8BB0\u5F55\u4FDD\u5B58\u5728\u672C\u673A\u6D4F\u89C8\u5668\u7684 localStorage\u3002\u4E3A\u4E86\u5199\u51FA\u89C2\u5BDF\uFF0C\u63D2\u4EF6\u4F1A\u901A\u8FC7 HTTPS \u628A\u6240\u9009\u65F6\u671F\u7684\u8BB0\u5F55\u5185\u5BB9\u76F4\u63A5\u53D1\u9001\u7ED9\u5728 DSH \u4E2D\u914D\u7F6E\u7684\u6A21\u578B\u63D0\u4F9B\u65B9\uFF0C\u4E0D\u7ECF\u8FC7\u63D2\u4EF6\u81EA\u5DF1\u7684\u670D\u52A1\u5668\u3002",
+  "ai.consentDataTitle": "\u672C\u6B21\u5206\u6790\u53EF\u80FD\u5305\u542B\u7684\u5185\u5BB9",
+  "ai.consentData": "\u5165\u7761\u4E0E\u8D77\u5E8A\u65F6\u95F4\u3001\u7761\u7720\u5468\u671F\u3001\u5F53\u524D\u72B6\u6001\u3001\u5F71\u54CD\u56E0\u7D20\u3001\u7761\u7720\u8BB0\u5F55\u3001\u68A6\u5883\u8BB0\u5F55\u3001\u5F53\u4E0B\u89C9\u5BDF\u3001\u6210\u529F\u65E5\u8BB0\u3001\u611F\u6069\u65E5\u8BB0\u3001\u5468\u590D\u76D8\uFF0F\u9636\u6BB5\u590D\u76D8\uFF0C\u4EE5\u53CA\u7531\u8FD9\u4E9B\u8BB0\u5F55\u7B97\u51FA\u7684\u7EDF\u8BA1\u3002",
+  "ai.consentAuto": "\u5F00\u542F\u540E\uFF0CDeepSeek \u4F1A\u81EA\u52A8\u4E3A\u6709\u5185\u5BB9\u7684\u300C\u5468\u300D\u548C\u300C\u4E09\u5468\u9636\u6BB5\u300D\u751F\u6210\u89C2\u5BDF\uFF1B\u8BE5\u65F6\u671F\u7684\u8BB0\u5F55\u6709\u53D8\u5316\u65F6\uFF0C\u4F1A\u6309\u65B0\u5185\u5BB9\u518D\u6B21\u751F\u6210\u3002",
+  "ai.consentOff": "\u4F60\u53EF\u4EE5\u968F\u65F6\u5173\u95ED\u81EA\u52A8\u5206\u6790\u3002\u5173\u95ED\u540E\u4E0D\u518D\u53D1\u8D77\u65B0\u8BF7\u6C42\uFF0C\u5DF2\u4FDD\u5B58\u5728\u672C\u673A\u7684\u89C2\u5BDF\u4F1A\u4FDD\u7559\u3002",
+  "ai.consentMedical": "DeepSeek \u7684\u89C2\u5BDF\u4EC5\u4F9B\u81EA\u6211\u89C9\u5BDF\uFF0C\u4E0D\u662F\u533B\u7597\u8BCA\u65AD\u6216\u6CBB\u7597\u5EFA\u8BAE\u3002",
+  "ai.consentAgree": "\u6211\u5DF2\u4E86\u89E3\uFF0C\u5F00\u542F",
+  "ai.loading": "DeepSeek \u6B63\u5728\u8BFB\u8FD9\u4E00\u65F6\u671F\u7684\u8BB0\u5F55\u2026",
+  "ai.loadingHint": "\u53EF\u80FD\u9700\u8981\u51E0\u79D2\u949F\uFF0C\u4F60\u53EF\u4EE5\u7EE7\u7EED\u4F7F\u7528\u9875\u9762\u3002",
+  "ai.retry": "\u91CD\u8BD5",
+  "ai.regenerate": "\u91CD\u65B0\u751F\u6210",
+  "ai.generatedAt": "\u751F\u6210\u4E8E {date}",
+  "ai.stale": "\u8FD9\u4EFD\u89C2\u5BDF\u4E4B\u540E\uFF0C\u672C\u65F6\u671F\u7684\u8BB0\u5F55\u6709\u53D8\u52A8\u3002\u91CD\u65B0\u751F\u6210\u5373\u53EF\u7EB3\u5165\u6700\u65B0\u5185\u5BB9\u3002",
+  "ai.disabled": "\u81EA\u52A8\u5206\u6790\u5DF2\u5173\u95ED\uFF0C\u4E4B\u524D\u7684\u89C2\u5BDF\u4ECD\u7136\u4FDD\u7559\u3002",
+  "ai.turnOff": "\u5173\u95ED\u81EA\u52A8\u5206\u6790",
+  "ai.turnedOn": "\u81EA\u52A8\u5206\u6790\u5DF2\u5F00\u542F\uFF0CDeepSeek \u5F88\u5FEB\u4F1A\u5F00\u59CB\u89C2\u5BDF\u3002",
+  "ai.turnedOff": "\u81EA\u52A8\u5206\u6790\u5DF2\u5173\u95ED\u3002",
+  "ai.errorPrefix": "\u8FD9\u6B21\u6CA1\u80FD\u751F\u6210\u89C2\u5BDF\u3002",
+  "ai.error.unauthorized": "DSH \u767B\u5F55\u53EF\u80FD\u5DF2\u8FC7\u671F\uFF0C\u5237\u65B0\u9875\u9762\u540E\u518D\u8BD5\u4E00\u6B21\u3002",
+  "ai.error.not_enough_records": "\u8FD9\u4E00\u65F6\u671F\u7684\u8BB0\u5F55\u8FD8\u4E0D\u8DB3\u4EE5\u751F\u6210\u89C2\u5BDF\u3002",
+  "ai.error.invalid_period": "\u8BF7\u6C42\u7684\u65F6\u671F\u4E0D\u5339\u914D\uFF0C\u5207\u6362\u4E00\u4E0B\u5468\u518D\u8BD5\u3002",
+  "ai.error.model_unavailable": "DSH \u73B0\u5728\u6CA1\u6709\u53EF\u7528\u7684 DeepSeek \u6A21\u578B\uFF0C\u8BF7\u68C0\u67E5\u6A21\u578B\u8BBE\u7F6E\u540E\u518D\u8BD5\u3002",
+  "ai.error.model_timeout": "DeepSeek \u957F\u65F6\u95F4\u6CA1\u6709\u56DE\u5E94\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002",
+  "ai.error.model_failed": "\u6A21\u578B\u8FD9\u6B21\u6CA1\u80FD\u5199\u5B8C\u89C2\u5BDF\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5\u3002",
+  "ai.error.unreadable_response": "\u6A21\u578B\u7684\u56DE\u590D\u683C\u5F0F\u65E0\u6CD5\u8BFB\u53D6\uFF0C\u8BF7\u91CD\u8BD5\u4E00\u6B21\u3002",
+  "ai.error.network": "\u6CA1\u80FD\u8FDE\u4E0A\u5206\u6790\u670D\u52A1\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\u540E\u518D\u8BD5\u3002",
+  "ai.error.unknown": "\u8BF7\u7A0D\u540E\u518D\u8BD5\u4E00\u6B21\u3002",
+  "ai.field.seen": "\u6211\u770B\u89C1\u4E86",
+  "ai.field.observation": "\u53EF\u80FD\u6709\u5173\u7684\u7EBF\u7D22",
+  "ai.field.suggestion": "\u4ECA\u5929\u53EF\u4EE5\u8BD5\u4E00\u5C0F\u6B65",
+  "ai.field.closing": "\u7559\u7ED9\u4F60\u7684\u4E00\u53E5\u8BDD",
+  "ai.footerNote": "\u672C\u6B21\u89C2\u5BDF\u7531 {model} \u751F\u6210\uFF0C\u53EA\u4FDD\u5B58\u5728\u672C\u673A\u6D4F\u89C8\u5668\uFF1B\u5B83\u4E0D\u662F\u533B\u7597\u8BCA\u65AD\u3002",
+  "footer.local": "\u7761\u7720\u8BB0\u5F55\u4E0E\u5206\u6790\u4FDD\u5B58\u5728\u672C\u673A\u6D4F\u89C8\u5668\u3002\u5F00\u542F DeepSeek \u5206\u6790\u540E\uFF0C\u4EC5\u6240\u9009\u65F6\u671F\u7684\u8BB0\u5F55\u4F1A\u53D1\u9001\u7ED9\u4F60\u914D\u7F6E\u7684\u6A21\u578B\u63D0\u4F9B\u65B9\uFF0C\u7528\u4E8E\u751F\u6210\u672C\u6B21\u89C2\u5BDF\u3002",
+  "footer.disclaimer": "\u7761\u7720\u7597\u6108\u662F\u81EA\u6211\u89C2\u5BDF\u5DE5\u5177\u3002DeepSeek \u89C2\u5BDF\u7531\u6A21\u578B\u751F\u6210\uFF0C\u4EC5\u4F9B\u81EA\u6211\u89C9\u5BDF\uFF0C\u4E0D\u63D0\u4F9B\u533B\u7597\u8BCA\u65AD\u6216\u6CBB\u7597\u5EFA\u8BAE\u3002",
   "toast.storage": "\u65E0\u6CD5\u5199\u5165\u672C\u673A\u5B58\u50A8\uFF1B\u8FD9\u4EFD\u66F4\u6539\u53EF\u80FD\u4E0D\u4F1A\u5728\u5237\u65B0\u540E\u4FDD\u7559\u3002\u8BF7\u68C0\u67E5\u6D4F\u89C8\u5668\u7684\u672C\u5730\u5B58\u50A8\u6743\u9650\u3002"
 };
 
@@ -3790,7 +4596,7 @@ function stateText(value, t) {
   if (STATE_IDS.includes(value)) return t(`state.${value}`);
   return value || t("overview.none");
 }
-function factorText(value, t) {
+function factorText2(value, t) {
   if (FACTOR_IDS.includes(value)) return t(`factor.${value}`);
   if (value.startsWith(CUSTOM_FACTOR_PREFIX)) return value.slice(CUSTOM_FACTOR_PREFIX.length);
   return value;
@@ -4155,7 +4961,7 @@ function RecordCard({ t, record, onEdit, onDelete }) {
   const detailsId = (0, import_react.useId)();
   const windowInfo = nightWindow(record.bedtime, record.waketime);
   const windowStart = windowInfo?.crossesMidnight ? addDays(record.date, -1) : record.date;
-  const hasDetails = Boolean(record.sleepLog || record.dreamLog || record.note || record.factors.length);
+  const hasDetails = Boolean(record.sleepLog || record.dreamLog || record.note || record.successLog || record.gratitudeLog || record.factors.length);
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { className: "sc-record", children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-recordTop", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-dateBlock", children: [
@@ -4225,7 +5031,7 @@ function RecordCard({ t, record, onEdit, onDelete }) {
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { id: detailsId, className: "sc-recordDetailsBody", hidden: !detailsOpen, children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-recordMeta", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-miniLabel", children: t("records.factorsLabel") }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-chips", children: record.factors.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-muted", children: t("records.noFactors") }) : record.factors.map((key) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-chip", children: factorText(key, t) }, key)) })
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-chips", children: record.factors.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-muted", children: t("records.noFactors") }) : record.factors.map((key) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-chip", children: factorText2(key, t) }, key)) })
         ] }),
         record.sleepLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "sc-recordNote", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-recordNoteLabel", children: t("records.sleepLogLabel") }),
@@ -4234,6 +5040,14 @@ function RecordCard({ t, record, onEdit, onDelete }) {
         record.dreamLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "sc-recordNote", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-recordNoteLabel", children: t("records.dreamLogLabel") }),
           record.dreamLog
+        ] }) : null,
+        record.successLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "sc-recordNote", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-recordNoteLabel", children: t("records.successLogLabel") }),
+          record.successLog
+        ] }) : null,
+        record.gratitudeLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "sc-recordNote", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-recordNoteLabel", children: t("records.gratitudeLogLabel") }),
+          record.gratitudeLog
         ] }) : null,
         record.note ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "sc-recordNote", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-recordNoteLabel", children: t("records.noteLabel") }),
@@ -4272,7 +5086,7 @@ function RecordsSection({ t, records, onAdd, onEdit, onDelete }) {
 }
 function FactorItem({ t, item }) {
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-factorItem", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-factorName", children: factorText(item.key, t) }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-factorName", children: factorText2(item.key, t) }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-factorLine", children: t("factor.with", { n: item.withN, avg: item.withAvg.toFixed(1) }) }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-factorLine", children: t("factor.without", { n: item.withoutN, avg: item.withoutAvg.toFixed(1) }) }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-factorDelta", children: t("factor.diff", { diff: signed(item.diff) }) })
@@ -4306,7 +5120,7 @@ function FactorComparison({ t, analysis }) {
       analysis.insufficient.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-factorInsufficient", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-factorSmallTitle", children: t("factor.insufficient") }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-chips", children: analysis.insufficient.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "sc-chip", children: [
-          factorText(item.key, t),
+          factorText2(item.key, t),
           " \xB7 ",
           t("factor.insufficientItem", { withN: item.withN, withoutN: item.withoutN })
         ] }, item.key)) })
@@ -4404,7 +5218,86 @@ function ReviewBox({ t, kind, review, canReview, onSave }) {
     ] })
   ] });
 }
-function WeeklyReport({ t, week, analysis, review, isCurrent, onSaveReview }) {
+var AI_ERROR_CODES = /* @__PURE__ */ new Set([
+  "unauthorized",
+  "not_enough_records",
+  "invalid_period",
+  "model_unavailable",
+  "model_timeout",
+  "model_failed",
+  "unreadable_response",
+  "network",
+  "unknown"
+]);
+function aiErrorText(t, code) {
+  const normalized = code === "forbidden" ? "unauthorized" : typeof code === "string" ? code : "unknown";
+  return t(`ai.error.${AI_ERROR_CODES.has(normalized) ? normalized : "unknown"}`);
+}
+function AiObservationCard({ t, kind, ai, entry, busy, error, stale, onEnable, onDisable, onRegenerate }) {
+  const title = t(kind === "week" ? "ai.weekTitle" : "ai.stageTitle");
+  const fields = ["seen", "observation", "suggestion", "closing"];
+  const waiting = busy || ai.enabled && !entry && !error;
+  const generatedDate = entry?.generatedAt ? shortDate(todayISO(new Date(entry.generatedAt)), t) : "";
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "sc-aiCard", "aria-live": "polite", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-aiHead", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-eyebrow", children: t("ai.eyebrow") }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { className: "sc-subTitle", children: title })
+      ] }),
+      ai.enabled ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn sc-btnSmall", onClick: onDisable, children: t("ai.turnOff") }) : null
+    ] }),
+    entry ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-aiFields", children: fields.map((field) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-aiField", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-aiFieldLabel", children: t(`ai.field.${field}`) }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-aiFieldText", children: entry[field] })
+      ] }, field)) }),
+      stale ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "sc-aiStale", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t("ai.stale") }),
+        !busy ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn sc-btnSmall", onClick: onRegenerate, children: t("ai.regenerate") }) : null
+      ] }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "sc-aiFoot", children: [
+        t("ai.generatedAt", { date: generatedDate }),
+        " \xB7 ",
+        t("ai.footerNote", { model: entry.model || "DeepSeek" })
+      ] })
+    ] }) : null,
+    waiting ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "sc-aiWaiting", role: "status", children: [
+      t("ai.loading"),
+      " ",
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t("ai.loadingHint") })
+    ] }) : null,
+    ai.enabled && error && !busy ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "sc-aiError", role: "alert", children: [
+      t("ai.errorPrefix"),
+      " ",
+      aiErrorText(t, error),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn sc-btnSmall", onClick: onRegenerate, children: t("ai.retry") })
+    ] }) : null,
+    !ai.enabled ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-aiEnable", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-help", children: entry ? t("ai.disabled") : t("ai.intro") }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn sc-btnPrimary", onClick: onEnable, children: t("ai.enable") })
+    ] }) : null
+  ] });
+}
+function AiConsentDialog({ t, onAgree, onClose }) {
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, { t, title: t("ai.consentTitle"), onClose, children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-dialogBody", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-confirmText", children: t("ai.consentBody") }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", { className: "sc-consentList", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: t("ai.consentDataTitle") }),
+        " ",
+        t("ai.consentData")
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: t("ai.consentAuto") }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: t("ai.consentOff") }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: t("ai.consentMedical") })
+    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-dialogActions sc-dialogActionsInBody", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn", onClick: onClose, children: t("action.cancel") }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn sc-btnPrimary", onClick: onAgree, children: t("ai.consentAgree") })
+    ] })
+  ] }) });
+}
+function WeeklyReport({ t, week, analysis, review, isCurrent, onSaveReview, aiProps }) {
   const stats = week.stats;
   const paragraphs = [];
   if (stats.recordDays === 0) {
@@ -4433,10 +5326,11 @@ function WeeklyReport({ t, week, analysis, review, isCurrent, onSaveReview }) {
     ] }) }),
     paragraphs.map((text, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-reportText", children: text }, index)),
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FactorComparison, { t, analysis }),
+    aiProps ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AiObservationCard, { t, kind: "week", ...aiProps }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReviewBox, { t, kind: "week", review, canReview: stats.recordDays > 0, onSave: onSaveReview }, week.weekStart)
   ] });
 }
-function StageSection({ t, stage, analysis, review, currentWeek, weeklyReviews, onSaveReview }) {
+function StageSection({ t, stage, analysis, review, currentWeek, weeklyReviews, onSaveReview, aiProps }) {
   const stats = stage.stats;
   const isCurrent = stage.weeks.some((week) => week.weekStart === currentWeek);
   if (!stageReportReady(stage)) {
@@ -4550,6 +5444,7 @@ function StageSection({ t, stage, analysis, review, currentWeek, weeklyReviews, 
       ] }, week.weekStart))
     ] }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FactorComparison, { t, analysis }),
+    aiProps ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AiObservationCard, { t, kind: "stage", ...aiProps }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReviewBox, { t, kind: "stage", review, canReview: stats.recordDays > 0, onSave: onSaveReview }, stage.start)
   ] });
 }
@@ -4566,6 +5461,8 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
   const [factors, setFactors] = (0, import_react.useState)(Array.isArray(initial.factors) ? initial.factors : []);
   const [sleepLog, setSleepLog] = (0, import_react.useState)(initial.sleepLog ?? "");
   const [dreamLog, setDreamLog] = (0, import_react.useState)(initial.dreamLog ?? "");
+  const [successLog, setSuccessLog] = (0, import_react.useState)(initial.successLog ?? "");
+  const [gratitudeLog, setGratitudeLog] = (0, import_react.useState)(initial.gratitudeLog ?? "");
   const [note, setNote] = (0, import_react.useState)(initial.note ?? "");
   const [customText, setCustomText] = (0, import_react.useState)("");
   const [errors, setErrors] = (0, import_react.useState)({});
@@ -4633,6 +5530,8 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
     if (!STATE_IDS.includes(stateId)) nextErrors.state = t("form.stateRequired");
     if (sleepLog.trim().length > MAX_LOG_LENGTH) nextErrors.sleepLog = t("form.sleepLogMax");
     if (dreamLog.trim().length > MAX_LOG_LENGTH) nextErrors.dreamLog = t("form.dreamLogMax");
+    if (successLog.trim().length > MAX_LOG_LENGTH) nextErrors.successLog = t("form.successLogMax");
+    if (gratitudeLog.trim().length > MAX_LOG_LENGTH) nextErrors.gratitudeLog = t("form.gratitudeLogMax");
     if (note.trim().length > 200) nextErrors.note = t("form.noteMax");
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) {
@@ -4651,6 +5550,8 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
       factors,
       sleepLog: sleepLog.trim(),
       dreamLog: dreamLog.trim(),
+      successLog: successLog.trim(),
+      gratitudeLog: gratitudeLog.trim(),
       note: note.trim()
     });
   }
@@ -4870,13 +5771,13 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
           id
         )) }),
         customFactors.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-chips sc-customChips", children: customFactors.map((key) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "sc-chip sc-chipAccent", children: [
-          factorText(key, t),
+          factorText2(key, t),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
             "button",
             {
               type: "button",
               className: "sc-chipRemove",
-              "aria-label": t("form.removeFactor", { name: factorText(key, t) }),
+              "aria-label": t("form.removeFactor", { name: factorText2(key, t) }),
               onClick: () => removeCustomFactor(key),
               children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "x", size: 12 })
             }
@@ -4945,6 +5846,44 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
           }
         ),
         errors.dreamLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: errors.dreamLog }) : null
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field sc-fieldWide", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.successLog") }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          "textarea",
+          {
+            className: "sc-textarea",
+            rows: 2,
+            value: successLog,
+            placeholder: t("form.successLogPlaceholder"),
+            maxLength: MAX_LOG_LENGTH,
+            "aria-invalid": errors.successLog ? "true" : void 0,
+            onChange: (event) => {
+              setSuccessLog(event.target.value);
+              clearError("successLog");
+            }
+          }
+        ),
+        errors.successLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: errors.successLog }) : null
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field sc-fieldWide", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.gratitudeLog") }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          "textarea",
+          {
+            className: "sc-textarea",
+            rows: 2,
+            value: gratitudeLog,
+            placeholder: t("form.gratitudeLogPlaceholder"),
+            maxLength: MAX_LOG_LENGTH,
+            "aria-invalid": errors.gratitudeLog ? "true" : void 0,
+            onChange: (event) => {
+              setGratitudeLog(event.target.value);
+              clearError("gratitudeLog");
+            }
+          }
+        ),
+        errors.gratitudeLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: errors.gratitudeLog }) : null
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field sc-fieldWide", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.note") }),
@@ -5157,6 +6096,9 @@ function SleepCyclePage({ t }) {
   const [dialog, setDialog] = (0, import_react.useState)(null);
   const [toast, setToast] = (0, import_react.useState)(null);
   const [storageFailed, setStorageFailed] = (0, import_react.useState)(false);
+  const [aiBusy, setAiBusy] = (0, import_react.useState)({});
+  const [aiError, setAiError] = (0, import_react.useState)({});
+  const aiInFlight = (0, import_react.useRef)(/* @__PURE__ */ new Set());
   const today = todayISO(now);
   const currentWeek = weekStartOf(today);
   const week = (0, import_react.useMemo)(() => weekSummary(state, weekStart), [state, weekStart]);
@@ -5190,6 +6132,88 @@ function SleepCyclePage({ t }) {
     }, 6e4);
     return () => clearInterval(timer);
   }, []);
+  (0, import_react.useEffect)(() => {
+    if (!state.ai.enabled) return;
+    for (const [kind, start] of [["week", week.weekStart], ["stage", stage.start]]) {
+      if (!analysisEligible(state, kind, start)) continue;
+      const key = analysisKey(kind, start);
+      const payload = buildAnalysisPayload(state, kind, start, t("locale.code"));
+      if (!payload) continue;
+      if (analysisEntryFresh(state.analyses[key], analysisFingerprint(payload))) continue;
+      void runAnalysis(kind, start);
+    }
+  }, [state, week.weekStart, stage.start]);
+  async function runAnalysis(kind, start) {
+    const key = analysisKey(kind, start);
+    if (aiInFlight.current.has(key)) return;
+    if (!state.ai.enabled || !analysisEligible(state, kind, start)) return;
+    const locale = t("locale.code");
+    const payload = buildAnalysisPayload(state, kind, start, locale);
+    const requestState = buildAnalysisRequestState(state, kind, start);
+    if (!payload || !requestState) return;
+    aiInFlight.current.add(key);
+    setAiBusy((prev) => ({ ...prev, [key]: true }));
+    setAiError((prev) => {
+      if (!(key in prev)) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+    try {
+      const response = await fetch(ANALYSIS_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ kind, start, locale, state: requestState })
+      });
+      let body = null;
+      try {
+        body = await response.json();
+      } catch {
+      }
+      if (!response.ok || !body?.ok || !body.analysis) {
+        const error = new Error(body?.error?.message || `Analysis request failed (${response.status})`);
+        error.code = body?.error?.code || (response.status === 401 || response.status === 403 ? "unauthorized" : "unknown");
+        throw error;
+      }
+      const entry = {
+        ...body.analysis,
+        version: body.version,
+        fingerprint: body.fingerprint,
+        generatedAt: body.generatedAt,
+        provider: body.provider,
+        model: body.model
+      };
+      setState((prev) => {
+        const next = { ...prev, analyses: { ...prev.analyses, [key]: entry } };
+        setStorageFailed(!writeStoredState(next));
+        return next;
+      });
+    } catch (error) {
+      setAiError((prev) => ({ ...prev, [key]: error?.code || "network" }));
+    } finally {
+      aiInFlight.current.delete(key);
+      setAiBusy((prev) => {
+        if (!(key in prev)) return prev;
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+    }
+  }
+  function enableAiAnalysis() {
+    setDialog(null);
+    commit({ ...state, ai: { enabled: true, consentedAt: state.ai.consentedAt || Date.now() } });
+    notify(t("ai.turnedOn"));
+  }
+  function disableAiAnalysis() {
+    commit({ ...state, ai: { ...state.ai, enabled: false } });
+    notify(t("ai.turnedOff"));
+  }
+  function requestAiEnable() {
+    if (state.ai.consentedAt > 0) enableAiAnalysis();
+    else setDialog({ type: "aiConsent" });
+  }
   function notify(text) {
     setToast({ id: Date.now() + Math.random(), text });
   }
@@ -5201,7 +6225,7 @@ function SleepCyclePage({ t }) {
     setDialog({
       type: "record",
       mode: "new",
-      initial: { date, bedtime: "", waketime: "", sleepMinutes: null, state: "", factors: [], sleepLog: "", dreamLog: "", note: "" }
+      initial: { date, bedtime: "", waketime: "", sleepMinutes: null, state: "", factors: [], sleepLog: "", dreamLog: "", successLog: "", gratitudeLog: "", note: "" }
     });
   }
   function openEditRecord(record) {
@@ -5287,6 +6311,36 @@ function SleepCyclePage({ t }) {
   }
   const weekReview = state.reviews[weekReviewKey(week.weekStart)] ?? null;
   const stageReview = state.reviews[stageReviewKey(stage.start)] ?? null;
+  const weekAiKey = analysisKey("week", week.weekStart);
+  const stageAiKey = analysisKey("stage", stage.start);
+  const weekAiPayload = analysisEligible(state, "week", week.weekStart) ? buildAnalysisPayload(state, "week", week.weekStart, t("locale.code")) : null;
+  const stageAiPayload = analysisEligible(state, "stage", stage.start) ? buildAnalysisPayload(state, "stage", stage.start, t("locale.code")) : null;
+  const weekAiEntry = state.analyses[weekAiKey] ?? null;
+  const stageAiEntry = state.analyses[stageAiKey] ?? null;
+  const weekAiProps = weekAiPayload ? {
+    ai: state.ai,
+    entry: weekAiEntry,
+    busy: Boolean(aiBusy[weekAiKey]),
+    error: aiError[weekAiKey] || null,
+    stale: Boolean(weekAiEntry && !analysisEntryFresh(weekAiEntry, analysisFingerprint(weekAiPayload))),
+    onEnable: requestAiEnable,
+    onDisable: disableAiAnalysis,
+    onRegenerate: () => {
+      void runAnalysis("week", week.weekStart);
+    }
+  } : null;
+  const stageAiProps = stageAiPayload ? {
+    ai: state.ai,
+    entry: stageAiEntry,
+    busy: Boolean(aiBusy[stageAiKey]),
+    error: aiError[stageAiKey] || null,
+    stale: Boolean(stageAiEntry && !analysisEntryFresh(stageAiEntry, analysisFingerprint(stageAiPayload))),
+    onEnable: requestAiEnable,
+    onDisable: disableAiAnalysis,
+    onRegenerate: () => {
+      void runAnalysis("stage", stage.start);
+    }
+  } : null;
   const openDates = week.dates.filter((date) => date <= today && !state.records[date]);
   const newRecordDate = openDates.includes(today) ? today : openDates[0] ?? null;
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: dialog ? "sc-page sc-pageLocked" : "sc-page", children: [
@@ -5353,7 +6407,8 @@ function SleepCyclePage({ t }) {
             analysis: weekAnalysis,
             review: weekReview,
             isCurrent: week.weekStart === currentWeek,
-            onSaveReview: saveWeekReview
+            onSaveReview: saveWeekReview,
+            aiProps: weekAiProps
           }
         ),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
@@ -5365,7 +6420,8 @@ function SleepCyclePage({ t }) {
             review: stageReview,
             currentWeek,
             weeklyReviews: state.reviews,
-            onSaveReview: saveStageReview
+            onSaveReview: saveStageReview,
+            aiProps: stageAiProps
           }
         )
       ] }),
@@ -5397,6 +6453,7 @@ function SleepCyclePage({ t }) {
       }
     ) : null,
     dialog?.type === "quoteEmpty" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuoteEmptyDialog, { t, onClose: () => setDialog(null) }) : null,
+    dialog?.type === "aiConsent" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AiConsentDialog, { t, onAgree: enableAiAnalysis, onClose: () => setDialog(null) }) : null,
     dialog?.type === "quote" ? (() => {
       const quote = quoteById(dialog.quoteId);
       return quote ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
