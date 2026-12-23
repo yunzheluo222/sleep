@@ -5713,13 +5713,25 @@ async function copyTextToClipboard(text) {
   area.remove();
   if (!copied) throw new Error("Clipboard copy was not available");
 }
-function ShareDialog({ t, date, quote, onClose, titleKey = "share.title", qrImage = null, shareUrl = "" }) {
+function ShareDialog({
+  t,
+  date,
+  quote,
+  onClose,
+  titleKey = "share.title",
+  qrImage = null,
+  shareUrl = "",
+  qrFallback = MINI_PROGRAM_CODE_URL,
+  shareNote = ""
+}) {
   const canvasRef = (0, import_react.useRef)(null);
   const [feedback, setFeedback] = (0, import_react.useState)(null);
   const [canvasFailed, setCanvasFailed] = (0, import_react.useState)(false);
   const dateText = monthDayText(date, t);
   const weekday = weekdayText(date, t);
   const yearText = date.slice(0, 4);
+  const qrOffline = !qrImage && !qrFallback && typeof window !== "undefined" && window.location.protocol === "file:";
+  const codeMode = qrImage ? "qr" : qrFallback ? "wechat" : "none";
   const shareText = `${dateText} \xB7 ${weekday}
 
 \u300C${quote.text}\u300D
@@ -5733,7 +5745,7 @@ ${shareUrl}` : ""}`;
     let cancelled = false;
     async function draw() {
       let codeImage = null;
-      const codeSource = qrImage || MINI_PROGRAM_CODE_URL;
+      const codeSource = qrImage || qrFallback;
       if (codeSource) {
         try {
           codeImage = await loadShareImage(codeSource);
@@ -5752,9 +5764,9 @@ ${shareUrl}` : ""}`;
           tagline: t("share.cardTagline"),
           miniProgram: {
             image: codeImage,
-            label: t("share.qrLabel"),
-            placeholder: t("share.qrPlaceholder"),
-            placeholderHint: t("share.qrPlaceholderHint"),
+            label: t(qrOffline ? "share.qrOfflineLabel" : "share.qrLabel"),
+            placeholder: t(qrOffline ? "share.qrOfflinePlaceholder" : "share.qrPlaceholder"),
+            placeholderHint: t(qrOffline ? "share.qrOfflineHint" : "share.qrPlaceholderHint"),
             caption: t("share.qrCaption")
           }
         });
@@ -5812,6 +5824,7 @@ ${shareUrl}` : ""}`;
   }
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, { t, title: t(titleKey), onClose, className: "sc-dialogWide", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-dialogBody sc-shareDialog", children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-help", children: t("share.subtitle") }),
+    shareNote ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-help sc-shareNote", children: shareNote }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-shareLayout", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-sharePreview", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
@@ -5820,7 +5833,8 @@ ${shareUrl}` : ""}`;
             ref: canvasRef,
             className: "sc-shareCanvas",
             role: "img",
-            "aria-label": t("share.previewLabel")
+            "aria-label": t("share.previewLabel"),
+            "data-share-code": codeMode
           }
         ),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-shareHint", children: t("share.imageHint") })
@@ -6348,6 +6362,8 @@ function SleepCyclePage({
           titleKey: dialog.titleKey,
           qrImage: share?.qrImage || null,
           shareUrl: share?.url || "",
+          qrFallback: share?.qrFallback,
+          shareNote: share?.shareNote || "",
           onClose: () => {
             if (dialog.returnTo === "quote") {
               setDialog({ type: "quote", date: dialog.date, quoteId: dialog.quoteId });

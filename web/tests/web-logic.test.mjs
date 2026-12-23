@@ -261,4 +261,21 @@ test('share: public URL, localhost placeholder and QR data URL', () => {
   assert.match(qr, /^data:image\//u)
   assert.notEqual(qrDataUrl(url), qrDataUrl('https://example.com/sleep/?another=1'))
   assert.equal(qrDataUrl(''), '')
+
+  installWindow({
+    location: { protocol: 'file:', hostname: '', origin: 'null', pathname: '/Users/xiao/sleep-healing-offline.html' },
+  })
+  assert.equal(resolveShareUrl(), '', 'a local HTML file must not pretend to have a public share link')
+})
+
+test('web copy: an offline share card has its own wording instead of a scan prompt', () => {
+  for (const language of ['en', 'zh']) {
+    const copy = WEB_COPY[language]
+    assert.ok(copy['web.offlineShareNote'], `missing offline note (${language})`)
+    assert.ok(copy['share.qrOfflineLabel'], `missing offline label (${language})`)
+    assert.ok(copy['share.qrOfflinePlaceholder'], `missing offline placeholder (${language})`)
+    assert.ok(copy['share.qrOfflineHint'], `missing offline hint (${language})`)
+  }
+  assert.match(makeT('zh')('web.offlineShareNote'), /二维码留空/u)
+  assert.match(makeT('en')('web.offlineShareNote'), /QR area/u)
 })

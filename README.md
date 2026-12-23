@@ -1,6 +1,6 @@
 # 睡眠疗愈
 
-> DeepSeek Harness（DSH）桌面版插件 · v1.1.0。英文界面与插件市场名称为 **Sleep Tracking and Healing**。也可以用不依赖 DSH 的[独立网页版](https://yunzheluo222.github.io/sleep/)。不包含 WorkBuddy、豆包工作或远程 MCP 版本。
+> DeepSeek Harness（DSH）桌面版插件 · v1.1.0。英文界面与插件市场名称为 **Sleep Tracking and Healing**。也可以用不依赖 DSH 的[独立网页版](https://yunzheluo222.github.io/sleep/)，或者直接下载[离线单文件版](release/sleep-healing-offline.html)（不用服务器、不用联网）。不包含 WorkBuddy、豆包工作或远程 MCP 版本。
 
 <p align="center">
   <img src="docs/screenshots/overview-light.png" alt="睡眠疗愈：浅色主题首页" width="760">
@@ -22,6 +22,8 @@
 网页版不需要服务器、数据库或账号：记录只存在当前浏览器的 `localStorage`。AI 仍然可选——在页面顶部「AI 设置」里填自己的 DeepSeek / 豆包（火山方舟）/ 任意 OpenAI 兼容接口的 API Key，由浏览器直接请求服务商；不填也能使用全部非 AI 功能。页面由 GitHub Pages 免费托管，只有模型用量会按服务商规则产生费用。使用步骤、费用、数据与 Key 的安全说明见 **[web/README.md](web/README.md)**。
 
 DSH 插件版与网页版是两个入口，彼此不共享本地存储，也不自动同步；DSH 版已有的记录不会出现在网页版里。网页版自身可以通过「备份与恢复」在设备 / 浏览器间迁移数据。
+
+打不开 GitHub Pages？仓库里还有 [release/sleep-healing-offline.html](release/sleep-healing-offline.html)，约 0.6 MB，是和网页版同一套页面打包成的单文件。把它发给朋友，对方用 Chrome / Edge 打开就能用：不用服务器、不用域名、不用数据库，不打开 AI 时断网也可以记录。离线时分享卡不会再显示插件版的个人微信二维码，而是显示「离线版 · 无二维码」和文件分享提示；AI 设置与备份用法见 [web/README.md](web/README.md)。
 
 ## 安装
 
@@ -94,6 +96,7 @@ dsh plugin --profile <你的profile> add /path/to/sleep-healing-1.1.0.tgz
 - `src/locales.js`：中英文界面文案。
 - `src/app.jsx`、`src/client.jsx`、`src/styles.css`：插件与网页版共用的页面、侧栏图标、对话框与样式；`src/client.jsx` 是 DSH 槽位 / 侧栏入口的薄封装。
 - `web/`：独立网页版的入口、AI 设置、备份 / 恢复、浏览器直连服务商、分享二维码、构建与预览脚本和测试；复用 `src/app.jsx` 与根目录纯逻辑模块。`web/scripts/deploy-gh-pages.sh` 构建并把 `web/dist` 发布到 `gh-pages` 分支（GitHub Pages 来源）。
+- `web/scripts/build-offline.mjs`：把网页版打包成 `release/sleep-healing-offline.html`（CSS、JavaScript、图标全部内联，不依赖线上地址）；离线时分享卡没有二维码，改为离线说明。
 - `src/analysis.js`：分析 payload、数据裁剪、指纹与模型回复 JSON 解析等共享纯函数。
 - `src/analysisServer.js`：Host 半边调用 DSH `llm` 与 `agentDefaultModel` 的请求处理；`index.js` 通过 `webServer.register` 注册 `/sleep-healing/analysis`（`auth: required`，只接受 POST）。Host 不保存记录。
 - `index.js`：Host 半边注册本机 `/sleep-healing/analysis` Web 路由，把客户端请求交给 `analysisServer.js` 调用 DSH 的 `llm` / `agentDefaultModel`；只接受 POST，不保存记录。
@@ -111,6 +114,7 @@ ESBUILD_BIN=/path/to/esbuild node scripts/build.mjs
 cd web
 pnpm install
 pnpm build
+pnpm build:offline  # 重新生成 release/sleep-healing-offline.html
 pnpm preview  # http://127.0.0.1:4173
 ./scripts/deploy-gh-pages.sh  # 重新发布到 GitHub Pages（gh-pages 分支）
 ```

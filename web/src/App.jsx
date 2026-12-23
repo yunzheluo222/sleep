@@ -46,8 +46,17 @@ export default function App() {
 
   const share = useMemo(() => {
     const url = resolveShareUrl()
-    return { url, qrImage: qrDataUrl(url) }
-  }, [])
+    const offlineFile = typeof window !== 'undefined' && window.location.protocol === 'file:'
+    return {
+      url,
+      qrImage: qrDataUrl(url),
+      // The shared page falls back to its original WeChat QR image when no
+      // qrImage is given. The web version has no such account; leave the QR
+      // area blank rather than showing a code that cannot open this page.
+      qrFallback: null,
+      shareNote: offlineFile ? t('web.offlineShareNote') : '',
+    }
+  }, [t])
 
   const handleSaveSettings = useCallback(next => {
     const ok = saveSettings(next)

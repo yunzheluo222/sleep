@@ -1696,13 +1696,26 @@ async function copyTextToClipboard(text) {
   if (!copied) throw new Error('Clipboard copy was not available')
 }
 
-function ShareDialog({ t, date, quote, onClose, titleKey = 'share.title', qrImage = null, shareUrl = '' }) {
+function ShareDialog({
+  t,
+  date,
+  quote,
+  onClose,
+  titleKey = 'share.title',
+  qrImage = null,
+  shareUrl = '',
+  qrFallback = MINI_PROGRAM_CODE_URL,
+  shareNote = '',
+}) {
   const canvasRef = useRef(null)
   const [feedback, setFeedback] = useState(null)
   const [canvasFailed, setCanvasFailed] = useState(false)
   const dateText = monthDayText(date, t)
   const weekday = weekdayText(date, t)
   const yearText = date.slice(0, 4)
+  const qrOffline = !qrImage && !qrFallback
+    && typeof window !== 'undefined' && window.location.protocol === 'file:'
+  const codeMode = qrImage ? 'qr' : qrFallback ? 'wechat' : 'none'
   const shareText = `${dateText} · ${weekday}\n\n「${quote.text}」\n—— ${quoteSourceLabel(quote)}\n\n${t('share.cardBrand')}｜${t('share.cardTagline')}${shareUrl ? `\n${shareUrl}` : ''}`
 
   useEffect(() => {
@@ -1711,7 +1724,7 @@ function ShareDialog({ t, date, quote, onClose, titleKey = 'share.title', qrImag
     let cancelled = false
     async function draw() {
       let codeImage = null
-      const codeSource = qrImage || MINI_PROGRAM_CODE_URL
+      const codeSource = qrImage || qrFallback
       if (codeSource) {
         try {
           codeImage = await loadShareImage(codeSource)
@@ -1731,9 +1744,9 @@ function ShareDialog({ t, date, quote, onClose, titleKey = 'share.title', qrImag
           tagline: t('share.cardTagline'),
           miniProgram: {
             image: codeImage,
-            label: t('share.qrLabel'),
-            placeholder: t('share.qrPlaceholder'),
-            placeholderHint: t('share.qrPlaceholderHint'),
+            label: t(qrOffline ? 'share.qrOfflineLabel' : 'share.qrLabel'),
+            placeholder: t(qrOffline ? 'share.qrOfflinePlaceholder' : 'share.qrPlaceholder'),
+            placeholderHint: t(qrOffline ? 'share.qrOfflineHint' : 'share.qrPlaceholderHint'),
             caption: t('share.qrCaption'),
           },
         })
@@ -1797,6 +1810,7 @@ function ShareDialog({ t, date, quote, onClose, titleKey = 'share.title', qrImag
     <Dialog t={t} title={t(titleKey)} onClose={onClose} className="sc-dialogWide">
       <div className="sc-dialogBody sc-shareDialog">
         <p className="sc-help">{t('share.subtitle')}</p>
+        {shareNote ? <p className="sc-help sc-shareNote">{shareNote}</p> : null}
         <div className="sc-shareLayout">
           <div className="sc-sharePreview">
             <canvas
@@ -1804,6 +1818,7 @@ function ShareDialog({ t, date, quote, onClose, titleKey = 'share.title', qrImag
               className="sc-shareCanvas"
               role="img"
               aria-label={t('share.previewLabel')}
+              data-share-code={codeMode}
             />
             <div className="sc-shareHint">{t('share.imageHint')}</div>
           </div>
@@ -2396,6 +2411,8 @@ export function SleepCyclePage({
             titleKey={dialog.titleKey}
             qrImage={share?.qrImage || null}
             shareUrl={share?.url || ''}
+            qrFallback={share?.qrFallback}
+            shareNote={share?.shareNote || ''}
             onClose={() => {
               if (dialog.returnTo === 'quote') {
                 setDialog({ type: 'quote', date: dialog.date, quoteId: dialog.quoteId })

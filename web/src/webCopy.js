@@ -101,6 +101,10 @@ export const WEB_COPY = {
     'share.qrPlaceholderHint': 'Works once the site is online',
     'share.qrCaption': 'Scan · open Sleep Tracking and Healing',
     'share.subtitle': 'Save the image and share it with someone who might need it.',
+    'share.qrOfflineLabel': 'Offline copy',
+    'share.qrOfflinePlaceholder': 'No QR code',
+    'share.qrOfflineHint': 'Send the HTML file along',
+    'web.offlineShareNote': 'The offline copy has no web address, so the QR area on the share card is left blank. Send this HTML file and the image together; your friend can open it in a browser.',
   },
 
   zh: {
@@ -198,5 +202,9 @@ export const WEB_COPY = {
     'share.qrPlaceholderHint': '上线后会显示',
     'share.qrCaption': '扫码 · 打开睡眠疗愈',
     'share.subtitle': '保存图片，分享给需要的人。',
+    'share.qrOfflineLabel': '离线版',
+    'share.qrOfflinePlaceholder': '无二维码',
+    'share.qrOfflineHint': '把 HTML 文件一起发给朋友',
+    'web.offlineShareNote': '离线版没有可扫描的网址，所以分享卡上的二维码留空。把这份 HTML 文件和图片一起发给朋友，对方用浏览器打开就能用。',
   },
 }

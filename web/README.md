@@ -2,10 +2,34 @@
 
 > 不用安装 DSH、不用注册账号：打开 **<https://yunzheluo222.github.io/sleep/>** 就能用。
 > 源码在本目录；它和 DSH 插件版使用同一份页面代码（仓库根目录的 `src/app.jsx` 与纯数据模块）。
+>
+> 打不开 GitHub Pages，或者想把页面直接发给朋友？用仓库里的离线单文件 [`release/sleep-healing-offline.html`](../release/sleep-healing-offline.html)：保存后用 Chrome / Edge 打开即可，不用服务器，不打开 AI 时断网也能用。详见下方「离线单文件版」。
 
 <p align="center">
   <img src="docs/home-light.png" alt="睡眠疗愈网页版：手机浅色首页" width="300">
 </p>
+
+## 离线单文件版（不用服务器、不用 VPN）
+
+如果 GitHub Pages 打不开，或者想把这个页面发给朋友，直接用 [`release/sleep-healing-offline.html`](../release/sleep-healing-offline.html)。它是一个约 0.6 MB 的自包含 HTML：CSS、JavaScript、图标和分享卡绘制代码全部内联，没有外部脚本、样式、字体或图片。不打开 AI 时，断网也能完整使用。
+
+怎么用：
+
+1. 把 HTML 文件发给朋友。微信等 App 的文件预览可能不运行页面里的 JavaScript；如果对方只看到文字或打不开，请让 TA 先把文件保存到本机，再用浏览器打开。
+2. 电脑上双击用 Chrome / Edge 打开；手机上用系统浏览器（Chrome / Edge 等）打开。不需要安装客户端、注册账号或联网。建议使用 Chromium 系浏览器；其它浏览器尚未逐一验证。
+3. 想用 AI 时，仍点「AI 设置」，填自己的 DeepSeek / 火山方舟 Key（见下文）。离线页面以 `file://` 运行，浏览器会以 `Origin: null` 直连服务商；2026-12-23 实测 DeepSeek 与火山方舟均允许这个来源的 CORS 预检。如果服务商以后收紧策略，可以改用在线网页版或自己的接口。
+4. 记录仍只保存在当前浏览器。离线单文件（`file://`）与线上网页版（`https://`）是两个不同的来源，不共享记录；DSH 插件版也另有自己的存储。请用「备份与恢复」定期下载备份，换设备时再导入。
+
+离线版和线上网页版共用同一套页面与功能。唯一有意的区别在分享卡：离线页面没有可扫描的网址，也不再显示 DSH 插件版里的个人微信二维码，所以分享卡右下角写「离线版 · 无二维码」，并提示把 HTML 文件一起发给朋友。复制文案仍然可用。
+
+重新生成（无需任何环境变量，打包时分享地址留空）：
+
+```sh
+cd web
+node scripts/build-offline.mjs   # 或 pnpm build:offline
+```
+
+产物在 `release/sleep-healing-offline.html`，已经提交到仓库，可以直接下载。已在桌面 Chrome 的手机尺寸视口以 `file://` 跑过完整流程（首次引导、记录、分享卡、AI 设置与本地 mock 接口、备份、切英文、刷新持久化、无外部请求、无控制台错误）。
 
 ## 它是什么
 
@@ -24,7 +48,7 @@
 - 因素观察（至少 6 晚已计周期、两组各 3 晚、±0.5 周期的线索门槛），并明确「相关不等于因果」。
 - 睡眠智慧 14 条按日轮换并可在弹窗里看全部。
 - 56 条晨间彩蛋、完整引文库与出处链接；积分规则；深浅主题与中英文界面。
-- 1080 × 1440 分享卡（右下角个人微信二维码）与文案复制；晨间彩蛋入口。
+- 1080 × 1440 分享卡与文案复制；晨间彩蛋入口。线上版右下角是个人微信二维码；离线单文件版在二维码位置显示「离线版 · 无二维码」和分享提示。
 - 反馈与建议、支持作者入口（原有二维码 / 表单保留，只有主动点击才打开）。
 - **AI 睡眠观察**：周 / 阶段范围内可选，同意后才会开启；有记录且内容变化时才自动请求，结果按周期缓存，可重新生成；提示不是医疗建议。
 - 网页版新增的两个工具：
@@ -33,7 +57,7 @@
 
 ## 开始使用
 
-1. 用手机或电脑浏览器打开 <https://yunzheluo222.github.io/sleep/>。
+1. 用手机或电脑浏览器打开 <https://yunzheluo222.github.io/sleep/>；打不开就用离线单文件（见上）。
 2. 第一次会看到一页引导；点「知道了，开始记录」，再从「记录睡眠」记下第一晚。
 3. 想用 AI 观察时：点顶部「AI 设置」→ 选服务商 → 填 Key / 模型 → 「测试连接」→ 保存。不想用就留空。
 4. 换手机、换浏览器或清理站点数据之前，点「备份与恢复」下载一份 JSON。
@@ -75,7 +99,7 @@
 - 备份文件是一个 JSON（`app: "sleep-healing-web"`, `formatVersion: 1`），内容为清洗过的记录状态，**不含 API Key 和界面设置**。恢复会替换当前全部记录；页面会先自动下载一份当前状态的备份，再要求确认替换。也可以直接导入符合共享状态结构的旧 JSON。
 - 没有账号、云同步或多设备实时同步；不同浏览器 / 不同站点来源（例如 DSH 桌面端与 GitHub Pages）拥有彼此独立的本地存储。想在另一台设备继续，请在旧设备下载备份，再到新设备导入。
 - 清理浏览器站点数据、隐私模式或不用于设备清理都可能丢失记录和 Key；请定期下载备份。
-- 没有 service worker 离线缓存；首次打开需要联网获取静态文件。没有推送通知，也不会在后台请求模型。
+- 在线网页版没有 service worker 离线缓存，首次打开需要联网获取静态文件；离线单文件版的所有资源已内嵌，不联网也能用。没有推送通知，也不会在后台请求模型。
 
 ## 部署与维护
 
@@ -87,11 +111,13 @@
 cd web
 pnpm install
 pnpm build
+pnpm build:offline   # 重新生成 ../release/sleep-healing-offline.html
 pnpm preview        # http://127.0.0.1:4173
 ./scripts/deploy-gh-pages.sh   # 重新构建并发布到 gh-pages
 ```
 
 - 构建由 `web/scripts/build.mjs`（esbuild）完成；`web/src/app.jsx` 来自共享的 `src/app.jsx`，纯逻辑来自根目录 `src/model.js` / `analysis.js` 等。
+- `web/scripts/build-offline.mjs` 另外把网页版打包成一个自包含的 `release/sleep-healing-offline.html`（脚本、样式、图标全部内联，不引用线上地址）；线上版仍按上面的流程单独构建。离线时没有网址可编码，分享卡不再回退到微信小程序码，而是显示离线说明。
 - 默认从运行时地址生成分享卡二维码链接；本地 localhost 会留空。`deploy-gh-pages.sh` 默认设置 `VITE_SITE_URL=https://yunzheluo222.github.io/sleep/`。如果你换了自定义域名，请覆盖这个环境变量：
   ```sh
   VITE_SITE_URL=https://你的域名/sleep/ ./scripts/deploy-gh-pages.sh
@@ -117,10 +143,12 @@ web/
     webCopy.js            网页版新增 / 覆盖的文案
     web.css               网页版工具栏与设置弹窗等样式
   scripts/build.mjs       esbuild 静态构建
+  scripts/build-offline.mjs  生成自包含的离线单文件
   scripts/serve.mjs       预览服务器（零依赖）
   scripts/deploy-gh-pages.sh  构建并发布到 gh-pages
   public/                 favicon、manifest 与 .nojekyll
   tests/                  网页逻辑测试
+../release/sleep-healing-offline.html  离线单文件产物（已提交，可直接发送）
 ```
 
 ## 与 DSH 插件版的差异
