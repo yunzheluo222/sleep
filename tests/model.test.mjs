@@ -477,7 +477,7 @@ test('the support QR is an embedded WeChat Pay image, not a placeholder', () => 
 })
 
 test('the footer exposes feedback and voluntary support entries', () => {
-  const source = fs.readFileSync(path.join(packageRoot, 'src/client.jsx'), 'utf8')
+  const source = fs.readFileSync(path.join(packageRoot, 'src/app.jsx'), 'utf8')
   const css = fs.readFileSync(path.join(packageRoot, 'src/styles.css'), 'utf8')
 
   assert.match(source, /const FEEDBACK_URL = 'https:\/\/my\.feishu\.cn\/share\/base\/form\/shrcnq2oHo6vMJ3QStf7omevxxh'/)
@@ -542,15 +542,17 @@ test('both locale dictionaries have identical keys and cover state/factor/kind k
   assert.ok(!zh['footer.disclaimer'].includes('睡眠周期'))
   assert.ok(!en['footer.disclaimer'].includes('Sleep cycles'))
   assert.ok(!Object.values(zh).some(value => typeof value === 'string' && value.includes('周报')))
-  const source = fs.readFileSync(path.join(packageRoot, 'src/client.jsx'), 'utf8')
+  const source = fs.readFileSync(path.join(packageRoot, 'src/app.jsx'), 'utf8')
   for (const match of source.matchAll(/\bt\('([^'\n]+)'/g)) {
+    // The standalone web build supplies `web.*` copy through web/src/webCopy.js.
+    if (match[1].startsWith('web.')) continue
     assert.ok(en[match[1]], `missing en UI key ${match[1]}`)
     assert.ok(zh[match[1]], `missing zh UI key ${match[1]}`)
   }
 })
 
 test('morning note opens from the egg icon in the Today card', () => {
-  const source = fs.readFileSync(path.join(packageRoot, 'src/client.jsx'), 'utf8')
+  const source = fs.readFileSync(path.join(packageRoot, 'src/app.jsx'), 'utf8')
   const css = fs.readFileSync(path.join(packageRoot, 'src/styles.css'), 'utf8')
 
   assert.match(source, /quoteSourceLabel\(quote\)/)

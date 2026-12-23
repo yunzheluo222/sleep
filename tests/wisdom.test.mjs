@@ -55,7 +55,7 @@ test('older stored state starts the wisdom clock once and keeps its first date',
 })
 
 test('weekly overview shows one clickable daily point and puts all fourteen in a dialog', () => {
-  const source = fs.readFileSync(path.join(packageRoot, 'src/client.jsx'), 'utf8')
+  const source = fs.readFileSync(path.join(packageRoot, 'src/app.jsx'), 'utf8')
   const css = fs.readFileSync(path.join(packageRoot, 'src/styles.css'), 'utf8')
   assert.doesNotMatch(source, /week\.cycleNights/)
   assert.doesNotMatch(source, /overview\.scaleNote/)

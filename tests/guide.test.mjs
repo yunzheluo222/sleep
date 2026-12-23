@@ -7,7 +7,7 @@ import * as M from '../src/model.js'
 import { en, zh } from '../src/locales.js'
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const source = fs.readFileSync(path.join(packageRoot, 'src/client.jsx'), 'utf8')
+const source = fs.readFileSync(path.join(packageRoot, 'src/app.jsx'), 'utf8')
 const css = fs.readFileSync(path.join(packageRoot, 'src/styles.css'), 'utf8')
 
 test('the first-run guide is remembered without changing older stored states', () => {

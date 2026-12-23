@@ -1,6 +1,6 @@
 # 睡眠疗愈
 
-> DeepSeek Harness（DSH）桌面版插件 · v1.1.0。英文界面与插件市场名称为 **Sleep Tracking and Healing**。当前仓库先发布 DSH 版；它不是独立网站，也不包含 WorkBuddy、豆包工作或远程 MCP 版本。
+> DeepSeek Harness（DSH）桌面版插件 · v1.1.0。英文界面与插件市场名称为 **Sleep Tracking and Healing**。也可以用不依赖 DSH 的[独立网页版](https://yunzheluo222.github.io/sleep/)。不包含 WorkBuddy、豆包工作或远程 MCP 版本。
 
 <p align="center">
   <img src="docs/screenshots/overview-light.png" alt="睡眠疗愈：浅色主题首页" width="760">
@@ -14,6 +14,14 @@
 </details>
 
 常驻左侧栏的个人睡眠记录页，所有记录只保存在本机浏览器。它把每晚当作一个数据点：以 90 分钟为一个周期，按 0.5 周期读数，周概览依次呈现已记录天数、合计与已记夜晚均值，并在进度条下标注 30 与 35 周期刻度，不按单日判好坏，也不安排“补睡任务”。页面顶部左侧显示今天的日期，右侧是一句每天轮换的原创「今日调频」；每天第一次记录后还会从更新后的内核句库随机送上一句「晨间彩蛋」；记录里还可以写下梦境、当下觉察、成功日记与感恩日记。开启「DeepSeek 睡眠观察」后，周小结和三周阶段总结会自动由你配置的 DeepSeek 模型给出一段温柔的观察。晨间彩蛋不再占用首页的一张卡片，而是收在日期卡右上角的破壳彩蛋图标里，点击后以分享弹窗的样式查看并保存。
+
+## 网页版（免安装）
+
+不想安装插件，或想发给没有 DSH 的朋友？直接打开 **[睡眠疗愈网页版](https://yunzheluo222.github.io/sleep/)**。它是一个独立的静态页面：记录、周 / 三周复盘、睡眠智慧、晨间彩蛋与分享卡、因素观察、积分、主题与中英文界面都在，另外增加了 **备份与恢复** 和 **AI 设置**。
+
+网页版不需要服务器、数据库或账号：记录只存在当前浏览器的 `localStorage`。AI 仍然可选——在页面顶部「AI 设置」里填自己的 DeepSeek / 豆包（火山方舟）/ 任意 OpenAI 兼容接口的 API Key，由浏览器直接请求服务商；不填也能使用全部非 AI 功能。页面由 GitHub Pages 免费托管，只有模型用量会按服务商规则产生费用。使用步骤、费用、数据与 Key 的安全说明见 **[web/README.md](web/README.md)**。
+
+DSH 插件版与网页版是两个入口，彼此不共享本地存储，也不自动同步；DSH 版已有的记录不会出现在网页版里。网页版自身可以通过「备份与恢复」在设备 / 浏览器间迁移数据。
 
 ## 安装
 
@@ -65,6 +73,7 @@ dsh plugin --profile <你的profile> add /path/to/sleep-healing-1.1.0.tgz
 ## 数据与隐私
 
 - 数据保存在浏览器 `localStorage` 的 `dsh:sleep-cycle:5eab93de-0087-4b04-b20e-8ae616200e0b:v1` 键中，结构版本为 1；成功日记、感恩日记、DeepSeek 分析结果也在同一份本地状态里。
+- 网页版使用相同的记录状态键；界面的语言、主题、模型服务商与 API Key 另存在 `sleep-healing-web:settings:v1`。网页版没有自建后端，生成 AI 观察时由浏览器直接请求你在「AI 设置」中选择的服务商，所选周期数据会发给该服务商；本站不中转、不保存。API Key 明文保存在浏览器 localStorage，不会写进备份文件。
 - 原始记录默认只保存在本机浏览器；页面没有自建后端、统计或追踪脚本，也不请求天气数据。插件不会把数据发送给作者或第三方服务器。
 - 只有你主动打开「DeepSeek 睡眠观察」并触发后，页面才会把所选周 / 三周阶段所需的数据（包括你写的梦境、成功日记、感恩日记等文字）发给本机 DSH；DSH 再用你在设置中配置的默认 DeepSeek 模型服务（本机是 `deepseek-account` / `deepseek-flash`）进行分析。**这个模型服务是云端服务，所以这部分所选数据会离开本机并由模型提供方处理，受其数据条款约束。** 插件另行保存的只有本地分析结果；Host 半边不建数据库、不写记录，默认不发送任何周/阶段以外的内容。
 - 如果完全不想让数据离开本机，请不要打开「DeepSeek 睡眠观察」；关闭开关后不会发起分析请求（已生成的结果仍留在本地）。未开启时，插件不会自动上传；开启后的自动分析只在所选周期可分析且内容变化时触发，不会后台定时扫描或同步。
@@ -83,7 +92,8 @@ dsh plugin --profile <你的profile> add /path/to/sleep-healing-1.1.0.tgz
 - `src/miniProgram.js`：分享卡右下角二维码的图片来源；目前内嵌为小罗的个人微信二维码 data URL（用 macOS Vision 解码验证过）。扫码添加后备注「睡眠」进群。以后若要换码或改用长期群活码，替换这里的值并重新解码验证即可。
 - `src/supportQr.js`：支持作者弹窗内嵌的微信支付收款码 data URL（裁剪自小罗发来的收款码图片，用 macOS Vision 解码验证过）。
 - `src/locales.js`：中英文界面文案。
-- `src/client.jsx`、`src/styles.css`：页面与侧栏图标、对话框、样式。
+- `src/app.jsx`、`src/client.jsx`、`src/styles.css`：插件与网页版共用的页面、侧栏图标、对话框与样式；`src/client.jsx` 是 DSH 槽位 / 侧栏入口的薄封装。
+- `web/`：独立网页版的入口、AI 设置、备份 / 恢复、浏览器直连服务商、分享二维码、构建与预览脚本和测试；复用 `src/app.jsx` 与根目录纯逻辑模块。`web/scripts/deploy-gh-pages.sh` 构建并把 `web/dist` 发布到 `gh-pages` 分支（GitHub Pages 来源）。
 - `src/analysis.js`：分析 payload、数据裁剪、指纹与模型回复 JSON 解析等共享纯函数。
 - `src/analysisServer.js`：Host 半边调用 DSH `llm` 与 `agentDefaultModel` 的请求处理；`index.js` 通过 `webServer.register` 注册 `/sleep-healing/analysis`（`auth: required`，只接受 POST）。Host 不保存记录。
 - `index.js`：Host 半边注册本机 `/sleep-healing/analysis` Web 路由，把客户端请求交给 `analysisServer.js` 调用 DSH 的 `llm` / `agentDefaultModel`；只接受 POST，不保存记录。
@@ -95,10 +105,22 @@ dsh plugin --profile <你的profile> add /path/to/sleep-healing-1.1.0.tgz
 ESBUILD_BIN=/path/to/esbuild node scripts/build.mjs
 ```
 
+构建并预览网页版（Node ≥ 22、pnpm 11）：
+
+```sh
+cd web
+pnpm install
+pnpm build
+pnpm preview  # http://127.0.0.1:4173
+./scripts/deploy-gh-pages.sh  # 重新发布到 GitHub Pages（gh-pages 分支）
+```
+
+网页版会从当前发布地址生成分享卡二维码；本地 localhost 留空。`deploy-gh-pages.sh` 默认设置 `VITE_SITE_URL=https://yunzheluo222.github.io/sleep/`；换域名时用这个环境变量覆盖。
+
 运行数据规则与分析测试：
 
 ```sh
-node --test tests/*.test.mjs
+node --test tests/*.test.mjs web/tests/*.test.mjs
 ```
 
 运行时只依赖浏览器模块表里的 `react` 与 `react/jsx-runtime`，不 import 任何 Harness Client 组件包；界面使用 `--dsw-alias-*` 语义令牌，并在 `.sc-page` 范围内把它们映射为插件自己的深绿暖纸主题（浅色、深色各一套），不写回宿主令牌。所有可移除资源（slot 注册、字典注册、离开自身 `main` 面板的效果）都在本插件的 `ctx.effect` / `ctx.slots.inject` 生命周期内；卸载时仅当当前选中的是本插件的页面才调用当前 `ctx.layout.selectPanel(null)` 回到对话。
