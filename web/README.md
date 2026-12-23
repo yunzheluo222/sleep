@@ -125,6 +125,19 @@ pnpm preview        # http://127.0.0.1:4173
 - 根目录的 DSH 插件仍然由 `node scripts/build.mjs`（根目录版本）重建 `client.js`；网页构建不影响 `client.js`。
 - 修改共享的 `src/app.jsx` 或纯模块后，应分别验证网页版与 DSH 插件版。在仓库根目录运行 `node --test tests/*.test.mjs web/tests/*.test.mjs` 覆盖数据规则、分析逻辑、网页设置 / 备份 / 分享逻辑和文案完整性。
 
+### 部署到腾讯云 COS（国内访问）
+
+不设置 `VITE_SITE_URL` 直接构建时，分享卡二维码会在浏览器里跟随当前访问域名生成。因此同一份 `web/dist/` 可以放到任意自定义域名下，以后换域名也不用为了二维码重新打包。
+
+1. 在腾讯云购买域名并完成实名，按控制台指引提交 ICP 备案；通过后创建 COS 存储桶（选择中国内地地域），权限设为「公有读私有写」。
+2. 在 COS 控制台「基础配置 → 静态网站」开启静态网站，默认索引文档填 `index.html`；把 `web/dist/` 里的 `index.html`、`assets/`、`icon.svg`、`manifest.webmanifest` 上传到桶根目录。`.nojekyll` 是 GitHub Pages 用的，可不上传。
+3. 在「域名与传输管理 → 自定义源站域名」添加已备案的域名，源站类型选「静态网站源站」，按提示配置 CNAME；再绑定 SSL 证书（可在腾讯云申请免费证书）并开启 HTTPS。
+4. 用手机或电脑打开 `https://你的域名/` 验证。2024 年 1 月 1 日之后创建的桶，默认域名不能直接预览，必须绑定自定义域名。
+
+参考：[腾讯云：托管静态网站](https://cloud.tencent.com/document/product/436/9512)、[设置静态网站](https://cloud.tencent.com/document/product/436/32670)、[自定义源站域名](https://cloud.tencent.com/document/product/436/36638)。
+
+> 注意：`web/scripts/deploy-gh-pages.sh` 会重新构建并默认写入 GitHub Pages 地址；不要把它的产物直接上传到自定义域名。部署 COS 时请在本目录单独运行 `pnpm build`（或 `node scripts/build.mjs`），再上传生成的 `web/dist/`。
+
 ### 目录
 
 ```
