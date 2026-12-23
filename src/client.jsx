@@ -27,6 +27,7 @@ import {
   cycleOf,
   defaultSleepCycles,
   emptyState,
+  ensureWisdomStarted,
   maxSleepCyclesForWindow,
   isValidISODate,
   isValidTime,
@@ -55,6 +56,7 @@ import { dailyTuningLine, pickQuote, quoteById, quoteSourceLabel } from './quote
 import { drawShareCard, loadShareImage } from './shareCard.js'
 import { MINI_PROGRAM_CODE_URL } from './miniProgram.js'
 import { SUPPORT_QR_DATA_URL } from './supportQr.js'
+import { SLEEP_WISDOM, SLEEP_WISDOM_GROUPS, wisdomDayState } from './wisdom.js'
 import { NS, en, zh } from './locales.js'
 
 const PACKAGE_NAME = '@dsh-local/view-5eab93de-0087-4b04-b20e-8ae616200e0b'
@@ -171,13 +173,17 @@ function signed(value) {
 function readStoredState() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return emptyState()
+    if (!raw) {
+      const initial = ensureWisdomStarted(emptyState())
+      writeStoredState(initial)
+      return initial
+    }
     const clean = sanitizeState(JSON.parse(raw))
-    const repaired = normalizeQuoteState(clean)
+    const repaired = normalizeQuoteState(ensureWisdomStarted(clean))
     if (repaired !== clean) writeStoredState(repaired)
     return repaired
   } catch {
-    return emptyState()
+    return ensureWisdomStarted(emptyState())
   }
 }
 
@@ -246,6 +252,7 @@ function Icon({ name, size = 16 }) {
   if (name === 'download') return <svg {...shape}><path d="M12 4v11M8 11l4 4 4-4M5 20h14" /></svg>
   if (name === 'copy') return <svg {...shape}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1" /></svg>
   if (name === 'message') return <svg {...shape}><path d="M5 5h14v11H9l-4 3V5Z" /></svg>
+  if (name === 'info') return <svg {...shape}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5h.01" /></svg>
   if (name === 'heart') return <svg {...shape}><path d="M12 20S4 14.8 4 9.5A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20 9.5C20 14.8 12 20 12 20Z" /></svg>
   return null
 }
@@ -384,7 +391,62 @@ function Dialog({ t, title, onClose, className = '', children }) {
  * Week overview
  * ------------------------------------------------------------------------ */
 
-function WeekOverview({ t, week, currentWeek, onPrev, onNext, onThisWeek, onMissingSleep }) {
+/**
+ * One quiet footnote in the weekly overview: today's single wisdom point.
+ * The whole line opens the full, two-column collection in a dialog.
+ */
+function WisdomTeaser({ t, today, startedOn, onOpen }) {
+  const day = wisdomDayState(startedOn, today) || wisdomDayState(today, today)
+  if (!day) return null
+  const point = day.todayPoint
+  return (
+    <button type="button" className="sc-wisdomTeaser" onClick={onOpen}>
+      <span className="sc-wisdomTeaserCopy">{point.text}</span>
+      <span className="sc-wisdomTeaserMore">
+        {t('wisdom.viewAll')}
+        <Icon name="chevronRight" size={14} />
+      </span>
+    </button>
+  )
+}
+
+function WisdomDialog({ t, today, startedOn, onClose }) {
+  const day = wisdomDayState(startedOn, today) || wisdomDayState(today, today)
+  const todayIndex = day ? day.todayIndex : -1
+  return (
+    <Dialog t={t} title={t('wisdom.title')} onClose={onClose} className="sc-wisdomDialog">
+      <div className="sc-dialogBody sc-wisdomDialogBody">
+        <p className="sc-wisdomDialogIntro">{t('wisdom.dialogIntro')}</p>
+        <div className="sc-wisdomGroups">
+          {SLEEP_WISDOM_GROUPS.map(group => (
+            <div key={group.id} className="sc-wisdomGroup">
+              <h3 className="sc-wisdomGroupTitle">{t(group.key)}</h3>
+              <ol className="sc-wisdomList">
+                {SLEEP_WISDOM.map((point, index) => {
+                  if (point.group !== group.id) return null
+                  return (
+                    <li key={point.id} className="sc-wisdomItem">
+                      <span className="sc-wisdomNum" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                      <div className="sc-wisdomBody">
+                        <div className="sc-wisdomItemHead">
+                          <span className="sc-wisdomItemTitle">{point.label}</span>
+                          {index === todayIndex ? <span className="sc-wisdomToday">{t('wisdom.today')}</span> : null}
+                        </div>
+                        <p className="sc-wisdomText">{point.text}</p>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ol>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Dialog>
+  )
+}
+
+function WeekOverview({ t, week, currentWeek, onPrev, onNext, onThisWeek, onMissingSleep, today, wisdomStartedOn, onOpenWisdom }) {
   const stats = week.stats
   const isCurrent = week.weekStart === currentWeek
   const hasCycles = stats.cycleDays > 0
@@ -407,9 +469,6 @@ function WeekOverview({ t, week, currentWeek, onPrev, onNext, onThisWeek, onMiss
               {isCurrent ? <span className="sc-badge sc-badgeBrand">{t('week.thisWeek')}</span> : null}
             </div>
             <div className="sc-weekRange">{rangeText(week.weekStart, week.weekEnd, t)}</div>
-            <div className="sc-weekMeta">
-              {t('week.recorded', { n: stats.recordDays })} · {t('week.cycleNights', { n: stats.cycleDays })}
-            </div>
           </div>
           <button
             type="button"
@@ -465,7 +524,7 @@ function WeekOverview({ t, week, currentWeek, onPrev, onNext, onThisWeek, onMiss
             ) : null}
           </div>
         ) : null}
-        <p className="sc-footnote">{t('overview.scaleNote')}</p>
+        <WisdomTeaser t={t} today={today} startedOn={wisdomStartedOn} onOpen={onOpenWisdom} />
       </div>
     </section>
   )
@@ -697,13 +756,10 @@ function RecordsSection({ t, records, onAdd, onEdit, onDelete }) {
           </button>
         ) : null}
       </div>
-      {records.length > 0 ? <p className="sc-help sc-recordsCycleHint">{t('records.cycleHint')}</p> : null}
-
       {records.length === 0 ? (
         <div className="sc-empty">
           <div className="sc-emptyIcon"><Icon name="moon" size={28} /></div>
           <h3 className="sc-emptyTitle">{t('records.empty.title')}</h3>
-          <p className="sc-emptyBody">{t('records.empty.body')}</p>
           {onAdd ? (
             <button type="button" className="sc-btn sc-btnPrimary" onClick={onAdd}>
               <Icon name="plus" /> {t('action.addFirst')}
@@ -746,11 +802,6 @@ function FactorComparison({ t, analysis }) {
   return (
     <div className="sc-factor">
       <h3 className="sc-subTitle">{t('factor.title')}</h3>
-      <p className="sc-help">{t('factor.intro')}</p>
-      <p className="sc-help sc-factorRules">
-        {t('factor.threshold', { total: thresholds.total, group: thresholds.perGroup })}{' '}
-        {t('factor.deltaRule', { delta: thresholds.difference.toFixed(1) })}
-      </p>
 
       {!analysis.hasEnoughNights ? (
         <p className="sc-notice">{t('factor.insufficientTotal', { total: thresholds.total })}</p>
@@ -789,7 +840,6 @@ function FactorComparison({ t, analysis }) {
         </>
       )}
 
-      {analysis.hasEnoughNights ? <p className="sc-caveat">{t('factor.preliminary')}</p> : null}
       <p className="sc-caveat">{t('factor.correlation')}</p>
     </div>
   )
@@ -821,7 +871,7 @@ function ReviewBox({ t, kind, review, canReview, onSave }) {
 
       {review && !editing ? (
         <>
-          <p className="sc-reviewNote">{review.note ? review.note : t('review.noteHint')}</p>
+          {review.note ? <p className="sc-reviewNote">{review.note}</p> : null}
           <div className="sc-reviewFoot">
             <span className="sc-muted">
               {review.doneAt ? t('review.doneAt', { date: shortDate(todayISO(new Date(review.doneAt)), t) }) : ''}
@@ -840,9 +890,9 @@ function ReviewBox({ t, kind, review, canReview, onSave }) {
       ) : (
         <>
           <label className="sc-field">
-            <span className="sc-label">{t('review.noteLabel')}</span>
             <textarea
               className="sc-textarea"
+              aria-label={t('review.noteLabel')}
               rows={3}
               value={note}
               placeholder={placeholder}
@@ -851,7 +901,6 @@ function ReviewBox({ t, kind, review, canReview, onSave }) {
             />
           </label>
           <div className="sc-reviewFoot">
-            <span className="sc-muted">{t('review.noteHint')}</span>
             <div className="sc-reviewButtons">
               {review ? (
                 <button
@@ -931,7 +980,7 @@ function AiObservationCard({ t, kind, ai, entry, busy, error, stale, onEnable, o
 
       {waiting ? (
         <p className="sc-aiWaiting" role="status">
-          {t('ai.loading')} <span>{t('ai.loadingHint')}</span>
+          {t('ai.loading')}
         </p>
       ) : null}
 
@@ -944,7 +993,7 @@ function AiObservationCard({ t, kind, ai, entry, busy, error, stale, onEnable, o
 
       {!ai.enabled ? (
         <div className="sc-aiEnable">
-          <p className="sc-help">{entry ? t('ai.disabled') : t('ai.intro')}</p>
+          {entry ? <p className="sc-help">{t('ai.disabled')}</p> : null}
           <button type="button" className="sc-btn sc-btnPrimary" onClick={onEnable}>{t('ai.enable')}</button>
         </div>
       ) : null}
@@ -987,14 +1036,11 @@ function WeeklyReport({ t, week, analysis, review, isCurrent, onSaveReview, aiPr
       average: stats.averageCycles.toFixed(1),
       percent: Math.round(stats.progressPercent),
     }))
-    if (isCurrent) {
-      paragraphs.push(t('weekReport.inProgress'))
-    } else {
+    if (!isCurrent) {
       paragraphs.push(stats.met
         ? t('weekReport.met', { extra: stats.surplus.toFixed(1) })
         : t('weekReport.gap', { gap: stats.gap.toFixed(1) }))
     }
-    if (stats.recordDays < 7) paragraphs.push(t('weekReport.partial', { n: stats.recordDays }))
   }
 
   return (
@@ -1028,11 +1074,10 @@ function StageSection({ t, stage, analysis, review, currentWeek, weeklyReviews, 
           </div>
           <span className="sc-badge">{isCurrent ? t('stage.inProgress') : t('stage.ended')}</span>
         </div>
-        <p className="sc-help">{rangeText(stage.start, stage.end, t)} · {t('stage.meta')}</p>
+        <p className="sc-help">{rangeText(stage.start, stage.end, t)}</p>
         <div className="sc-empty sc-stageEmpty">
           <div className="sc-emptyIcon"><Icon name="moon" size={28} /></div>
           <h3 className="sc-emptyTitle">{t('stage.earlyTitle')}</h3>
-          <p className="sc-emptyBody">{t('stage.earlyBody')}</p>
         </div>
       </section>
     )
@@ -1051,16 +1096,12 @@ function StageSection({ t, stage, analysis, review, currentWeek, weeklyReviews, 
       average: stats.averageCycles.toFixed(1),
       percent: Math.round(stats.progressPercent),
     }))
-    if (isCurrent) {
-      paragraphs.push(t('stage.inProgressNote'))
-    } else {
+    if (!isCurrent) {
       paragraphs.push(stats.met
         ? t('stage.met', { extra: stats.surplus.toFixed(1) })
         : t('stage.gap', { gap: stats.gap.toFixed(1) }))
-      if (stats.recordDays < 21) paragraphs.push(t('stage.partial', { n: stats.recordDays }))
     }
   }
-  paragraphs.push(t('stage.reviewedWeeks', { n: stage.reviewedWeeks }))
   const weeklyNotes = stage.weeks
     .map((week, index) => ({ week, index, review: weeklyReviews?.[weekReviewKey(week.weekStart)] ?? null }))
     .filter(item => item.review && item.review.note)
@@ -1076,7 +1117,7 @@ function StageSection({ t, stage, analysis, review, currentWeek, weeklyReviews, 
         </div>
         <span className="sc-badge">{isCurrent ? t('stage.inProgress') : t('stage.ended')}</span>
       </div>
-      <p className="sc-help">{rangeText(stage.start, stage.end, t)} · {t('stage.meta')}</p>
+      <p className="sc-help">{rangeText(stage.start, stage.end, t)}</p>
 
       <div className="sc-metrics">
         <Metric
@@ -1221,15 +1262,6 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
   const defaultCycles = defaultSleepCycles(bedtime, wakeTime)
   const defaultSleepText = defaultCycles === null ? '' : defaultCycles.toFixed(1)
   const maxSleepCycles = maxSleepCyclesForWindow(bedtime, wakeTime)
-  const windowPreview = windowInfo && windowInfo.durationMinutes > 0 && isValidISODate(date)
-    ? t(windowInfo.crossesMidnight ? 'form.windowPreview' : 'form.windowPreviewSameDay', {
-        start: shortDate(windowInfo.crossesMidnight ? addDays(date, -1) : date, t),
-        bedtime,
-        end: shortDate(date, t),
-        waketime: wakeTime,
-        duration: durationText(windowInfo.durationMinutes, t),
-      })
-    : null
   const sleepOverWindowMessage = sleepValid && sleepMinutes !== null && maxSleepCycles !== null
     && sleepMinutes > maxSleepCycles * CYCLE_MINUTES
     ? t('form.sleepOverWindow', { duration: durationText(windowInfo.durationMinutes, t) })
@@ -1388,14 +1420,12 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
                 disabled={editing}
                 max={editing ? undefined : today}
                 aria-invalid={errors.date || dateAlreadyTaken ? 'true' : undefined}
-                aria-describedby={errors.date ? 'sc-date-error sc-date-hint' : dateAlreadyTaken ? 'sc-date-taken sc-date-hint' : 'sc-date-hint'}
+                aria-describedby={errors.date ? 'sc-date-error' : dateAlreadyTaken ? 'sc-date-taken' : undefined}
                 autoFocus={!editing}
                 onChange={(event) => { setDate(event.target.value); clearError('date') }}
               />
               {errors.date ? <span id="sc-date-error" className="sc-errorText" role="alert">{errors.date}</span> : null}
               {!errors.date && dateAlreadyTaken ? <span id="sc-date-taken" className="sc-errorText">{t('form.dateTaken')}</span> : null}
-              <span id="sc-date-hint" className="sc-hintText">{t('form.dateHint')}</span>
-              {editing ? <span className="sc-hintText">{t('form.dateFixed')}</span> : null}
             </label>
 
             <label className="sc-field">
@@ -1406,7 +1436,7 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
                 type="time"
                 value={bedtime}
                 aria-invalid={timeErrorText ? 'true' : undefined}
-                aria-describedby={[timeErrorText ? 'sc-time-error' : null, windowPreview ? 'sc-window-preview' : null].filter(Boolean).join(' ') || undefined}
+                aria-describedby={timeErrorText ? 'sc-time-error' : undefined}
                 onChange={handleBedtimeChange}
               />
             </label>
@@ -1418,13 +1448,12 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
                 type="time"
                 value={wakeTime}
                 aria-invalid={timeErrorText ? 'true' : undefined}
-                aria-describedby={[timeErrorText ? 'sc-time-error' : null, windowPreview ? 'sc-window-preview' : null].filter(Boolean).join(' ') || undefined}
+                aria-describedby={timeErrorText ? 'sc-time-error' : undefined}
                 onChange={handleWakeTimeChange}
               />
             </label>
 
             {timeErrorText ? <span id="sc-time-error" className="sc-errorText sc-fieldWide" role="alert">{timeErrorText}</span> : null}
-            {windowPreview ? <span id="sc-window-preview" className="sc-hintText sc-fieldWide sc-windowPreview">{windowPreview}</span> : null}
 
             <div className="sc-field">
               <label className="sc-label" htmlFor="sc-sleep-input">{t('form.sleep')}</label>
@@ -1442,7 +1471,7 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
                     value={sleepText}
                     placeholder={t('form.sleepPlaceholder')}
                     aria-invalid={sleepErrorText ? 'true' : undefined}
-                    aria-describedby={sleepErrorText ? 'sc-sleep-error sc-sleep-help' : 'sc-sleep-help'}
+                    aria-describedby={sleepErrorText ? 'sc-sleep-error' : undefined}
                     onChange={(event) => { setSleepText(event.target.value); setSleepTouched(true); clearError('sleep') }}
                   />
                   <div className="sc-stepperBtns" role="group" aria-label={t('form.sleepStepGroup')}>
@@ -1471,15 +1500,14 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
                   </div>
                 </div>
                 <span className="sc-unitLabel">{t('form.sleepUnit')}</span>
+                {sleepValid && sleepMinutes !== null
+                  ? <span className="sc-sleepPreviewInline">{t('form.sleepPreviewInline', { n: sleepHoursText(sleepMinutes) })}</span>
+                  : null}
               </div>
               <span id="sc-sleep-step-status" className="sc-srOnly" aria-live="polite">
                 {sleepValid && sleepValue !== null ? t('form.sleepCurrent', { n: sleepValue.toFixed(1) }) : ''}
               </span>
               {sleepErrorText ? <span id="sc-sleep-error" className="sc-errorText" role="alert">{sleepErrorText}</span> : null}
-              <span id="sc-sleep-help" className="sc-hintText">{t('form.sleepHelp')}</span>
-              {sleepValid && sleepMinutes !== null
-                ? <span className="sc-hintText sc-hintAccent">{t('form.sleepPreview', { n: sleepHoursText(sleepMinutes) })}</span>
-                : null}
               {defaultCycles !== null && sleepTouched && sleepText !== defaultSleepText
                 ? (
                   <button type="button" className="sc-link sc-recalcBtn" onClick={applyDefaultSleep}>
@@ -1491,7 +1519,6 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
 
             <div className="sc-field sc-fieldWide">
               <span className="sc-label">{t('form.state')}</span>
-              <span className="sc-hintText">{t('form.stateHint')}</span>
               <div ref={stateGroupRef} className="sc-choiceGrid" role="radiogroup" aria-label={t('form.state')} aria-describedby={errors.state ? 'sc-state-error' : undefined}>
                 {STATE_IDS.map((id, index) => (
                   <button
@@ -1513,7 +1540,6 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
 
             <div className="sc-field sc-fieldWide">
               <span className="sc-label">{t('form.factors')}</span>
-              <span className="sc-hintText">{t('form.factorsHint')}</span>
               <div className="sc-choiceGrid">
                 {FACTOR_IDS.map(id => (
                   <button
@@ -1856,6 +1882,34 @@ function SupportDialog({ t, onClose }) {
   )
 }
 
+function GuideDialog({ t, onClose }) {
+  const sections = [
+    { key: 'date', title: t('guide.dateTitle'), body: [t('form.dateHint'), t('form.dateFixed')] },
+    { key: 'sleep', title: t('guide.sleepTitle'), body: [t('form.sleepHelp'), t('guide.sleepNote')] },
+    { key: 'state', title: t('guide.stateTitle'), body: [t('form.stateHint'), t('form.factorsHint')] },
+    { key: 'review', title: t('guide.reviewTitle'), body: [t('guide.reviewBody')] },
+    { key: 'ai', title: t('guide.aiTitle'), body: [t('guide.aiBody')] },
+  ]
+  return (
+    <Dialog t={t} title={t('guide.title')} onClose={onClose} className="sc-guideDialog">
+      <div className="sc-dialogBody sc-guideBody">
+        <p className="sc-guideIntro">{t('guide.intro')}</p>
+        <div className="sc-guideSections">
+          {sections.map(section => (
+            <section className="sc-guideSection" key={section.key}>
+              <h3 className="sc-guideSectionTitle">{section.title}</h3>
+              {section.body.map(text => <p className="sc-guideText" key={text}>{text}</p>)}
+            </section>
+          ))}
+        </div>
+        <div className="sc-dialogActions sc-dialogActionsInBody">
+          <button type="button" className="sc-btn sc-btnPrimary" onClick={onClose}>{t('guide.close')}</button>
+        </div>
+      </div>
+    </Dialog>
+  )
+}
+
 /* --------------------------------------------------------------------------
  * The page
  * ------------------------------------------------------------------------ */
@@ -1886,7 +1940,7 @@ function SleepCyclePage({ t }) {
       if (event.key !== STORAGE_KEY) return
       try {
         const clean = sanitizeState(event.newValue ? JSON.parse(event.newValue) : null)
-        setState(normalizeQuoteState(clean))
+        setState(normalizeQuoteState(ensureWisdomStarted(clean)))
         setStorageFailed(false)
       } catch {
         // Ignore a malformed value written by another tab; the next save replaces it.
@@ -1920,6 +1974,11 @@ function SleepCyclePage({ t }) {
       void runAnalysis(kind, start)
     }
   }, [state, week.weekStart, stage.start])
+
+  useEffect(() => {
+    if (state.guideSeen) return
+    setDialog(current => current ?? { type: 'guide' })
+  }, [state.guideSeen])
 
   async function runAnalysis(kind, start) {
     const key = analysisKey(kind, start)
@@ -2000,6 +2059,11 @@ function SleepCyclePage({ t }) {
   function commit(next) {
     setState(next)
     setStorageFailed(!writeStoredState(next))
+  }
+
+  function closeGuide() {
+    if (!state.guideSeen) commit({ ...state, guideSeen: true })
+    setDialog(null)
   }
 
   function openNewRecord(date = today) {
@@ -2144,7 +2208,6 @@ function SleepCyclePage({ t }) {
         <header className="sc-header">
           <div className="sc-heading">
             <h1 className="sc-title">{t('panel.title')}</h1>
-            <p className="sc-subtitle">{t('page.subtitle')}</p>
           </div>
           <div className="sc-headerActions">
             <span className="sc-badge" title={t('badge.localTitle')}>
@@ -2183,6 +2246,9 @@ function SleepCyclePage({ t }) {
             onNext={goNextWeek}
             onThisWeek={() => setWeekStart(currentWeek)}
             onMissingSleep={openFirstMissingSleep}
+            today={today}
+            wisdomStartedOn={state.wisdom && state.wisdom.startedOn}
+            onOpenWisdom={() => setDialog({ type: 'wisdom' })}
           />
 
           <RecordsSection
@@ -2219,6 +2285,14 @@ function SleepCyclePage({ t }) {
 
         <footer className="sc-footer">
           <div className="sc-footerLinks">
+            <button
+              type="button"
+              className="sc-footerLink"
+              onClick={() => setDialog({ type: 'guide' })}
+            >
+              <Icon name="info" size={14} />
+              {t('footer.guide')}
+            </button>
             <a
               className="sc-footerLink"
               href={FEEDBACK_URL}
@@ -2274,6 +2348,19 @@ function SleepCyclePage({ t }) {
 
       {dialog?.type === 'support' ? (
         <SupportDialog t={t} onClose={() => setDialog(null)} />
+      ) : null}
+
+      {dialog?.type === 'guide' ? (
+        <GuideDialog t={t} onClose={closeGuide} />
+      ) : null}
+
+      {dialog?.type === 'wisdom' ? (
+        <WisdomDialog
+          t={t}
+          today={today}
+          startedOn={state.wisdom && state.wisdom.startedOn}
+          onClose={() => setDialog(null)}
+        />
       ) : null}
 
       {dialog?.type === 'quote' ? (() => {

@@ -110,7 +110,7 @@ body[data-ds-dark-theme] .sc-page {
 .sc-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px 24px;
   padding-top: 28px;
@@ -131,13 +131,6 @@ body[data-ds-dark-theme] .sc-page {
   line-height: 28px;
   font-weight: 500;
   letter-spacing: 0.01em;
-}
-
-.sc-subtitle {
-  margin: 4px 0 0;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--dsw-alias-label-secondary);
 }
 
 .sc-headerActions {
@@ -555,12 +548,6 @@ body[data-ds-dark-theme] .sc-page {
   overflow-wrap: anywhere;
 }
 
-.sc-weekMeta {
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--dsw-alias-label-secondary);
-}
-
 .sc-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -793,6 +780,157 @@ body[data-ds-dark-theme] .sc-page {
   flex: none;
 }
 
+/* Sleep wisdom \u2014 one daily footnote teaser, full list in a dialog */
+
+.sc-wisdomTeaser {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 72%, transparent);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sc-wisdomTeaser:hover .sc-wisdomTeaserMore,
+.sc-wisdomTeaser:focus-visible .sc-wisdomTeaserMore {
+  color: var(--dsw-alias-brand-primary);
+}
+
+.sc-wisdomTeaser:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.sc-wisdomTeaserCopy {
+  flex: 1;
+  min-width: 0;
+}
+
+.sc-wisdomTeaserMore {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  color: var(--dsw-alias-brand-primary);
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.sc-wisdomDialog {
+  width: min(860px, calc(100vw - 32px));
+}
+
+.sc-wisdomDialogBody {
+  padding-top: 0;
+}
+
+.sc-wisdomDialogIntro {
+  margin: 0 0 12px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 19px;
+}
+
+.sc-wisdomGroups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.sc-wisdomGroup {
+  min-width: 0;
+  padding: 12px 14px 4px;
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 78%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 55%, transparent);
+}
+
+.sc-wisdomGroupTitle {
+  margin: 0 0 8px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
+.sc-wisdomList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-wisdomItem {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 55%, transparent);
+}
+
+.sc-wisdomItem:first-child {
+  padding-top: 2px;
+  border-top: 0;
+}
+
+.sc-wisdomNum {
+  flex: none;
+  width: 1.5em;
+  padding-top: 1px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.sc-wisdomBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.sc-wisdomItemHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sc-wisdomItemTitle {
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 600;
+}
+
+.sc-wisdomToday {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 13%, transparent);
+  color: var(--dsw-alias-brand-primary);
+  font-size: 10px;
+  line-height: 17px;
+}
+
+.sc-wisdomText {
+  margin: 2px 0 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
 /* Sections and records */
 
 .sc-sectionHead {
@@ -964,10 +1102,6 @@ body[data-ds-dark-theme] .sc-page {
   color: var(--dsw-alias-brand-primary);
   border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 28%, transparent);
   background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent);
-}
-
-.sc-recordsCycleHint {
-  margin: -6px 0 12px;
 }
 
 .sc-recordDetails {
@@ -1440,6 +1574,7 @@ body[data-ds-dark-theme] .sc-page {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin-left: auto;
 }
 
 .sc-pointsHint {
@@ -1693,6 +1828,45 @@ body[data-ds-dark-theme] .sc-page {
   text-align: center;
 }
 
+.sc-guideDialog {
+  width: min(620px, calc(100vw - 32px));
+}
+
+.sc-guideIntro {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.sc-guideSections {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sc-guideSection {
+  padding-top: 14px;
+  border-top: 1px solid var(--dsw-alias-border-l1);
+}
+
+.sc-guideSectionTitle {
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.sc-guideText {
+  margin: 0 0 4px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 21px;
+}
+
+.sc-guideText:last-child {
+  margin-bottom: 0;
+}
+
 .sc-dialogInner {
   display: flex;
   flex-direction: column;
@@ -1818,6 +1992,7 @@ textarea.sc-textarea {
 
 .sc-inputWithUnit {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -1899,6 +2074,14 @@ textarea.sc-textarea {
   flex: none;
   color: var(--dsw-alias-label-secondary);
   font-size: 12px;
+}
+
+.sc-sleepPreviewInline {
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
 }
 
 .sc-hintText {
@@ -2092,6 +2275,10 @@ textarea.sc-textarea {
 /* Responsive */
 
 @media (max-width: 860px) {
+  .sc-wisdomGroups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .sc-factorGrid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2134,6 +2321,14 @@ textarea.sc-textarea {
 
   .sc-card {
     padding: 16px;
+  }
+
+  .sc-wisdomGroup {
+    padding: 10px 12px 4px;
+  }
+
+  .sc-wisdomTeaser {
+    flex-wrap: wrap;
   }
 
   .sc-today {
@@ -2448,6 +2643,9 @@ function stageReviewKey(stageStart) {
 function emptyAiSettings() {
   return { enabled: false, consentedAt: 0 };
 }
+function emptyWisdomSettings() {
+  return { startedOn: "" };
+}
 function emptyState() {
   return {
     version: STATE_VERSION,
@@ -2455,8 +2653,15 @@ function emptyState() {
     reviews: {},
     quotes: {},
     ai: emptyAiSettings(),
-    analyses: {}
+    analyses: {},
+    wisdom: emptyWisdomSettings(),
+    guideSeen: false
   };
+}
+function ensureWisdomStarted(state, today = todayISO()) {
+  if (state && state.wisdom && isValidISODate(state.wisdom.startedOn)) return state;
+  const fallback = todayISO();
+  return { ...state, wisdom: { startedOn: isValidISODate(today) ? today : fallback } };
 }
 function cycleOf(record) {
   if (!record || typeof record.sleepMinutes !== "number" || !Number.isFinite(record.sleepMinutes) || record.sleepMinutes <= 0) return null;
@@ -2643,6 +2848,10 @@ function sanitizeState(value) {
       if (isValidISODate(date) && typeof quoteId === "string" && quoteId.length > 0) state.quotes[date] = quoteId;
     }
   }
+  if (value.wisdom && typeof value.wisdom === "object" && !Array.isArray(value.wisdom) && isValidISODate(value.wisdom.startedOn)) {
+    state.wisdom = { startedOn: value.wisdom.startedOn };
+  }
+  if (value.guideSeen === true) state.guideSeen = true;
   if (value.ai && typeof value.ai === "object" && !Array.isArray(value.ai)) {
     const consentedAt = Number.isFinite(value.ai.consentedAt) && value.ai.consentedAt > 0 ? value.ai.consentedAt : 0;
     state.ai = { enabled: value.ai.enabled === true && consentedAt > 0, consentedAt };
@@ -3452,8 +3661,8 @@ function dailyTuningLine(date) {
   const stamp = Date.UTC(Number(year), Number(month) - 1, Number(day));
   const canonical = new Date(stamp).toISOString().slice(0, 10);
   if (canonical !== date) return DAILY_TUNING_LINES[0];
-  const dayNumber = Math.floor(stamp / 864e5);
-  return DAILY_TUNING_LINES[(dayNumber % DAILY_TUNING_LINES.length + DAILY_TUNING_LINES.length) % DAILY_TUNING_LINES.length];
+  const dayNumber2 = Math.floor(stamp / 864e5);
+  return DAILY_TUNING_LINES[(dayNumber2 % DAILY_TUNING_LINES.length + DAILY_TUNING_LINES.length) % DAILY_TUNING_LINES.length];
 }
 function quoteById(id) {
   return QUOTES.find((quote) => quote.id === id) ?? null;
@@ -3965,11 +4174,127 @@ var MINI_PROGRAM_CODE_URL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATgAA
 // src/supportQr.js
 var SUPPORT_QR_DATA_URL = "data:image/webp;base64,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";
 
+// src/wisdom.js
+var SLEEP_WISDOM_GROUPS = Object.freeze([
+  { id: "type", key: "wisdom.group.type" },
+  { id: "routine", key: "wisdom.group.routine" }
+]);
+var SLEEP_WISDOM = Object.freeze([
+  {
+    id: "wisdom-type-01",
+    group: "type",
+    label: "\u4E86\u89E3\u4F60\u7684\u7761\u7720\u7C7B\u578B",
+    text: "\u4E86\u89E3\u4F60\u548C\u8EAB\u8FB9\u7684\u4EBA\u5C5E\u4E8E\u54EA\u79CD\u7761\u7720\u7C7B\u578B\u3002\u5982\u679C\u4E0D\u786E\u5B9A\uFF0C\u53EF\u4EE5\u505A\u4E00\u4E2A\u6155\u5C3C\u9ED1\u5927\u5B66\u7684\u7761\u7720\u7C7B\u578B\u95EE\u5377\u3002"
+  },
+  {
+    id: "wisdom-type-02",
+    group: "type",
+    label: "\u5728\u72B6\u6001\u6700\u4F73\u65F6\u505A\u91CD\u8981\u7684\u4E8B",
+    text: "\u5DE7\u5999\u89C4\u5212\u4F60\u7684\u4E00\u5929\uFF0C\u5728\u72B6\u6001\u6700\u4F73\u7684\u65F6\u5019\uFF0C\u53BB\u505A\u6700\u91CD\u8981\u7684\u5DE5\u4F5C\u3002"
+  },
+  {
+    id: "wisdom-type-03",
+    group: "type",
+    label: "\u5496\u5561\u56E0\u662F\u589E\u5F3A\u5242\uFF0C\u4E0D\u662F\u4E60\u60EF",
+    text: "\u628A\u5496\u5561\u56E0\u5F53\u4F5C\u9AD8\u6548\u8868\u73B0\u7684\u589E\u5F3A\u5242\uFF0C\u800C\u4E0D\u662F\u4E00\u79CD\u4E60\u60EF\u3002\u5065\u5EB7\u6210\u5E74\u4EBA\u4E00\u5929\u6444\u5165\u7684\u5496\u5561\u56E0\u6700\u597D\u4E0D\u8D85\u8FC7 400 \u6BEB\u514B\u3002"
+  },
+  {
+    id: "wisdom-type-04",
+    group: "type",
+    label: "\u665A\u7761\u661F\u4EBA\uFF0C\u5468\u672B\u522B\u7761\u61D2\u89C9",
+    text: "\u5982\u679C\u4F60\u662F\u300C\u665A\u7761\u661F\u4EBA\u300D\uFF0C\u53C8\u60F3\u514B\u670D\u793E\u4EA4\u65F6\u5DEE\uFF0C\u5468\u672B\u5C31\u4E0D\u8981\u7761\u61D2\u89C9\u3002"
+  },
+  {
+    id: "wisdom-type-05",
+    group: "type",
+    label: "\u7ED9\u5DE5\u4F5C\u73AF\u5883\u591A\u4E00\u70B9\u65E5\u5149",
+    text: "\u5728\u4F1A\u8BAE\u5BA4\u3001\u529E\u516C\u5BA4\u548C\u529E\u516C\u684C\u65C1\u914D\u7F6E\u65E5\u5149\u706F\uFF0C\u80FD\u63D0\u9AD8\u4F60\u7684\u7075\u654F\u5EA6\u3001\u5DE5\u4F5C\u6548\u7387\u548C\u60C5\u7EEA\u3002"
+  },
+  {
+    id: "wisdom-type-06",
+    group: "type",
+    label: "\u77E5\u9053\u4F55\u65F6\u4E0A\u524D\uFF0C\u4F55\u65F6\u9000\u540E",
+    text: "\u77E5\u9053\u4EC0\u4E48\u65F6\u5019\u8BE5\u4E0A\u524D\uFF0C\u4EC0\u4E48\u65F6\u5019\u8BE5\u9000\u540E\u2014\u2014\u6BD4\u5982\uFF0C\u65E9\u8D77\u578B\u7684\u4EBA\u8981\u4E0D\u8981\u81EA\u544A\u594B\u52C7\u53C2\u52A0\u6DF1\u591C\u70B9\u7403\u5927\u6218\uFF1F"
+  },
+  {
+    id: "wisdom-type-07",
+    group: "type",
+    label: "\u4E0D\u540C\u7761\u7720\u7C7B\u578B\u7684\u4F34\u4FA3",
+    text: "\u4E0D\u540C\u7761\u7720\u7C7B\u578B\u7684\u4F34\u4FA3\uFF0C\u8981\u5B66\u4F1A\u5F7C\u6B64\u534F\u8C03\u548C\u9002\u5E94\u3002"
+  },
+  {
+    id: "wisdom-routine-01",
+    group: "routine",
+    label: "\u91CD\u89C6\u7761\u7720\u524D\u540E\u7684\u4F8B\u884C\u7A0B\u5E8F",
+    text: "\u7761\u7720\u524D\u540E\u7684\u4F8B\u884C\u7A0B\u5E8F\u4F1A\u76F4\u63A5\u5F71\u54CD\u4F60\u7684\u7761\u7720\u8D28\u91CF\u548C\u6E05\u6668\u540E\u7684\u4E00\u5929\u3002\u91CD\u89C6\u5B83\u4EEC\uFF0C\u5168\u5929\u90FD\u4F1A\u66F4\u9AD8\u6548\u3002"
+  },
+  {
+    id: "wisdom-routine-02",
+    group: "routine",
+    label: "\u5076\u5C14\u79BB\u5F00\u7535\u5B50\u8BBE\u5907",
+    text: "\u767D\u5929\u5076\u5C14\u79BB\u5F00\u7535\u5B50\u8BBE\u5907\uFF0C\u628A\u5B83\u5F53\u4F5C\u5BF9\u81EA\u5DF1\u7684\u7292\u52B3\uFF0C\u4E5F\u5F53\u6210\u8BAD\u7EC3\u8EAB\u5FC3\u7684\u4E00\u6B21\u673A\u4F1A\u3002"
+  },
+  {
+    id: "wisdom-routine-03",
+    group: "routine",
+    label: "\u665A\u7761\u661F\u4EBA\uFF0C\u522B\u653E\u5F03\u9192\u540E\u7A0B\u5E8F",
+    text: "\u5BF9\u665A\u7761\u661F\u4EBA\u6765\u8BF4\uFF0C\u7761\u7720\u540E\u7684\u4F8B\u884C\u7A0B\u5E8F\u5C24\u5176\u91CD\u8981\uFF0C\u522B\u56E0\u4E3A\u8D2A\u604B\u8D2A\u7761\u6309\u94AE\u800C\u653E\u5F03\u3002"
+  },
+  {
+    id: "wisdom-routine-04",
+    group: "routine",
+    label: "\u6E05\u9192\u4E00\u70B9\uFF0C\u518D\u62FF\u624B\u673A",
+    text: "\u5982\u679C\u5934\u8111\u8FD8\u4E0D\u6E05\u9192\uFF0C\u5C31\u5148\u522B\u53D1\u6D88\u606F\u2014\u2014\u8BA9\u81EA\u5DF1\u6E05\u9192\u4E00\u70B9\uFF0C\u518D\u62FF\u624B\u673A\u3002"
+  },
+  {
+    id: "wisdom-routine-05",
+    group: "routine",
+    label: "\u4ECE\u6E29\u6696\u8D70\u5411\u51C9\u723D",
+    text: "\u8EAB\u4F53\u9700\u8981\u4ECE\u6E29\u6696\u5230\u51C9\u723D\u7684\u8FC7\u6E21\u3002\u6D17\u4E2A\u6E29\u6C34\u6FA1\uFF0C\u8BA9\u4F53\u6E29\u81EA\u7136\u4E0B\u964D\uFF0C\u518D\u9009\u62E9\u51C9\u723D\u7684\u7761\u7720\u73AF\u5883\u3002"
+  },
+  {
+    id: "wisdom-routine-06",
+    group: "routine",
+    label: "\u7761\u524D\u300C\u4E0B\u8F7D\u300D\u4F60\u7684\u4E00\u5929",
+    text: "\u7761\u524D\u6574\u7406\u4E00\u4E0B\u5367\u5BA4\uFF0C\u628A\u8111\u5B50\u91CC\u7684\u601D\u7EEA\u300C\u4E0B\u8F7D\u300D\u4E0B\u6765\uFF0C\u4F60\u7684\u4E00\u5929\u5C31\u653E\u4E0B\u4E86\u3002"
+  },
+  {
+    id: "wisdom-routine-07",
+    group: "routine",
+    label: "\u7761\u524D\u540E\uFF0C\u53EA\u5C5E\u4E8E\u4F60\u7684\u65F6\u95F4",
+    text: "\u7761\u524D\u7A0B\u5E8F\u7ED3\u675F\u8FC7\u53BB\u7684\u4E00\u5929\uFF0C\u9192\u540E\u7A0B\u5E8F\u5F00\u542F\u4E0D\u614C\u4E0D\u5FD9\u7684\u65B0\u4E00\u5929\u3002\u8FD9\u4E24\u6BB5\u65F6\u95F4\uFF0C\u53EA\u5C5E\u4E8E\u4F60\u3002"
+  }
+]);
+var DAY_MS = 24 * 60 * 60 * 1e3;
+function dayNumber(value) {
+  if (typeof value !== "string") return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const time = Date.UTC(year, month - 1, day);
+  const check = new Date(time);
+  if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) return null;
+  return Math.floor(time / DAY_MS);
+}
+function wisdomDayState(startedOn, today) {
+  const start = dayNumber(startedOn);
+  const current = dayNumber(today);
+  if (start === null || current === null) return null;
+  const elapsedDays = Math.max(0, current - start);
+  const total = SLEEP_WISDOM.length;
+  const todayIndex = elapsedDays % total;
+  return {
+    elapsedDays,
+    todayIndex,
+    todayPoint: SLEEP_WISDOM[todayIndex],
+    total
+  };
+}
+
 // src/locales.js
 var NS = "sleepcycle.view";
 var en = {
   "panel.title": "Sleep Tracking and Healing",
-  "page.subtitle": "Treat each night as a data point, not a verdict on your day.",
   "badge.local": "Records on this device",
   "badge.localTitle": "Records stay in this browser's local storage and are never sent over the network. Clearing site data will erase them.",
   "action.logSleep": "Log sleep",
@@ -3997,11 +4322,17 @@ var en = {
   "today.eyebrow": "Today",
   "today.aria": "Today's date and daily tune-in",
   "today.tuneLabel": "Daily tune-in",
+  "wisdom.eyebrow": "SLEEP REVOLUTION \xB7 SLEEP WISDOM",
+  "wisdom.title": "Sleep Revolution \xB7 14 sleep wisdom points",
+  "wisdom.today": "Today",
+  "wisdom.viewAll": "View all 14",
+  "wisdom.dialogIntro": "One point is shown each day. Here is the full collection \u2014 open it whenever you want to revisit a point.",
+  "wisdom.group.type": "Sleep types",
+  "wisdom.group.routine": "The wind-down and wake-up routines",
+  "wisdom.listAria": "Fourteen sleep wisdom points from Sleep Revolution",
   "week.dayRange": "{start} \u2013 {end}",
   "week.label": "Week {n}",
   "week.thisWeek": "This week",
-  "week.recorded": "{n}/7 days recorded",
-  "week.cycleNights": "Nights with cycles: {n}",
   "week.previous": "Previous week",
   "week.next": "Next week",
   "weekday.mon": "Mon",
@@ -4029,7 +4360,6 @@ var en = {
   "overview.goalNotePartial": "{n}/7 days recorded; view this as a partial picture",
   "overview.empty": "Nothing recorded this week yet. Start with one night when you feel like it.",
   "overview.noCycles": "{n} days recorded, but no actual sleep duration yet, so cycles cannot be calculated.",
-  "overview.scaleNote": "Single nights are not graded and there is no make-up-sleep task. The 35-cycle weekly reference is a whole-week scale, nothing more.",
   "overview.progressAria": "Cycles recorded in the selected week: {value}. The scale marks 30 and {target} cycles.",
   "overview.noteToggle": "Show note for {label}",
   "overview.none": "\u2014",
@@ -4056,7 +4386,6 @@ var en = {
   "records.deleteBody": "The record for {date} will be deleted and cannot be restored. Points update with the record count.",
   "records.saved": "Saved the record for {date}",
   "records.deleted": "Deleted the record for {date}",
-  "records.cycleHint": "1 cycle = 90 minutes",
   "records.detailsShow": "Show details",
   "records.detailsHide": "Hide details",
   "duration.hoursMinutes": "{h} h {m} min",
@@ -4072,6 +4401,7 @@ var en = {
   "form.sleepUnit": "cycles",
   "form.sleepHelp": "Fill in bedtime and wake time first: the default is estimated from time in bed and rounded to the nearest half cycle. Adjust it to your actual sleep, or use the up and down buttons to change it by 0.5 cycle. Leave blank to exclude this night from cycle totals.",
   "form.sleepPreview": "\u2248 {n} hours",
+  "form.sleepPreviewInline": "\xB7 \u2248 {n} h",
   "form.sleepRecalc": "Recalculate from times",
   "form.sleepStepGroup": "Adjust sleep cycles",
   "form.sleepStepUp": "Increase by 0.5 cycles",
@@ -4218,7 +4548,7 @@ var en = {
   "factor.without": "Without factor: nights {n} \xB7 avg {avg} cycles",
   "factor.diff": "Mean difference: {diff} cycles",
   "factor.insufficientItem": "With factor {withN} \xB7 without {withoutN}",
-  "factor.correlation": "Correlation is not causation. These are only co-occurrences in your own records, not a medical diagnosis and not treatment or medication advice.",
+  "factor.correlation": "Correlation is not causation. These are only co-occurrences in your own records, not medical diagnosis or treatment advice.",
   "factor.nightsCount": "Nights analysed: {n}",
   "factor.thresholdSummary": "Threshold: {total} nights with cycle data, at least {group} per group",
   "review.week.title": "Weekly review",
@@ -4231,7 +4561,6 @@ var en = {
   "review.points": "Review saved, +{n} points",
   "review.updated": "Review updated",
   "review.noteLabel": "Review note (optional)",
-  "review.noteHint": "A note makes it easier to recall next time.",
   "points.title": "Points",
   "points.subtitle": "Records and reviews only",
   "points.record": "Records {n} \xD7 10",
@@ -4286,8 +4615,20 @@ var en = {
   "ai.field.suggestion": "One small thing for today",
   "ai.field.closing": "A line to keep",
   "ai.footerNote": "Generated by {model} for this analysis. Saved in this browser only. Not a medical diagnosis.",
+  "guide.title": "Welcome to Sleep Tracking and Healing",
+  "guide.intro": "First time here? A few small things to know. They will tuck themselves away afterward \u2014 reopen this guide anytime from \u201CGuide\u201D in the footer.",
+  "guide.close": "Got it, start recording",
+  "guide.dateTitle": "The date is the morning you wake up",
+  "guide.sleepTitle": "Cycles follow your actual sleep",
+  "guide.sleepNote": "1 cycle = 90 minutes. Leave actual sleep blank and the night will not count toward cycle totals.",
+  "guide.stateTitle": "State and wind-down factors",
+  "guide.reviewTitle": "Weekly and three-week reviews",
+  "guide.reviewBody": "Weekly summaries update as you record. Each stage is three calendar weeks; its summary appears after two weeks of records. 35 cycles is only a weekly reference.",
+  "guide.aiTitle": "DeepSeek sleep observation",
+  "guide.aiBody": "Only after you agree is the selected period sent to the model configured in DSH for an observation. It is not medical diagnosis or treatment advice; turning off automatic analysis stops new analysis requests.",
+  "footer.guide": "Guide",
   "footer.feedback": "Feedback & suggestions",
-  "footer.support": "Support me",
+  "footer.support": "Support the author",
   "support.title": "Support Sleep Tracking and Healing",
   "support.intro": "If this has kept you company for a little while, you are welcome to buy me a coffee. Tipping is completely voluntary and never affects any feature.",
   "support.qrAlt": "WeChat Pay QR code",
@@ -4299,7 +4640,6 @@ var en = {
 };
 var zh = {
   "panel.title": "\u7761\u7720\u7597\u6108",
-  "page.subtitle": "\u628A\u6BCF\u665A\u5F53\u4F5C\u6570\u636E\u70B9\uFF0C\u4E0D\u628A\u4E00\u5929\u5F53\u4F5C\u7ED3\u8BBA\u3002",
   "badge.local": "\u8BB0\u5F55\u5B58\u4E8E\u672C\u673A",
   "badge.localTitle": "\u7761\u7720\u8BB0\u5F55\u4FDD\u5B58\u5728\u6B64\u6D4F\u89C8\u5668\u7684\u672C\u5730\u5B58\u50A8\u3002\u5F00\u542F DeepSeek \u7761\u7720\u89C2\u5BDF\u540E\uFF0C\u6240\u9009\u65F6\u671F\u7684\u8BB0\u5F55\u5185\u5BB9\u4F1A\u53D1\u9001\u7ED9\u4F60\u914D\u7F6E\u7684\u6A21\u578B\u63D0\u4F9B\u65B9\u7528\u4E8E\u751F\u6210\u5206\u6790\uFF0C\u4E0D\u7ECF\u63D2\u4EF6\u670D\u52A1\u5668\u3002\u6E05\u9664\u7AD9\u70B9\u6570\u636E\u4F1A\u4E22\u5931\u8BB0\u5F55\u4E0E\u5206\u6790\u3002",
   "action.logSleep": "\u8BB0\u5F55\u7761\u7720",
@@ -4327,11 +4667,17 @@ var zh = {
   "today.eyebrow": "\u4ECA\u5929",
   "today.aria": "\u4ECA\u65E5\u65E5\u671F\u548C\u4ECA\u65E5\u8C03\u9891",
   "today.tuneLabel": "\u4ECA\u65E5\u8C03\u9891",
+  "wisdom.eyebrow": "\u7761\u7720\u9769\u547D \xB7 \u667A\u6167\u7761\u7720",
+  "wisdom.title": "\u7761\u7720\u9769\u547D \xB7 14 \u4E2A\u667A\u6167\u7761\u7720\u8981\u70B9",
+  "wisdom.today": "\u4ECA\u65E5",
+  "wisdom.viewAll": "\u67E5\u770B\u5168\u90E8 14 \u6761",
+  "wisdom.dialogIntro": "\u5916\u9762\u6BCF\u5929\u53EA\u5C55\u793A\u4E00\u6761\uFF1B\u8FD9\u91CC\u6536\u7740\u5168\u90E8 14 \u6761\u7761\u7720\u8981\u70B9\uFF0C\u60F3\u56DE\u987E\u7684\u65F6\u5019\u968F\u65F6\u53EF\u4EE5\u6253\u5F00\u3002",
+  "wisdom.group.type": "\u7761\u7720\u7C7B\u578B",
+  "wisdom.group.routine": "\u7761\u7720\u524D\u540E\u7684\u4F8B\u884C\u7A0B\u5E8F",
+  "wisdom.listAria": "\u300A\u7761\u7720\u9769\u547D\u300B\u7684 14 \u4E2A\u667A\u6167\u7761\u7720\u8981\u70B9",
   "week.dayRange": "{start} \u2013 {end}",
   "week.label": "\u7B2C {n} \u5468",
   "week.thisWeek": "\u672C\u5468",
-  "week.recorded": "\u5DF2\u8BB0\u5F55 {n}/7 \u5929",
-  "week.cycleNights": "\u5DF2\u8BA1\u5468\u671F {n} \u665A",
   "week.previous": "\u4E0A\u4E00\u5468",
   "week.next": "\u4E0B\u4E00\u5468",
   "weekday.mon": "\u5468\u4E00",
@@ -4359,7 +4705,6 @@ var zh = {
   "overview.goalNotePartial": "\u5DF2\u8BB0\u5F55 {n}/7 \u5929\uFF0C\u7ED3\u679C\u4EC5\u4F5C\u53C2\u8003",
   "overview.empty": "\u8FD9\u4E00\u5468\u8FD8\u6CA1\u6709\u8BB0\u5F55\u3002\u60F3\u8BB0\u7684\u65F6\u5019\uFF0C\u4ECE\u4E00\u665A\u5F00\u59CB\u5C31\u597D\u3002",
   "overview.noCycles": "\u5DF2\u8BB0\u5F55 {n} \u5929\uFF0C\u4F46\u8FD8\u6CA1\u6709\u586B\u5199\u5B9E\u9645\u7761\u7720\u65F6\u957F\uFF0C\u6682\u65F6\u7B97\u4E0D\u51FA\u5468\u671F\u3002",
-  "overview.scaleNote": "\u4E0D\u6309\u5355\u665A\u5224\u597D\u574F\uFF0C\u4E5F\u4E0D\u8981\u6C42\u7B2C\u4E8C\u5929\u8865\u7761\uFF1B35 \u5468\u671F\u53EA\u662F\u4E00\u5468\u7684\u53C2\u8003\u523B\u5EA6\u3002",
   "overview.progressAria": "\u6240\u9009\u5468\u5DF2\u8BB0\u5F55\u5468\u671F\uFF1A{value}\uFF1B\u523B\u5EA6\u663E\u793A 30 \u4E0E {target} \u5468\u671F\u3002",
   "overview.noteToggle": "\u67E5\u770B\u300C{label}\u300D\u8BF4\u660E",
   "overview.none": "\u2014",
@@ -4386,7 +4731,6 @@ var zh = {
   "records.deleteBody": "\u5C06\u5220\u9664 {date} \u7684\u8BB0\u5F55\uFF0C\u4E14\u65E0\u6CD5\u6062\u590D\u3002\u79EF\u5206\u4F1A\u968F\u8BB0\u5F55\u6570\u91CF\u66F4\u65B0\u3002",
   "records.saved": "\u5DF2\u4FDD\u5B58 {date} \u7684\u8BB0\u5F55",
   "records.deleted": "\u5DF2\u5220\u9664 {date} \u7684\u8BB0\u5F55",
-  "records.cycleHint": "1 \u5468\u671F = 90 \u5206\u949F",
   "records.detailsShow": "\u5C55\u5F00\u8BE6\u60C5",
   "records.detailsHide": "\u6536\u8D77\u8BE6\u60C5",
   "duration.hoursMinutes": "{h} \u5C0F\u65F6 {m} \u5206",
@@ -4402,6 +4746,7 @@ var zh = {
   "form.sleepUnit": "\u4E2A\u5468\u671F",
   "form.sleepHelp": "\u586B\u597D\u4E0A\u5E8A\u4E0E\u9192\u6765\u65F6\u95F4\u540E\uFF0C\u4F1A\u6309\u5728\u5E8A\u65F6\u957F\u586B\u5165\u9ED8\u8BA4\u5468\u671F\uFF08\u56DB\u820D\u4E94\u5165\u5230 0.5 \u5468\u671F\uFF09\uFF0C\u518D\u6309\u5B9E\u9645\u7761\u7740\u7684\u65F6\u95F4\u8C03\u6574\uFF0C\u4E5F\u53EF\u4EE5\u7528\u4E0A\u4E0B\u6309\u94AE\u6BCF\u6B21\u589E\u51CF 0.5 \u5468\u671F\uFF1B\u7559\u7A7A\u5219\u8FD9\u6761\u8BB0\u5F55\u4E0D\u8BA1\u5165\u5468\u671F\u5408\u8BA1\u3002",
   "form.sleepPreview": "\u7EA6 {n} \u5C0F\u65F6",
+  "form.sleepPreviewInline": "\xB7 \u7EA6 {n} \u5C0F\u65F6",
   "form.sleepRecalc": "\u6309\u65F6\u95F4\u91CD\u65B0\u8BA1\u7B97",
   "form.sleepStepGroup": "\u8C03\u6574\u7761\u7720\u5468\u671F",
   "form.sleepStepUp": "\u589E\u52A0 0.5 \u4E2A\u5468\u671F",
@@ -4548,7 +4893,7 @@ var zh = {
   "factor.without": "\u672A\u51FA\u73B0 {n} \u665A \xB7 \u5E73\u5747 {avg} \u5468\u671F",
   "factor.diff": "\u5747\u503C\u5DEE {diff} \u5468\u671F",
   "factor.insufficientItem": "\u51FA\u73B0 {withN} \u665A \xB7 \u672A\u51FA\u73B0 {withoutN} \u665A",
-  "factor.correlation": "\u76F8\u5173\u4E0D\u7B49\u4E8E\u56E0\u679C\uFF1A\u8FD9\u4E9B\u53EA\u662F\u4E2A\u4EBA\u8BB0\u5F55\u4E2D\u540C\u65F6\u51FA\u73B0\u7684\u60C5\u51B5\uFF0C\u4E0D\u662F\u533B\u7597\u8BCA\u65AD\uFF0C\u4E5F\u4E0D\u6784\u6210\u6CBB\u7597\u6216\u7528\u836F\u5EFA\u8BAE\u3002",
+  "factor.correlation": "\u76F8\u5173\u4E0D\u7B49\u4E8E\u56E0\u679C\uFF0C\u4E5F\u4E0D\u662F\u533B\u7597\u8BCA\u65AD\u6216\u6CBB\u7597\u5EFA\u8BAE\u3002",
   "factor.nightsCount": "\u7EB3\u5165\u5206\u6790 {n} \u665A",
   "factor.thresholdSummary": "\u95E8\u69DB\uFF1A{total} \u665A\u5DF2\u8BA1\u5468\u671F\uFF0C\u4E14\u6BCF\u7EC4\u81F3\u5C11 {group} \u665A",
   "review.week.title": "\u672C\u5468\u590D\u76D8",
@@ -4561,7 +4906,6 @@ var zh = {
   "review.points": "\u590D\u76D8\u5B8C\u6210\uFF0C\u79EF\u5206 +{n}",
   "review.updated": "\u590D\u76D8\u5DF2\u66F4\u65B0",
   "review.noteLabel": "\u590D\u76D8\u7B14\u8BB0\uFF08\u53EF\u9009\uFF09",
-  "review.noteHint": "\u5199\u4E0B\u6765\u66F4\u5BB9\u6613\u5728\u4E0B\u6B21\u8BB0\u5F55\u65F6\u60F3\u8D77\u3002",
   "points.title": "\u79EF\u5206",
   "points.subtitle": "\u53EA\u5956\u52B1\u8BB0\u5F55\u4E0E\u590D\u76D8",
   "points.record": "\u8BB0\u5F55 {n} \u6761 \xD7 10",
@@ -4616,12 +4960,24 @@ var zh = {
   "ai.field.suggestion": "\u4ECA\u5929\u53EF\u4EE5\u8BD5\u4E00\u5C0F\u6B65",
   "ai.field.closing": "\u7559\u7ED9\u4F60\u7684\u4E00\u53E5\u8BDD",
   "ai.footerNote": "\u672C\u6B21\u89C2\u5BDF\u7531 {model} \u751F\u6210\uFF0C\u53EA\u4FDD\u5B58\u5728\u672C\u673A\u6D4F\u89C8\u5668\uFF1B\u5B83\u4E0D\u662F\u533B\u7597\u8BCA\u65AD\u3002",
+  "guide.title": "\u6B22\u8FCE\u6765\u5230\u7761\u7720\u7597\u6108",
+  "guide.intro": "\u7B2C\u4E00\u6B21\u4F7F\u7528\uFF0C\u5148\u770B\u8FD9\u51E0\u4EF6\u5C0F\u4E8B\u3002\u4E4B\u540E\u5B83\u4EEC\u4F1A\u6536\u8D77\u6765\uFF0C\u60F3\u518D\u770B\u65F6\u70B9\u9875\u811A\u7684\u300C\u4F7F\u7528\u5F15\u5BFC\u300D\u3002",
+  "guide.close": "\u77E5\u9053\u4E86\uFF0C\u5F00\u59CB\u8BB0\u5F55",
+  "guide.dateTitle": "\u65E5\u671F\u8BB0\u9192\u6765\u90A3\u5929",
+  "guide.sleepTitle": "\u5468\u671F\u6309\u5B9E\u9645\u7761\u7740\u7684\u65F6\u95F4",
+  "guide.sleepNote": "1 \u5468\u671F = 90 \u5206\u949F\uFF1B\u6CA1\u586B\u5B9E\u9645\u7761\u7720\uFF0C\u5C31\u4E0D\u8BA1\u5165\u5468\u671F\u5408\u8BA1\u3002",
+  "guide.stateTitle": "\u72B6\u6001\u4E0E\u7761\u524D\u56E0\u7D20",
+  "guide.reviewTitle": "\u6BCF\u5468\u4E0E\u6BCF\u4E09\u5468\u56DE\u770B",
+  "guide.reviewBody": "\u5468\u5C0F\u7ED3\u968F\u8BB0\u5F55\u81EA\u52A8\u66F4\u65B0\uFF1B\u6BCF 3 \u4E2A\u81EA\u7136\u5468\u662F\u4E00\u4E2A\u9636\u6BB5\uFF0C\u8BB0\u5F55\u6EE1 2 \u5468\u540E\u624D\u5C55\u793A\u9636\u6BB5\u603B\u7ED3\u300235 \u5468\u671F\u53EA\u662F\u4E00\u5468\u7684\u53C2\u8003\u523B\u5EA6\u3002",
+  "guide.aiTitle": "DeepSeek \u7761\u7720\u89C2\u5BDF",
+  "guide.aiBody": "\u53EA\u6709\u4F60\u540C\u610F\u540E\uFF0C\u6240\u9009\u65F6\u671F\u7684\u8BB0\u5F55\u624D\u4F1A\u53D1\u9001\u7ED9\u4F60\u914D\u7F6E\u7684\u6A21\u578B\uFF0C\u751F\u6210\u4E00\u6BB5\u89C2\u5BDF\u3002\u5B83\u4E0D\u662F\u533B\u7597\u8BCA\u65AD\u6216\u6CBB\u7597\u5EFA\u8BAE\uFF1B\u5173\u95ED\u81EA\u52A8\u5206\u6790\u540E\uFF0C\u4E0D\u518D\u53D1\u8D77\u65B0\u7684\u5206\u6790\u8BF7\u6C42\u3002",
+  "footer.guide": "\u4F7F\u7528\u5F15\u5BFC",
   "footer.feedback": "\u53CD\u9988\u4E0E\u5EFA\u8BAE",
-  "footer.support": "\u652F\u6301\u6211",
+  "footer.support": "\u652F\u6301\u4F5C\u8005",
   "support.title": "\u652F\u6301\u7761\u7720\u7597\u6108",
   "support.intro": "\u5982\u679C\u5B83\u66FE\u966A\u4F60\u8D70\u8FC7\u4E00\u5C0F\u6BB5\uFF0C\u6B22\u8FCE\u8BF7\u6211\u559D\u676F\u5496\u5561\u3002\u6253\u8D4F\u5B8C\u5168\u81EA\u613F\uFF0C\u4E0D\u5F71\u54CD\u4EFB\u4F55\u529F\u80FD\u3002",
   "support.qrAlt": "\u5FAE\u4FE1\u652F\u4ED8\u6536\u6B3E\u4E8C\u7EF4\u7801",
-  "support.scan": "\u5FAE\u4FE1\u626B\u4E00\u626B\uFF0C\u652F\u6301\u6211\u7EE7\u7EED\u505A\u4E0B\u53BB",
+  "support.scan": "\u5FAE\u4FE1\u626B\u4E00\u626B\uFF0C\u652F\u6301\u4F5C\u8005\u7EE7\u7EED\u505A\u4E0B\u53BB",
   "support.note": "\u8C22\u8C22\u4F60\u613F\u610F\u8BA9\u5B83\u7EE7\u7EED\u957F\u5927\u3002\u6536\u6B3E\u76F4\u63A5\u8FDB\u5165\u5FAE\u4FE1\uFF0C\u63D2\u4EF6\u4E0D\u4F1A\u8BB0\u5F55\u4F60\u7684\u6253\u8D4F\u4FE1\u606F\u3002",
   "footer.local": "\u7761\u7720\u8BB0\u5F55\u4E0E\u5206\u6790\u4FDD\u5B58\u5728\u672C\u673A\u6D4F\u89C8\u5668\u3002\u5F00\u542F DeepSeek \u5206\u6790\u540E\uFF0C\u4EC5\u6240\u9009\u65F6\u671F\u7684\u8BB0\u5F55\u4F1A\u53D1\u9001\u7ED9\u4F60\u914D\u7F6E\u7684\u6A21\u578B\u63D0\u4F9B\u65B9\uFF0C\u7528\u4E8E\u751F\u6210\u672C\u6B21\u89C2\u5BDF\u3002",
   "footer.disclaimer": "\u7761\u7720\u7597\u6108\u662F\u81EA\u6211\u89C2\u5BDF\u5DE5\u5177\u3002DeepSeek \u89C2\u5BDF\u7531\u6A21\u578B\u751F\u6210\uFF0C\u4EC5\u4F9B\u81EA\u6211\u89C9\u5BDF\uFF0C\u4E0D\u63D0\u4F9B\u533B\u7597\u8BCA\u65AD\u6216\u6CBB\u7597\u5EFA\u8BAE\u3002",
@@ -4714,13 +5070,17 @@ function signed(value) {
 function readStoredState() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return emptyState();
+    if (!raw) {
+      const initial = ensureWisdomStarted(emptyState());
+      writeStoredState(initial);
+      return initial;
+    }
     const clean = sanitizeState(JSON.parse(raw));
-    const repaired = normalizeQuoteState(clean);
+    const repaired = normalizeQuoteState(ensureWisdomStarted(clean));
     if (repaired !== clean) writeStoredState(repaired);
     return repaired;
   } catch {
-    return emptyState();
+    return ensureWisdomStarted(emptyState());
   }
 }
 function normalizeQuoteState(state) {
@@ -4787,6 +5147,10 @@ function Icon({ name, size = 16 }) {
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1" })
   ] });
   if (name === "message") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { ...shape, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M5 5h14v11H9l-4 3V5Z" }) });
+  if (name === "info") return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", { ...shape, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", { cx: "12", cy: "12", r: "9" }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 11v5M12 7.5h.01" })
+  ] });
   if (name === "heart") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", { ...shape, children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 20S4 14.8 4 9.5A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20 9.5C20 14.8 12 20 12 20Z" }) });
   return null;
 }
@@ -4903,7 +5267,42 @@ function Dialog({ t, title, onClose, className = "", children }) {
     }
   );
 }
-function WeekOverview({ t, week, currentWeek, onPrev, onNext, onThisWeek, onMissingSleep }) {
+function WisdomTeaser({ t, today, startedOn, onOpen }) {
+  const day = wisdomDayState(startedOn, today) || wisdomDayState(today, today);
+  if (!day) return null;
+  const point = day.todayPoint;
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { type: "button", className: "sc-wisdomTeaser", onClick: onOpen, children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-wisdomTeaserCopy", children: point.text }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "sc-wisdomTeaserMore", children: [
+      t("wisdom.viewAll"),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "chevronRight", size: 14 })
+    ] })
+  ] });
+}
+function WisdomDialog({ t, today, startedOn, onClose }) {
+  const day = wisdomDayState(startedOn, today) || wisdomDayState(today, today);
+  const todayIndex = day ? day.todayIndex : -1;
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, { t, title: t("wisdom.title"), onClose, className: "sc-wisdomDialog", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-dialogBody sc-wisdomDialogBody", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-wisdomDialogIntro", children: t("wisdom.dialogIntro") }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-wisdomGroups", children: SLEEP_WISDOM_GROUPS.map((group) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-wisdomGroup", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { className: "sc-wisdomGroupTitle", children: t(group.key) }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", { className: "sc-wisdomList", children: SLEEP_WISDOM.map((point, index) => {
+        if (point.group !== group.id) return null;
+        return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { className: "sc-wisdomItem", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-wisdomNum", "aria-hidden": "true", children: String(index + 1).padStart(2, "0") }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-wisdomBody", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-wisdomItemHead", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-wisdomItemTitle", children: point.label }),
+              index === todayIndex ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-wisdomToday", children: t("wisdom.today") }) : null
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-wisdomText", children: point.text })
+          ] })
+        ] }, point.id);
+      }) })
+    ] }, group.id)) })
+  ] }) });
+}
+function WeekOverview({ t, week, currentWeek, onPrev, onNext, onThisWeek, onMissingSleep, today, wisdomStartedOn, onOpenWisdom }) {
   const stats = week.stats;
   const isCurrent = week.weekStart === currentWeek;
   const hasCycles = stats.cycleDays > 0;
@@ -4921,12 +5320,7 @@ function WeekOverview({ t, week, currentWeek, onPrev, onNext, onThisWeek, onMiss
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-weekKicker", children: t("week.label", { n: week.weekNumber }) }),
             isCurrent ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-badge sc-badgeBrand", children: t("week.thisWeek") }) : null
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-weekRange", children: rangeText(week.weekStart, week.weekEnd, t) }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-weekMeta", children: [
-            t("week.recorded", { n: stats.recordDays }),
-            " \xB7 ",
-            t("week.cycleNights", { n: stats.cycleDays })
-          ] })
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-weekRange", children: rangeText(week.weekStart, week.weekEnd, t) })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
           "button",
@@ -4977,7 +5371,7 @@ function WeekOverview({ t, week, currentWeek, onPrev, onNext, onThisWeek, onMiss
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-notice", children: t("overview.noCycles", { n: stats.recordDays }) }),
         onMissingSleep ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-link", onClick: onMissingSleep, children: t("action.addMissingSleep") }) : null
       ] }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-footnote", children: t("overview.scaleNote") })
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WisdomTeaser, { t, today, startedOn: wisdomStartedOn, onOpen: onOpenWisdom })
     ] })
   ] });
 }
@@ -5171,11 +5565,9 @@ function RecordsSection({ t, records, onAdd, onEdit, onDelete }) {
         t("action.addRecord")
       ] }) : null
     ] }),
-    records.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-help sc-recordsCycleHint", children: t("records.cycleHint") }) : null,
     records.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-empty", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-emptyIcon", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "moon", size: 28 }) }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { className: "sc-emptyTitle", children: t("records.empty.title") }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-emptyBody", children: t("records.empty.body") }),
       onAdd ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { type: "button", className: "sc-btn sc-btnPrimary", onClick: onAdd, children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "plus" }),
         " ",
@@ -5201,12 +5593,6 @@ function FactorComparison({ t, analysis }) {
   ];
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-factor", children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { className: "sc-subTitle", children: t("factor.title") }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-help", children: t("factor.intro") }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "sc-help sc-factorRules", children: [
-      t("factor.threshold", { total: thresholds.total, group: thresholds.perGroup }),
-      " ",
-      t("factor.deltaRule", { delta: thresholds.difference.toFixed(1) })
-    ] }),
     !analysis.hasEnoughNights ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-notice", children: t("factor.insufficientTotal", { total: thresholds.total }) }) : analysis.items.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-notice", children: t("factor.noFactors") }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-muted sc-factorCount", children: t("factor.nightsCount", { n: analysis.totalNights }) }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-factorGrid", children: groups.map(([status, list]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-factorCol", "data-status": status, children: [
@@ -5226,7 +5612,6 @@ function FactorComparison({ t, analysis }) {
         ] }, item.key)) })
       ] }) : null
     ] }),
-    analysis.hasEnoughNights ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-caveat", children: t("factor.preliminary") }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-caveat", children: t("factor.correlation") })
   ] });
 }
@@ -5249,7 +5634,7 @@ function ReviewBox({ t, kind, review, canReview, onSave }) {
       ] }) : null
     ] }),
     review && !editing ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-reviewNote", children: review.note ? review.note : t("review.noteHint") }),
+      review.note ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-reviewNote", children: review.note }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-reviewFoot", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-muted", children: review.doneAt ? t("review.doneAt", { date: shortDate(todayISO(new Date(review.doneAt)), t) }) : "" }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
@@ -5266,55 +5651,50 @@ function ReviewBox({ t, kind, review, canReview, onSave }) {
         )
       ] })
     ] }) : !canReview ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-help", children: t("review.needRecord") }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("review.noteLabel") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          "textarea",
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { className: "sc-field", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        "textarea",
+        {
+          className: "sc-textarea",
+          "aria-label": t("review.noteLabel"),
+          rows: 3,
+          value: note,
+          placeholder,
+          maxLength: 1e3,
+          onChange: (event) => setNote(event.target.value)
+        }
+      ) }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-reviewFoot", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-reviewButtons", children: [
+        review ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          "button",
           {
-            className: "sc-textarea",
-            rows: 3,
-            value: note,
-            placeholder,
-            maxLength: 1e3,
-            onChange: (event) => setNote(event.target.value)
+            type: "button",
+            className: "sc-btn",
+            onClick: () => {
+              setNote(review.note ?? "");
+              setEditing(false);
+            },
+            children: t("action.cancel")
+          }
+        ) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+          "button",
+          {
+            type: "button",
+            className: "sc-btn sc-btnPrimary",
+            onClick: () => {
+              onSave(note);
+              setEditing(false);
+            },
+            children: [
+              review ? t("action.saveReview") : t("action.completeReview"),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "sc-pointsHint", children: [
+                "+",
+                points
+              ] })
+            ]
           }
         )
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-reviewFoot", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-muted", children: t("review.noteHint") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-reviewButtons", children: [
-          review ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-            "button",
-            {
-              type: "button",
-              className: "sc-btn",
-              onClick: () => {
-                setNote(review.note ?? "");
-                setEditing(false);
-              },
-              children: t("action.cancel")
-            }
-          ) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
-            "button",
-            {
-              type: "button",
-              className: "sc-btn sc-btnPrimary",
-              onClick: () => {
-                onSave(note);
-                setEditing(false);
-              },
-              children: [
-                review ? t("action.saveReview") : t("action.completeReview"),
-                /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "sc-pointsHint", children: [
-                  "+",
-                  points
-                ] })
-              ]
-            }
-          )
-        ] })
-      ] })
+      ] }) })
     ] })
   ] });
 }
@@ -5361,11 +5741,7 @@ function AiObservationCard({ t, kind, ai, entry, busy, error, stale, onEnable, o
         t("ai.footerNote", { model: entry.model || "DeepSeek" })
       ] })
     ] }) : null,
-    waiting ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "sc-aiWaiting", role: "status", children: [
-      t("ai.loading"),
-      " ",
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: t("ai.loadingHint") })
-    ] }) : null,
+    waiting ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-aiWaiting", role: "status", children: t("ai.loading") }) : null,
     ai.enabled && error && !busy ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "sc-aiError", role: "alert", children: [
       t("ai.errorPrefix"),
       " ",
@@ -5373,7 +5749,7 @@ function AiObservationCard({ t, kind, ai, entry, busy, error, stale, onEnable, o
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn sc-btnSmall", onClick: onRegenerate, children: t("ai.retry") })
     ] }) : null,
     !ai.enabled ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-aiEnable", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-help", children: entry ? t("ai.disabled") : t("ai.intro") }),
+      entry ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-help", children: t("ai.disabled") }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn sc-btnPrimary", onClick: onEnable, children: t("ai.enable") })
     ] }) : null
   ] });
@@ -5412,12 +5788,9 @@ function WeeklyReport({ t, week, analysis, review, isCurrent, onSaveReview, aiPr
       average: stats.averageCycles.toFixed(1),
       percent: Math.round(stats.progressPercent)
     }));
-    if (isCurrent) {
-      paragraphs.push(t("weekReport.inProgress"));
-    } else {
+    if (!isCurrent) {
       paragraphs.push(stats.met ? t("weekReport.met", { extra: stats.surplus.toFixed(1) }) : t("weekReport.gap", { gap: stats.gap.toFixed(1) }));
     }
-    if (stats.recordDays < 7) paragraphs.push(t("weekReport.partial", { n: stats.recordDays }));
   }
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "sc-card sc-report", children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-sectionHead", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-sectionHeading", children: [
@@ -5439,15 +5812,10 @@ function StageSection({ t, stage, analysis, review, currentWeek, weeklyReviews, 
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-sectionHeading", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { className: "sc-sectionTitle", children: t("report.stage.title") }) }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-badge", children: isCurrent ? t("stage.inProgress") : t("stage.ended") })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "sc-help", children: [
-        rangeText(stage.start, stage.end, t),
-        " \xB7 ",
-        t("stage.meta")
-      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-help", children: rangeText(stage.start, stage.end, t) }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-empty sc-stageEmpty", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-emptyIcon", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "moon", size: 28 }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { className: "sc-emptyTitle", children: t("stage.earlyTitle") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-emptyBody", children: t("stage.earlyBody") })
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { className: "sc-emptyTitle", children: t("stage.earlyTitle") })
       ] })
     ] });
   }
@@ -5464,14 +5832,10 @@ function StageSection({ t, stage, analysis, review, currentWeek, weeklyReviews, 
       average: stats.averageCycles.toFixed(1),
       percent: Math.round(stats.progressPercent)
     }));
-    if (isCurrent) {
-      paragraphs.push(t("stage.inProgressNote"));
-    } else {
+    if (!isCurrent) {
       paragraphs.push(stats.met ? t("stage.met", { extra: stats.surplus.toFixed(1) }) : t("stage.gap", { gap: stats.gap.toFixed(1) }));
-      if (stats.recordDays < 21) paragraphs.push(t("stage.partial", { n: stats.recordDays }));
     }
   }
-  paragraphs.push(t("stage.reviewedWeeks", { n: stage.reviewedWeeks }));
   const weeklyNotes = stage.weeks.map((week, index) => ({ week, index, review: weeklyReviews?.[weekReviewKey(week.weekStart)] ?? null })).filter((item) => item.review && item.review.note);
   return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "sc-card sc-report sc-stage", children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-sectionHead", children: [
@@ -5481,11 +5845,7 @@ function StageSection({ t, stage, analysis, review, currentWeek, weeklyReviews, 
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-badge", children: isCurrent ? t("stage.inProgress") : t("stage.ended") })
     ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "sc-help", children: [
-      rangeText(stage.start, stage.end, t),
-      " \xB7 ",
-      t("stage.meta")
-    ] }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-help", children: rangeText(stage.start, stage.end, t) }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-metrics", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
         Metric,
@@ -5579,13 +5939,6 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
   const defaultCycles = defaultSleepCycles(bedtime, wakeTime);
   const defaultSleepText = defaultCycles === null ? "" : defaultCycles.toFixed(1);
   const maxSleepCycles = maxSleepCyclesForWindow(bedtime, wakeTime);
-  const windowPreview = windowInfo && windowInfo.durationMinutes > 0 && isValidISODate(date) ? t(windowInfo.crossesMidnight ? "form.windowPreview" : "form.windowPreviewSameDay", {
-    start: shortDate(windowInfo.crossesMidnight ? addDays(date, -1) : date, t),
-    bedtime,
-    end: shortDate(date, t),
-    waketime: wakeTime,
-    duration: durationText(windowInfo.durationMinutes, t)
-  }) : null;
   const sleepOverWindowMessage = sleepValid && sleepMinutes !== null && maxSleepCycles !== null && sleepMinutes > maxSleepCycles * CYCLE_MINUTES ? t("form.sleepOverWindow", { duration: durationText(windowInfo.durationMinutes, t) }) : "";
   const sleepErrorText = errors.sleep || sleepOverWindowMessage;
   const timeErrorText = errors.time || (isValidTime(bedtime) && isValidTime(wakeTime) && windowInfo?.durationMinutes === 0 ? t("form.sameTime") : "");
@@ -5727,7 +6080,7 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
             disabled: editing,
             max: editing ? void 0 : today,
             "aria-invalid": errors.date || dateAlreadyTaken ? "true" : void 0,
-            "aria-describedby": errors.date ? "sc-date-error sc-date-hint" : dateAlreadyTaken ? "sc-date-taken sc-date-hint" : "sc-date-hint",
+            "aria-describedby": errors.date ? "sc-date-error" : dateAlreadyTaken ? "sc-date-taken" : void 0,
             autoFocus: !editing,
             onChange: (event) => {
               setDate(event.target.value);
@@ -5736,9 +6089,7 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
           }
         ),
         errors.date ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-date-error", className: "sc-errorText", role: "alert", children: errors.date }) : null,
-        !errors.date && dateAlreadyTaken ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-date-taken", className: "sc-errorText", children: t("form.dateTaken") }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-date-hint", className: "sc-hintText", children: t("form.dateHint") }),
-        editing ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-hintText", children: t("form.dateFixed") }) : null
+        !errors.date && dateAlreadyTaken ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-date-taken", className: "sc-errorText", children: t("form.dateTaken") }) : null
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.bedtime") }),
@@ -5750,7 +6101,7 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
             type: "time",
             value: bedtime,
             "aria-invalid": timeErrorText ? "true" : void 0,
-            "aria-describedby": [timeErrorText ? "sc-time-error" : null, windowPreview ? "sc-window-preview" : null].filter(Boolean).join(" ") || void 0,
+            "aria-describedby": timeErrorText ? "sc-time-error" : void 0,
             onChange: handleBedtimeChange
           }
         )
@@ -5764,13 +6115,12 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
             type: "time",
             value: wakeTime,
             "aria-invalid": timeErrorText ? "true" : void 0,
-            "aria-describedby": [timeErrorText ? "sc-time-error" : null, windowPreview ? "sc-window-preview" : null].filter(Boolean).join(" ") || void 0,
+            "aria-describedby": timeErrorText ? "sc-time-error" : void 0,
             onChange: handleWakeTimeChange
           }
         )
       ] }),
       timeErrorText ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-time-error", className: "sc-errorText sc-fieldWide", role: "alert", children: timeErrorText }) : null,
-      windowPreview ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-window-preview", className: "sc-hintText sc-fieldWide sc-windowPreview", children: windowPreview }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-field", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { className: "sc-label", htmlFor: "sc-sleep-input", children: t("form.sleep") }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-inputWithUnit", children: [
@@ -5789,7 +6139,7 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
                 value: sleepText,
                 placeholder: t("form.sleepPlaceholder"),
                 "aria-invalid": sleepErrorText ? "true" : void 0,
-                "aria-describedby": sleepErrorText ? "sc-sleep-error sc-sleep-help" : "sc-sleep-help",
+                "aria-describedby": sleepErrorText ? "sc-sleep-error" : void 0,
                 onChange: (event) => {
                   setSleepText(event.target.value);
                   setSleepTouched(true);
@@ -5826,17 +6176,15 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
               )
             ] })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-unitLabel", children: t("form.sleepUnit") })
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-unitLabel", children: t("form.sleepUnit") }),
+          sleepValid && sleepMinutes !== null ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-sleepPreviewInline", children: t("form.sleepPreviewInline", { n: sleepHoursText(sleepMinutes) }) }) : null
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-sleep-step-status", className: "sc-srOnly", "aria-live": "polite", children: sleepValid && sleepValue !== null ? t("form.sleepCurrent", { n: sleepValue.toFixed(1) }) : "" }),
         sleepErrorText ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-sleep-error", className: "sc-errorText", role: "alert", children: sleepErrorText }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-sleep-help", className: "sc-hintText", children: t("form.sleepHelp") }),
-        sleepValid && sleepMinutes !== null ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-hintText sc-hintAccent", children: t("form.sleepPreview", { n: sleepHoursText(sleepMinutes) }) }) : null,
         defaultCycles !== null && sleepTouched && sleepText !== defaultSleepText ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-link sc-recalcBtn", onClick: applyDefaultSleep, children: t("form.sleepRecalc") }) : null
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-field sc-fieldWide", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.state") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-hintText", children: t("form.stateHint") }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { ref: stateGroupRef, className: "sc-choiceGrid", role: "radiogroup", "aria-label": t("form.state"), "aria-describedby": errors.state ? "sc-state-error" : void 0, children: STATE_IDS.map((id, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
           "button",
           {
@@ -5858,7 +6206,6 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-field sc-fieldWide", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.factors") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-hintText", children: t("form.factorsHint") }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-choiceGrid", children: FACTOR_IDS.map((id) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
           "button",
           {
@@ -6198,6 +6545,23 @@ function SupportDialog({ t, onClose }) {
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-dialogActions sc-dialogActionsInBody", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn", onClick: onClose, children: t("action.close") }) })
   ] }) });
 }
+function GuideDialog({ t, onClose }) {
+  const sections = [
+    { key: "date", title: t("guide.dateTitle"), body: [t("form.dateHint"), t("form.dateFixed")] },
+    { key: "sleep", title: t("guide.sleepTitle"), body: [t("form.sleepHelp"), t("guide.sleepNote")] },
+    { key: "state", title: t("guide.stateTitle"), body: [t("form.stateHint"), t("form.factorsHint")] },
+    { key: "review", title: t("guide.reviewTitle"), body: [t("guide.reviewBody")] },
+    { key: "ai", title: t("guide.aiTitle"), body: [t("guide.aiBody")] }
+  ];
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, { t, title: t("guide.title"), onClose, className: "sc-guideDialog", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-dialogBody sc-guideBody", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-guideIntro", children: t("guide.intro") }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-guideSections", children: sections.map((section) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "sc-guideSection", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { className: "sc-guideSectionTitle", children: section.title }),
+      section.body.map((text) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-guideText", children: text }, text))
+    ] }, section.key)) }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-dialogActions sc-dialogActionsInBody", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn sc-btnPrimary", onClick: onClose, children: t("guide.close") }) })
+  ] }) });
+}
 function SleepCyclePage({ t }) {
   const [state, setState] = (0, import_react.useState)(readStoredState);
   const [weekStart, setWeekStart] = (0, import_react.useState)(() => weekStartOf(todayISO()));
@@ -6222,7 +6586,7 @@ function SleepCyclePage({ t }) {
       if (event.key !== STORAGE_KEY) return;
       try {
         const clean = sanitizeState(event.newValue ? JSON.parse(event.newValue) : null);
-        setState(normalizeQuoteState(clean));
+        setState(normalizeQuoteState(ensureWisdomStarted(clean)));
         setStorageFailed(false);
       } catch {
       }
@@ -6252,6 +6616,10 @@ function SleepCyclePage({ t }) {
       void runAnalysis(kind, start);
     }
   }, [state, week.weekStart, stage.start]);
+  (0, import_react.useEffect)(() => {
+    if (state.guideSeen) return;
+    setDialog((current) => current ?? { type: "guide" });
+  }, [state.guideSeen]);
   async function runAnalysis(kind, start) {
     const key = analysisKey(kind, start);
     if (aiInFlight.current.has(key)) return;
@@ -6329,6 +6697,10 @@ function SleepCyclePage({ t }) {
   function commit(next) {
     setState(next);
     setStorageFailed(!writeStoredState(next));
+  }
+  function closeGuide() {
+    if (!state.guideSeen) commit({ ...state, guideSeen: true });
+    setDialog(null);
   }
   function openNewRecord(date = today) {
     setDialog({
@@ -6456,10 +6828,7 @@ function SleepCyclePage({ t }) {
     /* @__PURE__ */ (0, import_jsx_runtime.jsx)("style", { dangerouslySetInnerHTML: { __html: styles_default } }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-canvas", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { className: "sc-header", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-heading", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { className: "sc-title", children: t("panel.title") }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-subtitle", children: t("page.subtitle") })
-        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-heading", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { className: "sc-title", children: t("panel.title") }) }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-headerActions", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "sc-badge", title: t("badge.localTitle"), children: [
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-dot", "aria-hidden": "true" }),
@@ -6495,7 +6864,10 @@ function SleepCyclePage({ t }) {
             onPrev: goPrevWeek,
             onNext: goNextWeek,
             onThisWeek: () => setWeekStart(currentWeek),
-            onMissingSleep: openFirstMissingSleep
+            onMissingSleep: openFirstMissingSleep,
+            today,
+            wisdomStartedOn: state.wisdom && state.wisdom.startedOn,
+            onOpenWisdom: () => setDialog({ type: "wisdom" })
           }
         ),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
@@ -6536,6 +6908,18 @@ function SleepCyclePage({ t }) {
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("footer", { className: "sc-footer", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-footerLinks", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
+            "button",
+            {
+              type: "button",
+              className: "sc-footerLink",
+              onClick: () => setDialog({ type: "guide" }),
+              children: [
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "info", size: 14 }),
+                t("footer.guide")
+              ]
+            }
+          ),
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(
             "a",
             {
@@ -6591,6 +6975,16 @@ function SleepCyclePage({ t }) {
     dialog?.type === "quoteEmpty" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(QuoteEmptyDialog, { t, onClose: () => setDialog(null) }) : null,
     dialog?.type === "aiConsent" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AiConsentDialog, { t, onAgree: enableAiAnalysis, onClose: () => setDialog(null) }) : null,
     dialog?.type === "support" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SupportDialog, { t, onClose: () => setDialog(null) }) : null,
+    dialog?.type === "guide" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(GuideDialog, { t, onClose: closeGuide }) : null,
+    dialog?.type === "wisdom" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+      WisdomDialog,
+      {
+        t,
+        today,
+        startedOn: state.wisdom && state.wisdom.startedOn,
+        onClose: () => setDialog(null)
+      }
+    ) : null,
     dialog?.type === "quote" ? (() => {
       const quote = quoteById(dialog.quoteId);
       return quote ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(

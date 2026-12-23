@@ -213,6 +213,10 @@ export function emptyAiSettings() {
   return { enabled: false, consentedAt: 0 }
 }
 
+export function emptyWisdomSettings() {
+  return { startedOn: '' }
+}
+
 export function emptyState() {
   return {
     version: STATE_VERSION,
@@ -221,7 +225,20 @@ export function emptyState() {
     quotes: {},
     ai: emptyAiSettings(),
     analyses: {},
+    wisdom: emptyWisdomSettings(),
+    guideSeen: false,
   }
+}
+
+/**
+ * The wisdom list starts on the day the page first meets the user and keeps
+ * that date in the stored state. Older saved states have no wisdom field, so
+ * seed it here instead of letting every visit look like day one.
+ */
+export function ensureWisdomStarted(state, today = todayISO()) {
+  if (state && state.wisdom && isValidISODate(state.wisdom.startedOn)) return state
+  const fallback = todayISO()
+  return { ...state, wisdom: { startedOn: isValidISODate(today) ? today : fallback } }
 }
 
 /** The cycle value of one record, or null when actual sleep was not filled in. */
@@ -454,6 +471,17 @@ export function sanitizeState(value) {
       if (isValidISODate(date) && typeof quoteId === 'string' && quoteId.length > 0) state.quotes[date] = quoteId
     }
   }
+
+  if (
+    value.wisdom
+    && typeof value.wisdom === 'object'
+    && !Array.isArray(value.wisdom)
+    && isValidISODate(value.wisdom.startedOn)
+  ) {
+    state.wisdom = { startedOn: value.wisdom.startedOn }
+  }
+
+  if (value.guideSeen === true) state.guideSeen = true
 
   if (value.ai && typeof value.ai === 'object' && !Array.isArray(value.ai)) {
     const consentedAt = Number.isFinite(value.ai.consentedAt) && value.ai.consentedAt > 0 ? value.ai.consentedAt : 0

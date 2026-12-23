@@ -494,9 +494,9 @@ test('the footer exposes feedback and voluntary support entries', () => {
   assert.match(css, /\.sc-footerLink \{/)
   assert.match(css, /\.sc-supportQr \{/)
   assert.equal(zh['footer.feedback'], '反馈与建议')
-  assert.equal(zh['footer.support'], '支持我')
+  assert.equal(zh['footer.support'], '支持作者')
   assert.equal(en['footer.feedback'], 'Feedback & suggestions')
-  assert.equal(en['footer.support'], 'Support me')
+  assert.equal(en['footer.support'], 'Support the author')
 })
 
 test('both locale dictionaries have identical keys and cover state/factor/kind keys', () => {
@@ -517,7 +517,7 @@ test('both locale dictionaries have identical keys and cover state/factor/kind k
     assert.ok(en[`quote.collection.${collection}`])
     assert.ok(zh[`quote.collection.${collection}`])
   }
-  for (const key of ['weekday.mon', 'weekday.sun', 'report.week.title', 'report.weekCount', 'report.stage.title', 'report.stageCount', 'factor.correlation', 'form.dateFuture', 'stage.gap', 'stage.earlyTitle', 'stage.earlyBody', 'today.eyebrow', 'today.tuneLabel', 'share.title', 'quote.afterSaveTitle', 'quote.openAria', 'form.sleepRecalc', 'records.sleepHours', 'records.cycleHint', 'records.detailsShow', 'records.detailsHide']) {
+  for (const key of ['weekday.mon', 'weekday.sun', 'report.week.title', 'report.weekCount', 'report.stage.title', 'report.stageCount', 'factor.correlation', 'form.dateFuture', 'stage.gap', 'stage.earlyTitle', 'stage.earlyBody', 'today.eyebrow', 'today.tuneLabel', 'share.title', 'quote.afterSaveTitle', 'quote.openAria', 'form.sleepRecalc', 'records.sleepHours', 'records.detailsShow', 'records.detailsHide']) {
     assert.ok(en[key], `missing en ${key}`)
     assert.ok(zh[key], `missing zh ${key}`)
   }
@@ -616,7 +616,7 @@ test('the deep-green theme is scoped to the plugin in light and dark appearances
 test('manifest, patch and resources keep the reserved package identity', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(packageRoot, 'package.json'), 'utf8'))
   assert.equal(manifest.name, '@dsh-local/view-5eab93de-0087-4b04-b20e-8ae616200e0b')
-  assert.equal(manifest.version, '1.0.20')
+  assert.equal(manifest.version, '1.1.0')
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
   assert.equal(manifest.dsh.client.platform, 'web')
   assert.equal(manifest.exports['./client'], './client.js')

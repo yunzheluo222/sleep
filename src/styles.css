@@ -76,7 +76,7 @@ body[data-ds-dark-theme] .sc-page {
 .sc-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px 24px;
   padding-top: 28px;
@@ -97,13 +97,6 @@ body[data-ds-dark-theme] .sc-page {
   line-height: 28px;
   font-weight: 500;
   letter-spacing: 0.01em;
-}
-
-.sc-subtitle {
-  margin: 4px 0 0;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--dsw-alias-label-secondary);
 }
 
 .sc-headerActions {
@@ -521,12 +514,6 @@ body[data-ds-dark-theme] .sc-page {
   overflow-wrap: anywhere;
 }
 
-.sc-weekMeta {
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--dsw-alias-label-secondary);
-}
-
 .sc-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -759,6 +746,157 @@ body[data-ds-dark-theme] .sc-page {
   flex: none;
 }
 
+/* Sleep wisdom — one daily footnote teaser, full list in a dialog */
+
+.sc-wisdomTeaser {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 72%, transparent);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sc-wisdomTeaser:hover .sc-wisdomTeaserMore,
+.sc-wisdomTeaser:focus-visible .sc-wisdomTeaserMore {
+  color: var(--dsw-alias-brand-primary);
+}
+
+.sc-wisdomTeaser:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.sc-wisdomTeaserCopy {
+  flex: 1;
+  min-width: 0;
+}
+
+.sc-wisdomTeaserMore {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  color: var(--dsw-alias-brand-primary);
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.sc-wisdomDialog {
+  width: min(860px, calc(100vw - 32px));
+}
+
+.sc-wisdomDialogBody {
+  padding-top: 0;
+}
+
+.sc-wisdomDialogIntro {
+  margin: 0 0 12px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 19px;
+}
+
+.sc-wisdomGroups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.sc-wisdomGroup {
+  min-width: 0;
+  padding: 12px 14px 4px;
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 78%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-2) 55%, transparent);
+}
+
+.sc-wisdomGroupTitle {
+  margin: 0 0 8px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 600;
+}
+
+.sc-wisdomList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sc-wisdomItem {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 55%, transparent);
+}
+
+.sc-wisdomItem:first-child {
+  padding-top: 2px;
+  border-top: 0;
+}
+
+.sc-wisdomNum {
+  flex: none;
+  width: 1.5em;
+  padding-top: 1px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.sc-wisdomBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.sc-wisdomItemHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sc-wisdomItemTitle {
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 600;
+}
+
+.sc-wisdomToday {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 13%, transparent);
+  color: var(--dsw-alias-brand-primary);
+  font-size: 10px;
+  line-height: 17px;
+}
+
+.sc-wisdomText {
+  margin: 2px 0 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
 /* Sections and records */
 
 .sc-sectionHead {
@@ -930,10 +1068,6 @@ body[data-ds-dark-theme] .sc-page {
   color: var(--dsw-alias-brand-primary);
   border-color: color-mix(in srgb, var(--dsw-alias-brand-primary) 28%, transparent);
   background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent);
-}
-
-.sc-recordsCycleHint {
-  margin: -6px 0 12px;
 }
 
 .sc-recordDetails {
@@ -1406,6 +1540,7 @@ body[data-ds-dark-theme] .sc-page {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin-left: auto;
 }
 
 .sc-pointsHint {
@@ -1659,6 +1794,45 @@ body[data-ds-dark-theme] .sc-page {
   text-align: center;
 }
 
+.sc-guideDialog {
+  width: min(620px, calc(100vw - 32px));
+}
+
+.sc-guideIntro {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.sc-guideSections {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sc-guideSection {
+  padding-top: 14px;
+  border-top: 1px solid var(--dsw-alias-border-l1);
+}
+
+.sc-guideSectionTitle {
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.sc-guideText {
+  margin: 0 0 4px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+  line-height: 21px;
+}
+
+.sc-guideText:last-child {
+  margin-bottom: 0;
+}
+
 .sc-dialogInner {
   display: flex;
   flex-direction: column;
@@ -1784,6 +1958,7 @@ textarea.sc-textarea {
 
 .sc-inputWithUnit {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -1865,6 +2040,14 @@ textarea.sc-textarea {
   flex: none;
   color: var(--dsw-alias-label-secondary);
   font-size: 12px;
+}
+
+.sc-sleepPreviewInline {
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
 }
 
 .sc-hintText {
@@ -2058,6 +2241,10 @@ textarea.sc-textarea {
 /* Responsive */
 
 @media (max-width: 860px) {
+  .sc-wisdomGroups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .sc-factorGrid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2100,6 +2287,14 @@ textarea.sc-textarea {
 
   .sc-card {
     padding: 16px;
+  }
+
+  .sc-wisdomGroup {
+    padding: 10px 12px 4px;
+  }
+
+  .sc-wisdomTeaser {
+    flex-wrap: wrap;
   }
 
   .sc-today {
