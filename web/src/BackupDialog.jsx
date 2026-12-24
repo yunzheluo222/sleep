@@ -17,7 +17,7 @@ function importErrorKey(error) {
  * The web app stores everything in localStorage, which browsers may clear.
  * This dialog gives a plain JSON export and a guarded restore flow.
  */
-export default function BackupDialog({ t, onClose }) {
+export default function BackupDialog({ t, onClose, onRestored }) {
   const fileInput = useRef(null)
   const [pending, setPending] = useState(null)
   const [errorKey, setErrorKey] = useState('')
@@ -63,8 +63,11 @@ export default function BackupDialog({ t, onClose }) {
     setBusy(true)
     setErrorKey('')
     try {
-      restoreBackup(pending.state)
-      window.location.reload()
+      const restored = restoreBackup(pending.state)
+      // The web app has no host page to refresh it, so reload. A host that
+      // embeds the shared page (the DSH plugin) can refresh its own state.
+      if (onRestored) onRestored(restored)
+      else window.location.reload()
     } catch {
       setBusy(false)
       setErrorKey('web.importFailed')

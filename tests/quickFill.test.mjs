@@ -1,0 +1,98 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { CYCLE_MINUTES } from '../src/model.js'
+import { normalizeQuickText, parseRecordText } from '../src/quickFill.js'
+
+const CAMP_SAMPLE = `【 睡眠数据
+   - 昨晚入睡时间：22:30
+   - 今早起床时间：06:57
+   - 睡眠周期：6个
+
+2. 睡眠记录
+今天自然醒的状态和以往 8 点醒时的感觉是一样的，我知道这应该是休息好了。
+起来后看了会儿书。
+3. 当下觉察
+赛季结束了，我看了一个多月哈登的球，今天终于是输了，然后结束了。
+其实这一路赢下了 8 场季后赛，没能赢下第三轮。从 5 月 1 号到现在，一直时刻关注着哈登的比赛和季后赛进展的。但今天这一切都结束了。这样也好，就可以用平常心去关注剩下的赛事了。
+平常心地回到生活。】`
+
+test('parses the sleep-camp check-in layout into the right fields', () => {
+  const parsed = parseRecordText(CAMP_SAMPLE)
+
+  assert.equal(parsed.bedtime, '22:30')
+  assert.equal(parsed.waketime, '06:57')
+  assert.equal(parsed.sleepMinutes, 6 * CYCLE_MINUTES)
+  assert.equal(parsed.state, 'energized')
+  assert.match(parsed.sleepLog, /^今天自然醒的状态/)
+  assert.match(parsed.sleepLog, /起来后看了会儿书。$/)
+  assert.match(parsed.note, /^赛季结束了/)
+  assert.match(parsed.note, /平常心地回到生活。$/)
+  assert.equal(parsed.dreamLog, undefined)
+  assert.equal(parsed.successLog, undefined)
+  assert.equal(parsed.gratitudeLog, undefined)
+  assert.equal(parsed.factors, undefined)
+  assert.ok(!parsed.sleepLog.includes('当下觉察'))
+})
+
+test('parses a single-line dictation with inline section headings', () => {
+  const text = '睡眠数据 昨晚十一点半睡 今早六点五十七醒 睡眠周期六个 睡前刷手机喝了咖啡 '
+    + '睡眠记录 今天醒来觉得精力不错。 梦境记录 梦到在海边散步。 '
+    + '成功日记 今天完成了报告。 感恩日记 感谢朋友陪我聊天。 当下觉察 今天心情平静。'
+
+  assert.deepEqual(parseRecordText(text), {
+    bedtime: '23:30',
+    waketime: '06:57',
+    sleepMinutes: 6 * CYCLE_MINUTES,
+    state: 'energized',
+    factors: ['caffeine', 'screens'],
+    sleepLog: '今天醒来觉得精力不错。',
+    dreamLog: '梦到在海边散步。',
+    successLog: '今天完成了报告。',
+    gratitudeLog: '感谢朋友陪我聊天。',
+    note: '今天心情平静。',
+  })
+})
+
+test('handles colon headings, Chinese clock times, and diary-only text', () => {
+  const full = parseRecordText('睡眠数据：入睡 22:30，起床 06:57，睡眠周期 6个\n睡眠记录：休息好了。')
+  assert.equal(full.bedtime, '22:30')
+  assert.equal(full.waketime, '06:57')
+  assert.equal(full.sleepMinutes, 540)
+  assert.equal(full.sleepLog, '休息好了。')
+
+  assert.deepEqual(parseRecordText('睡眠记录：今天起床后收拾了房间。'), {
+    sleepLog: '今天起床后收拾了房间。',
+  })
+
+  assert.deepEqual(parseRecordText('昨晚11点睡，早上7点醒。'), {
+    bedtime: '23:00',
+    waketime: '07:00',
+  })
+})
+
+test('rounds sleep durations to the app half-cycle model', () => {
+  assert.equal(parseRecordText('睡了 390 分钟。').sleepMinutes, 405)
+  assert.equal(parseRecordText('昨晚睡了6个半小时。').sleepMinutes, 405)
+  assert.equal(parseRecordText('实际睡眠 7小时30分钟。').sleepMinutes, 450)
+  assert.equal(parseRecordText('睡眠周期 4.5 个。').sleepMinutes, 405)
+  assert.equal(normalizeQuickText('十一点半'), '11:30')
+})
+
+test('does not invent times or states; negated factors stay unchecked', () => {
+  assert.deepEqual(parseRecordText(''), {})
+  assert.deepEqual(parseRecordText('abc'), {})
+  assert.deepEqual(parseRecordText('今天心情很好。'), {})
+
+  const negated = parseRecordText('昨晚11点睡，早上7点醒，睡前没有喝咖啡，也没有刷手机。')
+  assert.equal(negated.bedtime, '23:00')
+  assert.equal(negated.waketime, '07:00')
+  assert.equal(negated.factors, undefined)
+  assert.equal(negated.state, undefined)
+})
+
+test('recognises screen-time phrases without requiring the exact base wording', () => {
+  const parsed = parseRecordText('昨晚11点睡，早上7点醒。睡前喝了咖啡、刷了手机。梦境记录：梦到朋友。')
+  assert.deepEqual(parsed.factors, ['caffeine', 'screens'])
+  assert.equal(parsed.dreamLog, '梦到朋友。')
+  assert.equal(parsed.sleepLog, undefined)
+})

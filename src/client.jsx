@@ -4,7 +4,10 @@
  * Registers the shared page from app.jsx as a main-area panel and its icon in
  * the left sidebar. The standalone web app imports app.jsx directly.
  */
+import { useState } from 'react'
 import { SleepCycleIcon, SleepCyclePage } from './app.jsx'
+import BackupDialog from '../web/src/BackupDialog.jsx'
+import { STORAGE_KEY } from './model.js'
 import { NS, en, zh } from './locales.js'
 
 const PACKAGE_NAME = '@dsh-local/view-5eab93de-0087-4b04-b20e-8ae616200e0b'
@@ -12,6 +15,49 @@ const PANEL_ID = `${PACKAGE_NAME}:sleep-cycle`
 
 /** Required Client services: slot registration, localized copy, and panel navigation. */
 export const inject = ['slots', 'locale', 'layout']
+
+/**
+ * The DSH host has no standalone settings/backup toolbar of its own, so give
+ * the shared page the same JSON backup flow as the web app. A restore is
+ * written to the same localStorage key; the shared page already listens for
+ * `storage`, so a synthetic event refreshes it without reloading DSH.
+ */
+export function SleepCyclePanel(props) {
+  const [backupOpen, setBackupOpen] = useState(false)
+  const t = props.t
+
+  function handleRestored() {
+    setBackupOpen(false)
+    try {
+      window.dispatchEvent(new StorageEvent('storage', {
+        key: STORAGE_KEY,
+        newValue: window.localStorage.getItem(STORAGE_KEY),
+      }))
+    } catch {
+      // If the host does not allow constructing StorageEvent, the next open
+      // of the page will still read the restored value from localStorage.
+    }
+  }
+
+  return (
+    <SleepCyclePage
+      {...props}
+      onOpenBackup={() => setBackupOpen(true)}
+      extras={(
+        <>
+          {props.extras}
+          {backupOpen ? (
+            <BackupDialog
+              t={t}
+              onClose={() => setBackupOpen(false)}
+              onRestored={handleRestored}
+            />
+          ) : null}
+        </>
+      )}
+    />
+  )
+}
 
 /**
  * Install the sidebar launcher and its page for the lifetime of this plugin.
@@ -25,7 +71,7 @@ export function apply(ctx) {
     name: 'main',
     key: PANEL_ID,
     locale: NS,
-  }, SleepCyclePage))
+  }, SleepCyclePanel))
 
   ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
     name: 'sidebar.panellist',

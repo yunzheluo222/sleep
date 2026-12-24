@@ -31,6 +31,7 @@ __export(client_exports, {
   inject: () => inject
 });
 module.exports = __toCommonJS(client_exports);
+var import_react3 = require("react");
 
 // src/app.jsx
 var import_react = require("react");
@@ -1941,6 +1942,47 @@ body[data-ds-dark-theme] .sc-page {
   grid-column: 1 / -1;
 }
 
+.sc-quickFill {
+  margin: 0 0 18px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 28%, var(--dsw-alias-border-l1));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 5%, var(--dsw-alias-bg-base));
+}
+
+.sc-quickFillTitle {
+  margin: 0 0 4px;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.sc-quickFillInput {
+  margin-top: 8px;
+  min-height: 96px;
+}
+
+.sc-quickFillRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.sc-quickFillStatus {
+  flex: 1 1 180px;
+  margin: 0;
+  color: var(--dsw-alias-brand-primary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.sc-quickFillError {
+  display: block;
+  margin-top: 6px;
+}
+
 .sc-field {
   display: flex;
   flex-direction: column;
@@ -2495,6 +2537,153 @@ textarea.sc-textarea {
   .sc-progressFill,
   .sc-metricNote {
     transition: none;
+  }
+}
+
+/* Backup toolbar and dialog, shared with the standalone web app. The host
+   page only mounts these controls when a host supplies the storage helpers. */
+
+.sc-webbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: -6px 0 16px;
+}
+
+.sc-webbarBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 11px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 999px;
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.sc-webbarBtn:hover {
+  border-color: var(--dsw-alias-border-l2);
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+}
+
+.sc-webbarBtn:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 2px;
+}
+
+.web-dialog {
+  width: min(560px, calc(100vw - 32px));
+}
+
+.web-intro {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--dsw-alias-label-primary);
+}
+
+.web-hint {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.web-note {
+  margin: 12px 0 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 19px;
+}
+
+.web-testResult {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.web-testErr {
+  color: var(--dsw-alias-state-error-primary);
+  background: color-mix(in srgb, var(--dsw-alias-state-error-primary) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--dsw-alias-state-error-primary) 28%, transparent);
+}
+
+.web-dialogActions {
+  align-items: center;
+  margin-top: 16px;
+}
+
+.web-actionSpacer {
+  flex: 1 1 auto;
+}
+
+.web-backupActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 2px;
+}
+
+.web-fileInput {
+  display: none;
+}
+
+.web-backupPreview {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--dsw-alias-border-l1);
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-layer-2);
+}
+
+.web-backupFile {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.web-backupStats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.web-warning {
+  margin: 0;
+  color: var(--dsw-alias-state-warn-primary);
+  font-size: 12px;
+  line-height: 19px;
+}
+
+.web-backupConfirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+@media (max-width: 420px) {
+  .web-dialogActions {
+    row-gap: 8px;
   }
 }
 `;
@@ -3911,6 +4100,415 @@ function analysisEligible(state, kind, start) {
   return Boolean(stage) && stageReportReady(stage);
 }
 
+// src/quickFill.js
+var CN = "[\u96F6\u3007\u25CB\u4E00\u4E8C\u4E24\u4E09\u56DB\u4E94\u516D\u4E03\u516B\u4E5D\u5341]+";
+var CN_DIGITS = {
+  "\u96F6": 0,
+  "\u3007": 0,
+  "\u25CB": 0,
+  "\u4E00": 1,
+  "\u4E8C": 2,
+  "\u4E24": 2,
+  "\u4E09": 3,
+  "\u56DB": 4,
+  "\u4E94": 5,
+  "\u516D": 6,
+  "\u4E03": 7,
+  "\u516B": 8,
+  "\u4E5D": 9
+};
+var DIARY_KEYS = ["sleepLog", "dreamLog", "successLog", "gratitudeLog", "note"];
+var SECTION_ALIASES = [
+  ["sleepData", ["\u7761\u7720\u6570\u636E", "\u7761\u7720\u6570\u636E\u8BB0\u5F55", "\u7761\u7720\u60C5\u51B5", "\u7761\u7720\u4FE1\u606F", "sleep data", "sleep summary"]],
+  ["sleepLog", ["\u7761\u7720\u8BB0\u5F55", "\u7761\u7720\u65E5\u8BB0", "\u7761\u7720\u60C5\u51B5\u8BB0\u5F55", "sleep notes", "sleep note", "sleep log"]],
+  ["dreamLog", ["\u68A6\u5883\u8BB0\u5F55", "\u68A6\u5883\u65E5\u8BB0", "\u68A6\u7684\u8BB0\u5F55", "dream notes", "dream note", "dream log"]],
+  ["successLog", ["\u6210\u529F\u65E5\u8BB0", "\u6210\u529F\u8BB0\u5F55", "\u4ECA\u65E5\u6210\u529F", "\u6210\u529F\u5C0F\u4E8B", "success diary", "success log"]],
+  ["gratitudeLog", ["\u611F\u6069\u65E5\u8BB0", "\u611F\u6069\u8BB0\u5F55", "\u4ECA\u65E5\u611F\u6069", "\u611F\u8C22\u65E5\u8BB0", "gratitude diary", "gratitude log"]],
+  ["note", ["\u5F53\u4E0B\u89C9\u5BDF", "\u6B64\u523B\u89C9\u5BDF", "\u5F53\u4E0B\u611F\u53D7", "\u5F53\u4E0B\u8BB0\u5F55", "\u6B64\u523B\u611F\u53D7", "present awareness", "reflection"]]
+];
+var ALL_ALIASES = SECTION_ALIASES.flatMap(([key, aliases]) => aliases.map((alias) => ({ key, alias }))).sort((a, b) => b.alias.length - a.alias.length);
+var FACTOR_MATCHERS = [
+  { id: "caffeine", words: ["\u5496\u5561\u56E0", "\u5496\u5561", "\u62FF\u94C1", "\u7F8E\u5F0F", "\u6D53\u8336", "\u5976\u8336", "\u80FD\u91CF\u996E\u6599", "\u529F\u80FD\u6027\u996E\u6599"] },
+  { id: "alcohol", words: ["\u559D\u9152", "\u996E\u9152", "\u9152\u7CBE", "\u5564\u9152", "\u7EA2\u9152", "\u767D\u9152", "\u9E21\u5C3E\u9152", "\u5A01\u58EB\u5FCC", "\u4F0F\u7279\u52A0", "\u7C73\u9152", "\u6885\u5B50\u9152"] },
+  { id: "lateMeal", words: ["\u5BB5\u591C", "\u591C\u5BB5", "\u5403\u5F97\u592A\u9971", "\u5403\u592A\u9971", "\u5403\u5F97\u5F88\u9971", "\u5403\u5F97\u8FC7\u9971", "\u5403\u6491", "\u7761\u524D\u5403\u4E1C\u897F", "\u665A\u996D\u592A\u665A", "\u665A\u996D\u5403\u5F97\u592A\u665A"] },
+  {
+    id: "screens",
+    words: ["\u5237\u624B\u673A", "\u73A9\u624B\u673A", "\u770B\u624B\u673A", "\u5237\u89C6\u9891", "\u5237\u77ED\u89C6\u9891", "\u8FFD\u5267", "\u6253\u6E38\u620F", "\u73A9\u6E38\u620F", "\u770B\u5C4F\u5E55", "\u5F3A\u5149", "\u5C4F\u5E55"],
+    patterns: [
+      /刷[^。\n]{0,5}手机/,
+      /玩[^。\n]{0,5}手机/,
+      /看[^。\n]{0,5}手机/,
+      /刷[^。\n]{0,5}(?:视频|短视频)/,
+      /玩[^。\n]{0,5}游戏/
+    ]
+  },
+  { id: "hardExercise", words: ["\u5267\u70C8\u8FD0\u52A8", "\u9AD8\u5F3A\u5EA6\u8FD0\u52A8", "\u64B8\u94C1", "\u529B\u91CF\u8BAD\u7EC3", "HIIT", "\u591C\u8DD1", "\u7761\u524D\u8DD1\u6B65", "\u7761\u524D\u5065\u8EAB"] },
+  { id: "stress", words: ["\u538B\u529B\u5927", "\u538B\u529B\u5F88\u5927", "\u6709\u538B\u529B", "\u7126\u8651", "\u60F3\u592A\u591A", "\u80E1\u601D\u4E71\u60F3", "\u53CD\u590D\u601D\u8651", "\u5FC3\u4E8B", "\u5FC3\u70E6", "\u7D27\u5F20"] },
+  { id: "nap", words: ["\u5348\u7761", "\u5348\u4F11", "\u5348\u89C9", "\u5C0F\u7761", "\u6253\u76F9", "\u6253\u778C\u7761", "\u767D\u5929\u7761"] },
+  { id: "regularRoutine", words: ["\u89C4\u5F8B\u4F5C\u606F", "\u4F5C\u606F\u89C4\u5F8B", "\u5B9A\u65F6\u7761", "\u6309\u65F6\u7761", "\u6309\u65F6\u7761\u89C9", "\u56FA\u5B9A\u65F6\u95F4\u7761"] },
+  { id: "reading", words: ["\u7761\u524D\u9605\u8BFB"], patterns: [/睡前[^。\n]{0,8}(?:看书|读书|阅读|翻书)/] },
+  { id: "windDown", words: ["\u653E\u677E\u7EC3\u4E60", "\u547C\u5438\u7EC3\u4E60", "\u6DF1\u547C\u5438", "\u51A5\u60F3", "\u6B63\u5FF5", "\u62C9\u4F38", "\u6CE1\u811A", "\u745C\u4F3D", "\u542C\u8F7B\u97F3\u4E50"] },
+  { id: "calmRoom", words: ["\u73AF\u5883\u5B89\u9759", "\u5F88\u5B89\u9759", "\u5B89\u9759", "\u660F\u6697", "\u906E\u5149", "\u9694\u97F3", "\u9ED1\u6697", "\u623F\u95F4\u5F88\u9ED1"] },
+  { id: "daylight", words: ["\u6652\u592A\u9633", "\u767D\u5929\u6237\u5916", "\u6237\u5916\u6D3B\u52A8", "\u767D\u5929\u51FA\u95E8", "\u65E5\u7167", "\u9633\u5149"] }
+];
+var STATE_MATCHERS = [
+  ["energized", ["\u7CBE\u529B\u5145\u6C9B", "\u7CBE\u795E\u9971\u6EE1", "\u7CBE\u529B\u5F88\u597D", "\u7CBE\u529B\u4E0D\u9519", "\u5143\u6C14\u6EE1\u6EE1", "\u795E\u6E05\u6C14\u723D", "\u5145\u6EE1\u6D3B\u529B", "\u72B6\u6001\u5F88\u597D", "\u72B6\u6001\u4E0D\u9519", "\u7761\u5F97\u5F88\u597D", "\u7761\u5F97\u4E0D\u9519", "\u4F11\u606F\u597D\u4E86", "\u4F11\u606F\u5F97\u5F88\u597D", "\u6062\u590D\u5F97\u4E0D\u9519", "\u795E\u91C7\u5955\u5955"]],
+  ["steady", ["\u5E73\u7A33", "\u5E73\u9759", "\u653E\u677E", "\u72B6\u6001\u8FD8\u597D", "\u72B6\u6001\u4E00\u822C", "\u8FD8\u53EF\u4EE5", "\u633A\u597D", "\u6B63\u5E38", "\u8E0F\u5B9E", "\u81EA\u5728"]],
+  ["tired", ["\u6709\u4E9B\u75B2\u60EB", "\u5F88\u75B2\u60EB", "\u75B2\u60EB", "\u6709\u70B9\u7D2F", "\u5F88\u7D2F", "\u597D\u7D2F", "\u7D2F\u4E86", "\u72AF\u56F0", "\u56F0\u5026", "\u6CA1\u7CBE\u795E", "\u6CA1\u6709\u7CBE\u795E", "\u4E4F\u529B", "\u63D0\u4E0D\u8D77\u52B2"]],
+  ["foggy", ["\u660F\u6C89", "\u660F\u660F\u6C89\u6C89", "\u8111\u5B50\u53D1\u6C89", "\u8111\u96FE", "\u8FF7\u8FF7\u7CCA\u7CCA", "\u660F\u660F\u6B32\u7761", "\u5934\u660F", "\u8111\u5B50\u4E0D\u6E05"]],
+  ["tense", ["\u7D27\u7EF7", "\u7D27\u5F20", "\u7126\u8651", "\u538B\u529B\u5927", "\u538B\u529B\u5F88\u5927", "\u4E0D\u5B89", "\u5FD0\u5FD1", "\u5FC3\u70E6"]],
+  ["low", ["\u4F4E\u843D", "\u6CAE\u4E27", "\u96BE\u8FC7", "\u5FC3\u60C5\u4E0D\u597D", "\u4F24\u5FC3", "\u5931\u843D"]]
+];
+function cnToInt(text) {
+  if (!text) return NaN;
+  if (/^\d+$/.test(text)) return Number(text);
+  let total = 0;
+  let current = 0;
+  for (const ch of text) {
+    if (ch === "\u5341") {
+      total += (current || 1) * 10;
+      current = 0;
+    } else if (Object.prototype.hasOwnProperty.call(CN_DIGITS, ch)) {
+      current = CN_DIGITS[ch];
+    } else {
+      return NaN;
+    }
+  }
+  return total + current;
+}
+function pad22(value) {
+  return String(value).padStart(2, "0");
+}
+function normalizeForParsing(text) {
+  let s = text.replace(/\r\n?/g, "\n");
+  s = s.replace(/[０-９]/g, (ch) => String.fromCharCode(ch.codePointAt(0) - 65248));
+  s = s.replace(/：/g, ":");
+  s = s.replace(new RegExp(`(${CN})\\s*\u70B9\\s*\u534A`, "g"), (match, hour) => {
+    const h = cnToInt(hour);
+    return Number.isFinite(h) ? `${h}:30` : match;
+  });
+  s = s.replace(new RegExp(`(${CN})\\s*\u70B9\\s*(?:\u4E00\u523B)`, "g"), (match, hour) => {
+    const h = cnToInt(hour);
+    return Number.isFinite(h) ? `${h}:15` : match;
+  });
+  s = s.replace(new RegExp(`(${CN})\\s*\u70B9\\s*(?:\u4E09\u523B)`, "g"), (match, hour) => {
+    const h = cnToInt(hour);
+    return Number.isFinite(h) ? `${h}:45` : match;
+  });
+  s = s.replace(new RegExp(`(${CN})\\s*\u70B9\\s*(${CN})\\s*\u5206?`, "g"), (match, hour, minute) => {
+    const h = cnToInt(hour);
+    const m = cnToInt(minute);
+    return Number.isFinite(h) && Number.isFinite(m) && m < 60 ? `${h}:${pad22(m)}` : match;
+  });
+  s = s.replace(new RegExp(`(${CN})\\s*\u70B9`, "g"), (match, hour) => {
+    const h = cnToInt(hour);
+    return Number.isFinite(h) ? `${h}:00` : match;
+  });
+  s = s.replace(/(\d{1,2})\s*[点时]\s*(\d{1,2})\s*分?/g, (match, hour, minute) => {
+    const h = Number(hour);
+    const m = Number(minute);
+    return h <= 23 && m < 60 ? `${h}:${pad22(m)}` : match;
+  });
+  s = s.replace(/(\d{1,2})\s*[点时]\s*半/g, (match, hour) => {
+    const h = Number(hour);
+    return h <= 23 ? `${h}:30` : match;
+  });
+  s = s.replace(/(\d{1,2})\s*[点时]\s*整?/g, (match, hour) => {
+    const h = Number(hour);
+    return h <= 23 ? `${h}:00` : match;
+  });
+  s = s.replace(/(\d{1,2})\s*:\s*(\d{1,2})/g, (match, hour, minute) => {
+    const h = Number(hour);
+    const m = Number(minute);
+    return h <= 23 && m < 60 ? `${h}:${pad22(m)}` : match;
+  });
+  s = s.replace(new RegExp(`\u534A\u4E2A\\s*(\u5C0F\u65F6|\u949F\u5934)`, "g"), "0.5\u4E2A$1");
+  s = s.replace(new RegExp(`(${CN})\\s*\u4E2A\\s*\u534A\\s*(\u5C0F\u65F6|\u949F\u5934)`, "g"), (match, n, unit) => {
+    const value = cnToInt(n);
+    return Number.isFinite(value) ? `${value}\u4E2A\u534A${unit}` : match;
+  });
+  s = s.replace(new RegExp(`(${CN})\\s*\u4E2A?\\s*(\u5C0F\u65F6|\u949F\u5934|\u5206\u949F|\u5468\u671F)`, "g"), (match, n, unit) => {
+    const value = cnToInt(n);
+    return Number.isFinite(value) ? `${value}${unit}` : match;
+  });
+  s = s.replace(new RegExp(`((?:\u7761\u7720)?\u5468\u671F(?:\u6570)?\\s*(?:\u662F|\u4E3A|\u6709|\u7EA6|\u5927\u7EA6|\u5927\u6982|:)?\\s*)(${CN})(?=\\s*\u4E2A?(?:\\s*\u5468\u671F|\\s*\u534A)?)`, "g"), (match, prefix, n) => {
+    const value = cnToInt(n);
+    return Number.isFinite(value) ? `${prefix}${value}` : match;
+  });
+  return s;
+}
+function cleanSectionText(text) {
+  let value = String(text ?? "").replace(/\r\n?/g, "\n").trim();
+  value = value.replace(/^[：:]\s*/, "").replace(/\s*】\s*$/, "").trim();
+  return value;
+}
+function appendSection(sections, key, value) {
+  if (!DIARY_KEYS.includes(key)) return;
+  const clean = cleanSectionText(value);
+  if (!clean) return;
+  sections[key] = sections[key] ? `${sections[key]}
+${clean}` : clean;
+}
+function stripLinePrefix(line) {
+  let value = line.trim();
+  value = value.replace(/^#{1,6}\s*/, "");
+  value = value.replace(/^[-*+•]\s+/, "");
+  value = value.replace(/^\d+\s*[.、．)）]\s*/, "");
+  value = value.replace(/^[（(]\d+[)）]\s*/, "");
+  value = value.replace(/^\*+|\*+$/g, "").trim();
+  value = value.replace(/^【\s*/, "").replace(/\s*】$/, "").trim();
+  return value;
+}
+function matchHeadingLine(line) {
+  const value = stripLinePrefix(line);
+  if (!value) return null;
+  const lower = value.toLowerCase();
+  for (const { key, alias } of ALL_ALIASES) {
+    if (!lower.startsWith(alias.toLowerCase())) continue;
+    let rest = value.slice(alias.length);
+    if (/^[。.!！?？]+$/.test(rest.trim())) rest = "";
+    if (rest && !/^[:：\-—]/.test(rest.trimStart())) continue;
+    rest = rest.replace(/^\s*[:：\-—]?\s*/, "");
+    return { key, content: cleanSectionText(rest) };
+  }
+  return null;
+}
+function splitByLineHeadings(text) {
+  const lines = text.split("\n");
+  const headings = [];
+  let offset = 0;
+  for (const line of lines) {
+    const head = matchHeadingLine(line);
+    if (head) headings.push({ ...head, lineStart: offset, lineEnd: offset + line.length });
+    offset += line.length + 1;
+  }
+  if (!headings.length) return null;
+  const sections = {};
+  const blocks = [];
+  for (let i = 0; i < headings.length; i += 1) {
+    const heading = headings[i];
+    const next = headings[i + 1];
+    let body = text.slice(Math.min(text.length, heading.lineEnd + 1), next ? next.lineStart : text.length);
+    if (heading.content) body = heading.content + (body.trim() ? `
+${body}` : "");
+    const content = cleanSectionText(body);
+    blocks.push({ key: heading.key, content });
+    appendSection(sections, heading.key, content);
+  }
+  const first = headings[0];
+  const preamble = text.slice(0, first.lineStart);
+  const sleepData = blocks.filter((block) => block.key === "sleepData").map((block) => block.content).join("\n");
+  const dataText = [preamble, sleepData].filter((part) => part.trim()).join("\n");
+  return { sections, dataText };
+}
+function findInlineHeadings(text) {
+  const matches = [];
+  const lowerText = text.toLowerCase();
+  for (const { key, alias } of ALL_ALIASES) {
+    const needle = alias.toLowerCase();
+    let from = 0;
+    while (from <= lowerText.length - needle.length) {
+      const index = lowerText.indexOf(needle, from);
+      if (index === -1) break;
+      const before = text.slice(Math.max(0, index - 4), index);
+      const atBoundary = index === 0 || /[\s。！？!?；;，,、:：>#*\-\]）)】]$/.test(before);
+      if (atBoundary) matches.push({ key, start: index, end: index + alias.length });
+      from = index + needle.length;
+    }
+  }
+  matches.sort((a, b) => a.start - b.start || b.end - a.end);
+  const headings = [];
+  for (const match of matches) {
+    if (headings.length && match.start < headings[headings.length - 1].end) continue;
+    headings.push(match);
+  }
+  return headings;
+}
+function splitByInlineHeadings(text) {
+  const headings = findInlineHeadings(text);
+  if (!headings.length) return null;
+  const sections = {};
+  const blocks = [];
+  for (let i = 0; i < headings.length; i += 1) {
+    const heading = headings[i];
+    const next = headings[i + 1];
+    let body = text.slice(heading.end, next ? next.start : text.length);
+    body = body.replace(/^\s*[:：\-—]?\s*/, "");
+    body = body.replace(/^[。.、，,；;]\s*/, "");
+    const content = cleanSectionText(body);
+    blocks.push({ key: heading.key, content });
+    appendSection(sections, heading.key, content);
+  }
+  const preamble = text.slice(0, headings[0].start);
+  const sleepData = blocks.filter((block) => block.key === "sleepData").map((block) => block.content).join("\n");
+  const dataText = [preamble, sleepData].filter((part) => part.trim()).join("\n");
+  return { sections, dataText };
+}
+function isNegatedAt(text, index, length) {
+  const before = text.slice(Math.max(0, index - 10), index);
+  const clause = before.split(/[。！？!?；;，,\n]/).pop() || "";
+  if (/(?:并没有|没有|没|不|未|无|并非|不是|不太|不怎么|不够|并不)[^，。！？；;\n]{0,3}$/.test(clause)) return true;
+  const after = text.slice(index + length, index + length + 3);
+  return /^(?:没|没有|未)/.test(after);
+}
+function hasAffirmedWord(text, word) {
+  let from = 0;
+  while (from <= text.length - word.length) {
+    const index = text.indexOf(word, from);
+    if (index === -1) break;
+    if (!isNegatedAt(text, index, word.length)) return true;
+    from = index + word.length;
+  }
+  return false;
+}
+function hasAffirmedPattern(text, pattern) {
+  const copy = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`);
+  let match;
+  while ((match = copy.exec(text)) !== null) {
+    if (!/没有|没|不|未|无/.test(match[0]) && !isNegatedAt(text, match.index, match[0].length)) return true;
+    if (match[0].length === 0) copy.lastIndex += 1;
+  }
+  return false;
+}
+function findFactors(text) {
+  const found = [];
+  for (const matcher of FACTOR_MATCHERS) {
+    if (!FACTOR_IDS.includes(matcher.id)) continue;
+    const hit = (matcher.words || []).some((word) => hasAffirmedWord(text, word)) || (matcher.patterns || []).some((pattern) => hasAffirmedPattern(text, pattern));
+    if (hit) found.push(matcher.id);
+  }
+  return FACTOR_IDS.filter((id) => found.includes(id));
+}
+function findState(text) {
+  let best = null;
+  for (const stateId of STATE_IDS) {
+    const words = STATE_MATCHERS.find(([id]) => id === stateId)?.[1] || [];
+    let index = Infinity;
+    for (const word of words) {
+      let from = 0;
+      while (from <= text.length - word.length) {
+        const at = text.indexOf(word, from);
+        if (at === -1) break;
+        if (!isNegatedAt(text, at, word.length)) {
+          index = Math.min(index, at);
+          break;
+        }
+        from = at + word.length;
+      }
+    }
+    if (index !== Infinity && (!best || index < best.index)) best = { state: stateId, index };
+  }
+  return best?.state;
+}
+var TIME = "(\\d{1,2}):([0-5]\\d)";
+var MORNING = /(?:早上|早晨|上午|清晨|今早|今晨)/;
+var EVENING = /(?:昨晚|昨夜|晚上|夜间|夜里|今晚|睡前)/;
+var AFTERNOON = /(?:下午|傍晚|中午)/;
+var EARLY = /凌晨/;
+function normalizeMeridiem(hour, minute, kind, before) {
+  if (hour > 23 || minute > 59) return null;
+  const clause = before.split(/[。！？!?；;\n]/).pop() || before;
+  const lastClause = clause.split(/[，,]/).pop() || clause;
+  if (EARLY.test(lastClause)) return hour === 12 ? 0 : hour;
+  if (MORNING.test(lastClause)) return hour === 12 ? 0 : hour;
+  if (AFTERNOON.test(lastClause)) return hour < 12 ? hour + 12 : hour;
+  if (EVENING.test(lastClause)) {
+    if (hour === 12) return 0;
+    if (hour >= 6 && hour < 12) return hour + 12;
+    return hour;
+  }
+  if (kind === "bedtime") {
+    if (hour === 12) return 0;
+    if (hour >= 6 && hour < 12) return hour + 12;
+  }
+  return hour;
+}
+function extractTime(text, kind) {
+  const rules = kind === "bedtime" ? [
+    new RegExp(`(?:\u5165\u7761\u65F6\u95F4|\u5165\u7761\u65F6\u523B|\u4E0A\u5E8A\u65F6\u95F4|\u4E0A\u5E8A\u65F6\u523B|\u7761\u89C9\u65F6\u95F4|\u7761\u89C9\u65F6\u523B|\u5165\u7761|\u4E0A\u5E8A|\u7761\u7740(?:\u65F6\u95F4|\u65F6\u523B)?)\\s*(?:\u662F|\u4E3A|\u5728|:)?\\s*${TIME}`),
+    new RegExp(`${TIME}\\s*(?:\u5DE6\u53F3|\u524D\u540E|\u4E0A\u4E0B)?\\s*(?:\u5165\u7761|\u4E0A\u5E8A|\u7761\u7740|\u7761\u89C9|\u7761)`)
+  ] : [
+    new RegExp(`(?:\u8D77\u5E8A\u65F6\u95F4|\u8D77\u5E8A\u65F6\u523B|\u9192\u6765\u65F6\u95F4|\u9192\u6765\u65F6\u523B|\u9192\u7684\u65F6\u95F4|\u8D77\u5E8A|\u9192\u6765|\u9192\u4E86|\u9192)\\s*(?:\u662F|\u4E3A|\u5728|:)?\\s*${TIME}`),
+    new RegExp(`${TIME}\\s*(?:\u5DE6\u53F3|\u524D\u540E|\u4E0A\u4E0B)?\\s*(?:\u8D77\u5E8A|\u8D77\u6765|\u9192\u6765|\u9192\u4E86|\u9192\u7684|\u9192)`)
+  ];
+  for (const rule of rules) {
+    const match = rule.exec(text);
+    if (!match) continue;
+    const rawHour = Number(match[1]);
+    const minute = Number(match[2]);
+    const before = text.slice(Math.max(0, match.index - 18), match.index);
+    const hour = normalizeMeridiem(rawHour, minute, kind, before);
+    if (hour === null) continue;
+    return `${pad22(hour)}:${pad22(minute)}`;
+  }
+  return void 0;
+}
+function normalizeCycles(value) {
+  if (!Number.isFinite(value)) return null;
+  const cycles = Math.round(value * 2) / 2;
+  if (cycles < 0.5 || cycles > MAX_SLEEP_CYCLES) return null;
+  return cycles * CYCLE_MINUTES;
+}
+function extractSleepMinutes(text) {
+  const cycleRules = [
+    new RegExp(`(?:\u7761\u7720\u5468\u671F|\u7761\u7720\u5FAA\u73AF|\u5468\u671F\u6570|\u5468\u671F)\\s*(?:\u662F|\u4E3A|\u6709|\u7EA6|\u5927\u7EA6|\u5927\u6982|:)?\\s*(\\d+(?:\\.\\d+)?)\\s*\u4E2A?(?:\\s*\u5468\u671F)?`),
+    /(?:睡了|睡眠)\s*(?:约|大约|大概)?\s*(\d+(?:\.\d+)?)\s*个?\s*周期/,
+    /(\d+(?:\.\d+)?)\s*个?\s*周期/
+  ];
+  for (const rule of cycleRules) {
+    const match = rule.exec(text);
+    if (!match) continue;
+    return normalizeCycles(Number(match[1])) ?? void 0;
+  }
+  const hourRules = [
+    new RegExp(`(?:\u5B9E\u9645\u7761\u7720(?:\u65F6\u957F|\u65F6\u95F4)?|\u7761\u7720\u65F6\u957F|\u603B\u7761\u7720|\u603B\u5171\u7761(?:\u4E86)?|\u4E00\u5171\u7761(?:\u4E86)?|\u7761\u7720\u65F6\u95F4)\\s*(?:\u662F|\u4E3A|\u6709|\u7EA6|\u5927\u7EA6|\u5927\u6982|:)?\\s*(\\d+(?:\\.\\d+)?)\\s*\u4E2A?\\s*(\u534A)?\\s*(?:\u5C0F\u65F6|\u949F\u5934|h)\\s*(?:(\\d+)\\s*(?:\u5206\u949F|\u5206))?`, "i"),
+    new RegExp(`\u7761(?:\u4E86|\u7740|\u5F97|\u8DB3)?\\s*(?:\u7EA6|\u5927\u7EA6|\u5927\u6982|\u8DB3|\u6EE1)?\\s*(\\d+(?:\\.\\d+)?)\\s*\u4E2A?\\s*(\u534A)?\\s*(?:\u5C0F\u65F6|\u949F\u5934|h)\\s*(?:(\\d+)\\s*(?:\u5206\u949F|\u5206))?`, "i")
+  ];
+  for (const rule of hourRules) {
+    const match = rule.exec(text);
+    if (!match) continue;
+    const hours = Number(match[1]) + (match[2] ? 0.5 : 0);
+    const minutes = hours * 60 + (match[3] ? Number(match[3]) : 0);
+    if (!Number.isFinite(minutes) || minutes <= 0) continue;
+    const cycles = Math.round(minutes / HALF_CYCLE_MINUTES) / 2;
+    return normalizeCycles(cycles) ?? void 0;
+  }
+  const minuteRule = new RegExp(`(?:\u5B9E\u9645\u7761\u7720(?:\u65F6\u957F|\u65F6\u95F4)?|\u7761\u7720\u65F6\u957F|\u603B\u7761\u7720|\u603B\u5171\u7761(?:\u4E86)?|\u7761(?:\u4E86)?)\\s*(?:\u662F|\u4E3A|\u6709|\u7EA6|\u5927\u7EA6|\u5927\u6982|:)?\\s*(\\d+)\\s*(?:\u5206\u949F|\u5206)`, "i");
+  const minuteMatch = minuteRule.exec(text);
+  if (minuteMatch) {
+    const cycles = Math.round(Number(minuteMatch[1]) / HALF_CYCLE_MINUTES) / 2;
+    return normalizeCycles(cycles) ?? void 0;
+  }
+  return void 0;
+}
+function parseRecordText(text) {
+  const raw = String(text ?? "").replace(/\r\n?/g, "\n");
+  if (!raw.trim()) return {};
+  let split = splitByLineHeadings(raw);
+  if (!split || Object.keys(split.sections).length === 0) {
+    const inline = splitByInlineHeadings(raw);
+    if (inline && (!split || Object.keys(inline.sections).length > 0)) split = inline;
+  }
+  const sections = split?.sections || {};
+  const dataText = split?.dataText || raw;
+  const normalizedData = normalizeForParsing(dataText);
+  const result = {};
+  const bedtime = extractTime(normalizedData, "bedtime");
+  const waketime = extractTime(normalizedData, "wake");
+  const sleepMinutes = extractSleepMinutes(normalizedData);
+  const state = findState(raw);
+  const factors = findFactors(raw);
+  if (bedtime) result.bedtime = bedtime;
+  if (waketime) result.waketime = waketime;
+  if (sleepMinutes !== void 0) result.sleepMinutes = sleepMinutes;
+  if (state) result.state = state;
+  if (factors.length) result.factors = factors;
+  for (const key of DIARY_KEYS) {
+    if (sections[key]) result[key] = sections[key];
+  }
+  return result;
+}
+
 // src/shareCard.js
 var SERIF_FONT = '"Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif';
 var SANS_FONT = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
@@ -5229,6 +5827,9 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
   const [gratitudeLog, setGratitudeLog] = (0, import_react.useState)(initial.gratitudeLog ?? "");
   const [note, setNote] = (0, import_react.useState)(initial.note ?? "");
   const [customText, setCustomText] = (0, import_react.useState)("");
+  const [quickText, setQuickText] = (0, import_react.useState)("");
+  const [quickStatus, setQuickStatus] = (0, import_react.useState)("");
+  const [quickError, setQuickError] = (0, import_react.useState)("");
   const [errors, setErrors] = (0, import_react.useState)({});
   const [factorError, setFactorError] = (0, import_react.useState)("");
   const dateRef = (0, import_react.useRef)(null);
@@ -5370,291 +5971,392 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
     setSleepTouched(true);
     clearError("sleep");
   }
+  function applyQuickFill() {
+    const text = quickText.trim();
+    if (!text) {
+      setQuickError(t("quickFill.empty"));
+      setQuickStatus("");
+      return;
+    }
+    let parsed;
+    try {
+      parsed = parseRecordText(text);
+    } catch (error) {
+      setQuickError(t("quickFill.failed"));
+      setQuickStatus("");
+      return;
+    }
+    let filled = 0;
+    const nextBedtime = parsed.bedtime ?? bedtime;
+    const nextWakeTime = parsed.waketime ?? wakeTime;
+    if (parsed.bedtime !== void 0) {
+      setBedtime(parsed.bedtime);
+      filled += 1;
+    }
+    if (parsed.waketime !== void 0) {
+      setWakeTime(parsed.waketime);
+      filled += 1;
+    }
+    if (parsed.sleepMinutes !== void 0) {
+      setSleepText((parsed.sleepMinutes / CYCLE_MINUTES).toFixed(1));
+      setSleepTouched(true);
+      filled += 1;
+    } else if (parsed.bedtime !== void 0 || parsed.waketime !== void 0) {
+      const suggested = defaultSleepCycles(nextBedtime, nextWakeTime);
+      if (suggested !== null) {
+        setSleepText(suggested.toFixed(1));
+        setSleepTouched(false);
+      }
+    }
+    if (parsed.state && STATE_IDS.includes(parsed.state)) {
+      setStateId(parsed.state);
+      filled += 1;
+    }
+    if (Array.isArray(parsed.factors) && parsed.factors.length > 0) {
+      setFactors(parsed.factors);
+      filled += 1;
+    }
+    const logSetters = [
+      ["sleepLog", setSleepLog],
+      ["dreamLog", setDreamLog],
+      ["successLog", setSuccessLog],
+      ["gratitudeLog", setGratitudeLog],
+      ["note", setNote]
+    ];
+    for (const [key, setter] of logSetters) {
+      if (parsed[key] !== void 0) {
+        setter(parsed[key]);
+        filled += 1;
+      }
+    }
+    if (filled === 0) {
+      setQuickError(t("quickFill.nothingFound"));
+      setQuickStatus("");
+      return;
+    }
+    setQuickError("");
+    setErrors({});
+    setFactorError("");
+    setQuickStatus(t("quickFill.filled", { n: filled }));
+  }
+  function clearQuickFill() {
+    setQuickText("");
+    setQuickStatus("");
+    setQuickError("");
+  }
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, { t, title: editing ? t("form.editTitle") : t("form.newTitle"), onClose, children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", { className: "sc-dialogForm", onSubmit: submit, noValidate: true, children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-dialogBody", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-formGrid", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.date") }),
+    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-dialogBody", children: [
+      !editing ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "sc-quickFill", "aria-labelledby": "sc-quick-title", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { id: "sc-quick-title", className: "sc-quickFillTitle", children: t("quickFill.title") }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-help", children: t("quickFill.hint") }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { className: "sc-srOnly", htmlFor: "sc-quick-text", children: t("quickFill.inputLabel") }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          "input",
+          "textarea",
           {
-            ref: dateRef,
-            className: "sc-input",
-            type: "date",
-            value: date,
-            disabled: editing,
-            max: editing ? void 0 : today,
-            "aria-invalid": errors.date || dateAlreadyTaken ? "true" : void 0,
-            "aria-describedby": errors.date ? "sc-date-error" : dateAlreadyTaken ? "sc-date-taken" : void 0,
-            autoFocus: !editing,
+            id: "sc-quick-text",
+            className: "sc-textarea sc-quickFillInput",
+            rows: 4,
+            value: quickText,
+            placeholder: t("quickFill.placeholder"),
+            autoFocus: true,
             onChange: (event) => {
-              setDate(event.target.value);
-              clearError("date");
+              setQuickText(event.target.value);
+              setQuickStatus("");
+              setQuickError("");
             }
           }
         ),
-        errors.date ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-date-error", className: "sc-errorText", role: "alert", children: errors.date }) : null,
-        !errors.date && dateAlreadyTaken ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-date-taken", className: "sc-errorText", children: t("form.dateTaken") }) : null
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.bedtime") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          "input",
-          {
-            ref: bedtimeRef,
-            className: "sc-input",
-            type: "time",
-            value: bedtime,
-            "aria-invalid": timeErrorText ? "true" : void 0,
-            "aria-describedby": timeErrorText ? "sc-time-error" : void 0,
-            onChange: handleBedtimeChange
-          }
-        )
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.waketime") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          "input",
-          {
-            className: "sc-input",
-            type: "time",
-            value: wakeTime,
-            "aria-invalid": timeErrorText ? "true" : void 0,
-            "aria-describedby": timeErrorText ? "sc-time-error" : void 0,
-            onChange: handleWakeTimeChange
-          }
-        )
-      ] }),
-      timeErrorText ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-time-error", className: "sc-errorText sc-fieldWide", role: "alert", children: timeErrorText }) : null,
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-field", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { className: "sc-label", htmlFor: "sc-sleep-input", children: t("form.sleep") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-inputWithUnit", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-cycleStepper", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-              "input",
-              {
-                id: "sc-sleep-input",
-                ref: sleepRef,
-                className: "sc-input",
-                type: "number",
-                inputMode: "decimal",
-                min: 0.5,
-                max: MAX_SLEEP_CYCLES,
-                step: 0.5,
-                value: sleepText,
-                placeholder: t("form.sleepPlaceholder"),
-                "aria-invalid": sleepErrorText ? "true" : void 0,
-                "aria-describedby": sleepErrorText ? "sc-sleep-error" : void 0,
-                onChange: (event) => {
-                  setSleepText(event.target.value);
-                  setSleepTouched(true);
-                  clearError("sleep");
-                }
-              }
-            ),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-stepperBtns", role: "group", "aria-label": t("form.sleepStepGroup"), children: [
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-                "button",
-                {
-                  type: "button",
-                  className: "sc-stepBtn",
-                  "aria-label": t("form.sleepStepUp"),
-                  title: t("form.sleepStepUp"),
-                  "aria-controls": "sc-sleep-input",
-                  disabled: !canStepSleepUp,
-                  onClick: () => stepSleep(0.5),
-                  children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "chevronUp", size: 12 })
-                }
-              ),
-              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-                "button",
-                {
-                  type: "button",
-                  className: "sc-stepBtn",
-                  "aria-label": t("form.sleepStepDown"),
-                  title: t("form.sleepStepDown"),
-                  "aria-controls": "sc-sleep-input",
-                  disabled: !canStepSleepDown,
-                  onClick: () => stepSleep(-0.5),
-                  children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "chevronDown", size: 12 })
-                }
-              )
-            ] })
-          ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-unitLabel", children: t("form.sleepUnit") }),
-          sleepValid && sleepMinutes !== null ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-sleepPreviewInline", children: t("form.sleepPreviewInline", { n: sleepHoursText(sleepMinutes) }) }) : null
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-quickFillRow", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn", onClick: applyQuickFill, children: t("quickFill.apply") }),
+          quickText ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn", onClick: clearQuickFill, children: t("quickFill.clear") }) : null,
+          quickStatus ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-quickFillStatus", role: "status", children: quickStatus }) : null
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-sleep-step-status", className: "sc-srOnly", "aria-live": "polite", children: sleepValid && sleepValue !== null ? t("form.sleepCurrent", { n: sleepValue.toFixed(1) }) : "" }),
-        sleepErrorText ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-sleep-error", className: "sc-errorText", role: "alert", children: sleepErrorText }) : null,
-        defaultCycles !== null && sleepTouched && sleepText !== defaultSleepText ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-link sc-recalcBtn", onClick: applyDefaultSleep, children: t("form.sleepRecalc") }) : null
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-field sc-fieldWide", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.state") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { ref: stateGroupRef, className: "sc-choiceGrid", role: "radiogroup", "aria-label": t("form.state"), "aria-describedby": errors.state ? "sc-state-error" : void 0, children: STATE_IDS.map((id, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          "button",
-          {
-            type: "button",
-            role: "radio",
-            "aria-checked": stateId === id,
-            tabIndex: stateId === id || !STATE_IDS.includes(stateId) && index === 0 ? 0 : -1,
-            className: "sc-choice",
-            onClick: () => {
-              setStateId(id);
-              clearError("state");
-            },
-            onKeyDown: (event) => handleStateKeyDown(event, index),
-            children: t(`state.${id}`)
-          },
-          id
-        )) }),
-        errors.state ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-state-error", className: "sc-errorText", role: "alert", children: errors.state }) : null
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-field sc-fieldWide", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.factors") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-choiceGrid", children: FACTOR_IDS.map((id) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          "button",
-          {
-            type: "button",
-            "aria-pressed": factors.includes(id),
-            className: "sc-factorToggle",
-            onClick: () => toggleFactor(id),
-            children: t(`factor.${id}`)
-          },
-          id
-        )) }),
-        customFactors.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-chips sc-customChips", children: customFactors.map((key) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "sc-chip sc-chipAccent", children: [
-          factorText2(key, t),
+        quickError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-errorText sc-quickFillError", role: "alert", children: quickError }) : null
+      ] }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-formGrid", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.date") }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-            "button",
+            "input",
             {
-              type: "button",
-              className: "sc-chipRemove",
-              "aria-label": t("form.removeFactor", { name: factorText2(key, t) }),
-              onClick: () => removeCustomFactor(key),
-              children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "x", size: 12 })
+              ref: dateRef,
+              className: "sc-input",
+              type: "date",
+              value: date,
+              disabled: editing,
+              max: editing ? void 0 : today,
+              "aria-invalid": errors.date || dateAlreadyTaken ? "true" : void 0,
+              "aria-describedby": errors.date ? "sc-date-error" : dateAlreadyTaken ? "sc-date-taken" : void 0,
+              onChange: (event) => {
+                setDate(event.target.value);
+                clearError("date");
+              }
+            }
+          ),
+          errors.date ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-date-error", className: "sc-errorText", role: "alert", children: errors.date }) : null,
+          !errors.date && dateAlreadyTaken ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-date-taken", className: "sc-errorText", children: t("form.dateTaken") }) : null
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.bedtime") }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            "input",
+            {
+              ref: bedtimeRef,
+              className: "sc-input",
+              type: "time",
+              value: bedtime,
+              "aria-invalid": timeErrorText ? "true" : void 0,
+              "aria-describedby": timeErrorText ? "sc-time-error" : void 0,
+              onChange: handleBedtimeChange
             }
           )
-        ] }, key)) }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-customRow", children: [
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.waketime") }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
             "input",
             {
               className: "sc-input",
-              type: "text",
-              value: customText,
-              placeholder: t("form.customPlaceholder"),
-              "aria-label": t("form.customAria"),
-              maxLength: MAX_CUSTOM_FACTOR_LENGTH + 1,
-              onChange: (event) => {
-                setCustomText(event.target.value);
-                setFactorError("");
-              },
-              onKeyDown: (event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  addCustomFactor();
+              type: "time",
+              value: wakeTime,
+              "aria-invalid": timeErrorText ? "true" : void 0,
+              "aria-describedby": timeErrorText ? "sc-time-error" : void 0,
+              onChange: handleWakeTimeChange
+            }
+          )
+        ] }),
+        timeErrorText ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-time-error", className: "sc-errorText sc-fieldWide", role: "alert", children: timeErrorText }) : null,
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-field", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { className: "sc-label", htmlFor: "sc-sleep-input", children: t("form.sleep") }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-inputWithUnit", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-cycleStepper", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                "input",
+                {
+                  id: "sc-sleep-input",
+                  ref: sleepRef,
+                  className: "sc-input",
+                  type: "number",
+                  inputMode: "decimal",
+                  min: 0.5,
+                  max: MAX_SLEEP_CYCLES,
+                  step: 0.5,
+                  value: sleepText,
+                  placeholder: t("form.sleepPlaceholder"),
+                  "aria-invalid": sleepErrorText ? "true" : void 0,
+                  "aria-describedby": sleepErrorText ? "sc-sleep-error" : void 0,
+                  onChange: (event) => {
+                    setSleepText(event.target.value);
+                    setSleepTouched(true);
+                    clearError("sleep");
+                  }
                 }
+              ),
+              /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-stepperBtns", role: "group", "aria-label": t("form.sleepStepGroup"), children: [
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                  "button",
+                  {
+                    type: "button",
+                    className: "sc-stepBtn",
+                    "aria-label": t("form.sleepStepUp"),
+                    title: t("form.sleepStepUp"),
+                    "aria-controls": "sc-sleep-input",
+                    disabled: !canStepSleepUp,
+                    onClick: () => stepSleep(0.5),
+                    children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "chevronUp", size: 12 })
+                  }
+                ),
+                /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+                  "button",
+                  {
+                    type: "button",
+                    className: "sc-stepBtn",
+                    "aria-label": t("form.sleepStepDown"),
+                    title: t("form.sleepStepDown"),
+                    "aria-controls": "sc-sleep-input",
+                    disabled: !canStepSleepDown,
+                    onClick: () => stepSleep(-0.5),
+                    children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "chevronDown", size: 12 })
+                  }
+                )
+              ] })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-unitLabel", children: t("form.sleepUnit") }),
+            sleepValid && sleepMinutes !== null ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-sleepPreviewInline", children: t("form.sleepPreviewInline", { n: sleepHoursText(sleepMinutes) }) }) : null
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-sleep-step-status", className: "sc-srOnly", "aria-live": "polite", children: sleepValid && sleepValue !== null ? t("form.sleepCurrent", { n: sleepValue.toFixed(1) }) : "" }),
+          sleepErrorText ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-sleep-error", className: "sc-errorText", role: "alert", children: sleepErrorText }) : null,
+          defaultCycles !== null && sleepTouched && sleepText !== defaultSleepText ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-link sc-recalcBtn", onClick: applyDefaultSleep, children: t("form.sleepRecalc") }) : null
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-field sc-fieldWide", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.state") }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { ref: stateGroupRef, className: "sc-choiceGrid", role: "radiogroup", "aria-label": t("form.state"), "aria-describedby": errors.state ? "sc-state-error" : void 0, children: STATE_IDS.map((id, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            "button",
+            {
+              type: "button",
+              role: "radio",
+              "aria-checked": stateId === id,
+              tabIndex: stateId === id || !STATE_IDS.includes(stateId) && index === 0 ? 0 : -1,
+              className: "sc-choice",
+              onClick: () => {
+                setStateId(id);
+                clearError("state");
+              },
+              onKeyDown: (event) => handleStateKeyDown(event, index),
+              children: t(`state.${id}`)
+            },
+            id
+          )) }),
+          errors.state ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { id: "sc-state-error", className: "sc-errorText", role: "alert", children: errors.state }) : null
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-field sc-fieldWide", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.factors") }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-choiceGrid", children: FACTOR_IDS.map((id) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            "button",
+            {
+              type: "button",
+              "aria-pressed": factors.includes(id),
+              className: "sc-factorToggle",
+              onClick: () => toggleFactor(id),
+              children: t(`factor.${id}`)
+            },
+            id
+          )) }),
+          customFactors.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-chips sc-customChips", children: customFactors.map((key) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "sc-chip sc-chipAccent", children: [
+            factorText2(key, t),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+              "button",
+              {
+                type: "button",
+                className: "sc-chipRemove",
+                "aria-label": t("form.removeFactor", { name: factorText2(key, t) }),
+                onClick: () => removeCustomFactor(key),
+                children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "x", size: 12 })
+              }
+            )
+          ] }, key)) }) : null,
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-customRow", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+              "input",
+              {
+                className: "sc-input",
+                type: "text",
+                value: customText,
+                placeholder: t("form.customPlaceholder"),
+                "aria-label": t("form.customAria"),
+                maxLength: MAX_CUSTOM_FACTOR_LENGTH + 1,
+                onChange: (event) => {
+                  setCustomText(event.target.value);
+                  setFactorError("");
+                },
+                onKeyDown: (event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    addCustomFactor();
+                  }
+                }
+              }
+            ),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn", onClick: addCustomFactor, children: t("action.addFactor") })
+          ] }),
+          factorError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: factorError }) : null
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field sc-fieldWide", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.sleepLog") }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            "textarea",
+            {
+              className: "sc-textarea",
+              rows: 2,
+              value: sleepLog,
+              placeholder: t("form.sleepLogPlaceholder"),
+              maxLength: MAX_LOG_LENGTH,
+              "aria-invalid": errors.sleepLog ? "true" : void 0,
+              onChange: (event) => {
+                setSleepLog(event.target.value);
+                clearError("sleepLog");
               }
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn", onClick: addCustomFactor, children: t("action.addFactor") })
+          errors.sleepLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: errors.sleepLog }) : null
         ] }),
-        factorError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: factorError }) : null
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field sc-fieldWide", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.sleepLog") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          "textarea",
-          {
-            className: "sc-textarea",
-            rows: 2,
-            value: sleepLog,
-            placeholder: t("form.sleepLogPlaceholder"),
-            maxLength: MAX_LOG_LENGTH,
-            "aria-invalid": errors.sleepLog ? "true" : void 0,
-            onChange: (event) => {
-              setSleepLog(event.target.value);
-              clearError("sleepLog");
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field sc-fieldWide", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.dreamLog") }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            "textarea",
+            {
+              className: "sc-textarea",
+              rows: 2,
+              value: dreamLog,
+              placeholder: t("form.dreamLogPlaceholder"),
+              maxLength: MAX_LOG_LENGTH,
+              "aria-invalid": errors.dreamLog ? "true" : void 0,
+              onChange: (event) => {
+                setDreamLog(event.target.value);
+                clearError("dreamLog");
+              }
             }
-          }
-        ),
-        errors.sleepLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: errors.sleepLog }) : null
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field sc-fieldWide", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.dreamLog") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          "textarea",
-          {
-            className: "sc-textarea",
-            rows: 2,
-            value: dreamLog,
-            placeholder: t("form.dreamLogPlaceholder"),
-            maxLength: MAX_LOG_LENGTH,
-            "aria-invalid": errors.dreamLog ? "true" : void 0,
-            onChange: (event) => {
-              setDreamLog(event.target.value);
-              clearError("dreamLog");
+          ),
+          errors.dreamLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: errors.dreamLog }) : null
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field sc-fieldWide", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.successLog") }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            "textarea",
+            {
+              className: "sc-textarea",
+              rows: 2,
+              value: successLog,
+              placeholder: t("form.successLogPlaceholder"),
+              maxLength: MAX_LOG_LENGTH,
+              "aria-invalid": errors.successLog ? "true" : void 0,
+              onChange: (event) => {
+                setSuccessLog(event.target.value);
+                clearError("successLog");
+              }
             }
-          }
-        ),
-        errors.dreamLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: errors.dreamLog }) : null
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field sc-fieldWide", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.successLog") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          "textarea",
-          {
-            className: "sc-textarea",
-            rows: 2,
-            value: successLog,
-            placeholder: t("form.successLogPlaceholder"),
-            maxLength: MAX_LOG_LENGTH,
-            "aria-invalid": errors.successLog ? "true" : void 0,
-            onChange: (event) => {
-              setSuccessLog(event.target.value);
-              clearError("successLog");
+          ),
+          errors.successLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: errors.successLog }) : null
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field sc-fieldWide", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.gratitudeLog") }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            "textarea",
+            {
+              className: "sc-textarea",
+              rows: 2,
+              value: gratitudeLog,
+              placeholder: t("form.gratitudeLogPlaceholder"),
+              maxLength: MAX_LOG_LENGTH,
+              "aria-invalid": errors.gratitudeLog ? "true" : void 0,
+              onChange: (event) => {
+                setGratitudeLog(event.target.value);
+                clearError("gratitudeLog");
+              }
             }
-          }
-        ),
-        errors.successLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: errors.successLog }) : null
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field sc-fieldWide", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.gratitudeLog") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          "textarea",
-          {
-            className: "sc-textarea",
-            rows: 2,
-            value: gratitudeLog,
-            placeholder: t("form.gratitudeLogPlaceholder"),
-            maxLength: MAX_LOG_LENGTH,
-            "aria-invalid": errors.gratitudeLog ? "true" : void 0,
-            onChange: (event) => {
-              setGratitudeLog(event.target.value);
-              clearError("gratitudeLog");
+          ),
+          errors.gratitudeLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: errors.gratitudeLog }) : null
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field sc-fieldWide", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.note") }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            "textarea",
+            {
+              className: "sc-textarea",
+              rows: 3,
+              value: note,
+              placeholder: t("form.notePlaceholder"),
+              maxLength: 200,
+              onChange: (event) => {
+                setNote(event.target.value);
+                clearError("note");
+              }
             }
-          }
-        ),
-        errors.gratitudeLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: errors.gratitudeLog }) : null
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field sc-fieldWide", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.note") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          "textarea",
-          {
-            className: "sc-textarea",
-            rows: 3,
-            value: note,
-            placeholder: t("form.notePlaceholder"),
-            maxLength: 200,
-            onChange: (event) => {
-              setNote(event.target.value);
-              clearError("note");
-            }
-          }
-        ),
-        errors.note ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: errors.note }) : null
+          ),
+          errors.note ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: errors.note }) : null
+        ] })
       ] })
-    ] }) }),
+    ] }),
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-dialogActions", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn", onClick: onClose, children: t("action.cancel") }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "submit", className: "sc-btn sc-btnPrimary", children: t("action.save") })
@@ -6380,6 +7082,240 @@ function SleepCyclePage({
   ] });
 }
 
+// web/src/BackupDialog.jsx
+var import_react2 = require("react");
+
+// web/src/backup.js
+var BACKUP_APP = "sleep-healing-web";
+var BACKUP_FORMAT_VERSION = 1;
+function fail(code, detail) {
+  const error = new Error(detail || code);
+  error.code = code;
+  return error;
+}
+function storedState() {
+  let raw;
+  try {
+    raw = window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    throw fail("storage");
+  }
+  if (!raw) return ensureWisdomStarted(emptyState());
+  try {
+    return ensureWisdomStarted(sanitizeState(JSON.parse(raw)));
+  } catch {
+    throw fail("invalid");
+  }
+}
+function summarizeState(state) {
+  const dates = Object.keys(state.records || {}).sort();
+  return {
+    records: dates.length,
+    reviews: Object.keys(state.reviews || {}).length,
+    analyses: Object.keys(state.analyses || {}).length,
+    from: dates[0] || "",
+    to: dates[dates.length - 1] || ""
+  };
+}
+function dateStamp(date = /* @__PURE__ */ new Date()) {
+  const pad = (value) => String(value).padStart(2, "0");
+  return [
+    date.getFullYear(),
+    pad(date.getMonth() + 1),
+    pad(date.getDate()),
+    "-",
+    pad(date.getHours()),
+    pad(date.getMinutes())
+  ].join("");
+}
+function buildBackupPackage() {
+  const state = storedState();
+  return {
+    fileName: `sleep-healing-backup-${dateStamp()}.json`,
+    data: {
+      app: BACKUP_APP,
+      formatVersion: BACKUP_FORMAT_VERSION,
+      exportedAt: (/* @__PURE__ */ new Date()).toISOString(),
+      state
+    },
+    summary: summarizeState(state)
+  };
+}
+function downloadBackup() {
+  const { fileName, data } = buildBackupPackage();
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = fileName;
+  anchor.rel = "noopener";
+  anchor.style.display = "none";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 3e3);
+  return fileName;
+}
+function parseBackup(text) {
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw fail("invalid");
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw fail("invalid");
+  let state = parsed;
+  if (parsed.app === BACKUP_APP) {
+    if (parsed.formatVersion !== BACKUP_FORMAT_VERSION) throw fail("unsupported");
+    state = parsed.state;
+  }
+  if (!state || typeof state !== "object" || Array.isArray(state)) throw fail("invalid");
+  if (state.version !== STATE_VERSION) {
+    throw fail(typeof state.version === "number" ? "unsupported" : "invalid");
+  }
+  let clean;
+  try {
+    clean = sanitizeState(state);
+  } catch {
+    throw fail("invalid");
+  }
+  const hadRecords = state.records && typeof state.records === "object" && Object.keys(state.records).length > 0;
+  if (hadRecords && Object.keys(clean.records || {}).length === 0) throw fail("invalid");
+  return ensureWisdomStarted(clean);
+}
+function restoreBackup(cleanState) {
+  try {
+    downloadBackup();
+  } catch {
+  }
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanState));
+  } catch {
+    throw fail("storage");
+  }
+  return cleanState;
+}
+
+// web/src/BackupDialog.jsx
+var import_jsx_runtime2 = require("react/jsx-runtime");
+function importErrorKey(error) {
+  if (error?.code === "unsupported") return "web.importUnsupported";
+  if (error?.code === "invalid") return "web.importInvalid";
+  return "web.importFileError";
+}
+function BackupDialog({ t, onClose, onRestored }) {
+  const fileInput = (0, import_react2.useRef)(null);
+  const [pending, setPending] = (0, import_react2.useState)(null);
+  const [errorKey, setErrorKey] = (0, import_react2.useState)("");
+  const [busy, setBusy] = (0, import_react2.useState)(false);
+  function handleDownload() {
+    setErrorKey("");
+    try {
+      downloadBackup();
+    } catch {
+      setErrorKey("web.exportFailed");
+    }
+  }
+  function openPicker() {
+    setErrorKey("");
+    if (fileInput.current) {
+      fileInput.current.value = "";
+      fileInput.current.click();
+    }
+  }
+  async function handleFile(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setPending(null);
+    setErrorKey("");
+    if (file.size > 8 * 1024 * 1024) {
+      setErrorKey("web.importInvalid");
+      return;
+    }
+    try {
+      const text = await file.text();
+      const state = parseBackup(text);
+      setPending({ name: file.name, state, summary: summarizeState(state) });
+    } catch (error) {
+      setErrorKey(importErrorKey(error));
+    }
+  }
+  function handleRestore() {
+    if (!pending || busy) return;
+    setBusy(true);
+    setErrorKey("");
+    try {
+      const restored = restoreBackup(pending.state);
+      if (onRestored) onRestored(restored);
+      else window.location.reload();
+    } catch {
+      setBusy(false);
+      setErrorKey("web.importFailed");
+    }
+  }
+  const summary = pending?.summary;
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(Dialog, { t, title: t("web.backupTitle"), onClose, className: "web-dialog", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "sc-dialogBody", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "web-intro", children: t("web.backupIntro") }),
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "web-note", children: t("web.backupNote") }),
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "web-backupActions", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", className: "sc-btn sc-btnPrimary", onClick: handleDownload, children: t("web.backupDownload") }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", className: "sc-btn", onClick: openPicker, children: t("web.backupRestore") }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+        "input",
+        {
+          ref: fileInput,
+          className: "web-fileInput",
+          type: "file",
+          accept: ".json,application/json",
+          tabIndex: -1,
+          "aria-hidden": "true",
+          onChange: handleFile
+        }
+      )
+    ] }),
+    errorKey ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "web-testResult web-testErr", role: "alert", children: t(errorKey) }) : null,
+    pending && summary ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "web-backupPreview", "aria-label": t("web.backupFileChosen", { name: pending.name }), children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "web-backupFile", children: t("web.backupFileChosen", { name: pending.name }) }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("p", { className: "web-backupStats", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: t("web.statsRecords", { n: summary.records }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: t("web.statsReviews", { n: summary.reviews }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: t("web.statsAnalyses", { n: summary.analyses }) })
+      ] }),
+      summary.from ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "web-hint", children: t("web.backupRange", { from: summary.from, to: summary.to }) }) : null,
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "web-warning", children: t("web.importWarning") }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "web-backupConfirm", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          "button",
+          {
+            type: "button",
+            className: "sc-btn sc-btnPrimary",
+            disabled: busy,
+            onClick: handleRestore,
+            children: t("web.importConfirm")
+          }
+        ),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          "button",
+          {
+            type: "button",
+            className: "sc-btn",
+            disabled: busy,
+            onClick: () => {
+              setPending(null);
+              setErrorKey("");
+            },
+            children: t("web.cancel")
+          }
+        )
+      ] })
+    ] }) : null,
+    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "sc-dialogActions sc-dialogActionsInBody web-dialogActions", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "web-actionSpacer" }),
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", className: "sc-btn", onClick: onClose, children: t("action.close") })
+    ] })
+  ] }) });
+}
+
 // src/locales.js
 var NS = "sleepcycle.view";
 var en = {
@@ -6532,6 +7468,16 @@ var en = {
   "form.noteMax": "Present-moment awareness can be up to 200 characters.",
   "form.dateFixed": "The date is the wake-up day and cannot be changed after saving. Delete and add it again to change it.",
   "form.optional": "Optional",
+  "quickFill.title": "Write or paste the whole night",
+  "quickFill.hint": "Paste your completed check-in here, or use your device\u2019s voice input. Choose \u201CFill the form\u201D, check what was filled in below, then save. The date is still the wake-up day\u2014set it in the form. Recognition runs only in this browser.",
+  "quickFill.placeholder": "e.g. Went to bed at 22:30, woke at 06:57, slept 6 cycles. Scrolled on my phone before bed\u2026\n\nSleep notes: \u2026\nDream notes: \u2026\nGratitude diary: \u2026",
+  "quickFill.inputLabel": "Paste or dictate a sleep check-in",
+  "quickFill.apply": "Fill the form",
+  "quickFill.clear": "Clear",
+  "quickFill.empty": "Add a few words first, then choose \u201CFill the form\u201D.",
+  "quickFill.nothingFound": "Nothing could be identified. Try headings like \u201CSleep notes: \u2026\u201D or \u201CSleep data: asleep 22:30, awake 06:57\u201D.",
+  "quickFill.filled": "Filled {n} fields. Check the form below, then save.",
+  "quickFill.failed": "Could not read that text. Please try again.",
   "state.energized": "Energized",
   "state.steady": "Steady",
   "state.tired": "Tired",
@@ -6725,6 +7671,26 @@ var en = {
   "support.note": "Thank you for helping it grow. Payment goes directly through WeChat; this plugin does not record any tip information.",
   "footer.local": "Sleep records and observations are saved in this browser. When DeepSeek analysis is on, only the selected period is sent to your configured model provider to generate the observation.",
   "footer.disclaimer": "Sleep Tracking and Healing is a self-observation tool. DeepSeek observations are generated by a model and are not medical diagnosis or treatment advice.",
+  "web.toolbar": "Page tools",
+  "web.backup": "Backup & restore",
+  "web.backupTitle": "Backup & restore",
+  "web.backupIntro": "Backups are JSON files saved on your device. Download one before switching computers or clearing browser data.",
+  "web.backupNote": "A backup includes sleep records, reviews and saved observations \u2014 never your API key or settings.",
+  "web.backupDownload": "Download current backup",
+  "web.backupRestore": "Restore from a file",
+  "web.backupFileChosen": "Selected: {name}",
+  "web.statsRecords": "{n} sleep records",
+  "web.statsReviews": "{n} reviews",
+  "web.statsAnalyses": "{n} saved observations",
+  "web.backupRange": "{from} \u2013 {to}",
+  "web.importWarning": "Restoring replaces all current records, reviews and observations. As a safety copy, the current data will be downloaded first.",
+  "web.importConfirm": "Replace with this backup",
+  "web.importFileError": "Could not read that file. Try again.",
+  "web.importInvalid": "That does not look like a Sleep Tracking and Healing backup.",
+  "web.importUnsupported": "This backup was made by an incompatible version.",
+  "web.importFailed": "Restore failed: this browser would not let the page write to local storage.",
+  "web.exportFailed": "Could not create the backup: local storage is unavailable in this browser.",
+  "web.cancel": "Cancel",
   "toast.storage": "Could not write to local storage. This change may be lost when the page reloads. Check the browser's storage permission."
 };
 var zh = {
@@ -6877,6 +7843,16 @@ var zh = {
   "form.noteMax": "\u5F53\u4E0B\u89C9\u5BDF\u6700\u591A 200 \u4E2A\u5B57\u3002",
   "form.dateFixed": "\u65E5\u671F\u6309\u9192\u6765\u5F53\u5929\u5F52\u5C5E\uFF0C\u4FDD\u5B58\u540E\u4E0D\u53EF\u4FEE\u6539\uFF1B\u5982\u9700\u66F4\u6539\u5F52\u5C5E\u65E5\u671F\uFF0C\u8BF7\u5220\u9664\u540E\u91CD\u65B0\u6DFB\u52A0\u3002",
   "form.optional": "\u53EF\u9009",
+  "quickFill.title": "\u6574\u6BB5\u8BB0\u5F55",
+  "quickFill.hint": "\u628A\u5199\u597D\u7684\u6574\u6BB5\u8BDD\u8D34\u8FDB\u6765\uFF0C\u6216\u7528\u624B\u673A/\u7535\u8111\u7684\u8BED\u97F3\u8F93\u5165\u76F4\u63A5\u8BF4\u3002\u70B9\u300C\u8BC6\u522B\u5E76\u586B\u5165\u300D\u540E\uFF0C\u6838\u5BF9\u4E0B\u65B9\u5185\u5BB9\u518D\u4FDD\u5B58\u3002\u65E5\u671F\u4ECD\u6309\u9192\u6765\u90A3\u5929\u9009\uFF1B\u8BC6\u522B\u53EA\u5728\u672C\u673A\u8FDB\u884C\uFF0C\u4E0D\u4F1A\u81EA\u52A8\u53D1\u7ED9 AI\u3002",
+  "quickFill.placeholder": "\u4F8B\u5982\uFF1A\u6628\u665A 22:30 \u7761\uFF0C\u4ECA\u65E9 6:57 \u9192\uFF0C\u7761\u7720\u5468\u671F 6 \u4E2A\u3002\u7761\u524D\u5237\u4E86\u624B\u673A\u2026\u2026\n\n\u7761\u7720\u8BB0\u5F55\uFF1A\u2026\u2026\n\u68A6\u5883\u8BB0\u5F55\uFF1A\u2026\u2026\n\u611F\u6069\u65E5\u8BB0\uFF1A\u2026\u2026",
+  "quickFill.inputLabel": "\u7C98\u8D34\u6216\u53E3\u8FF0\u6574\u6BB5\u7761\u7720\u8BB0\u5F55",
+  "quickFill.apply": "\u8BC6\u522B\u5E76\u586B\u5165",
+  "quickFill.clear": "\u6E05\u7A7A",
+  "quickFill.empty": "\u5148\u5199\u4E00\u70B9\u5185\u5BB9\uFF0C\u518D\u70B9\u300C\u8BC6\u522B\u5E76\u586B\u5165\u300D\u3002",
+  "quickFill.nothingFound": "\u6CA1\u6709\u8BC6\u522B\u5230\u80FD\u586B\u5165\u7684\u5185\u5BB9\u3002\u53EF\u4EE5\u8BD5\u8BD5\u300C\u7761\u7720\u8BB0\u5F55\uFF1A\u2026\u2026\u300D\u300C\u7761\u7720\u6570\u636E\uFF1A22:30 \u7761\u300106:57 \u9192\u300D\u8FD9\u6837\u7684\u5199\u6CD5\u3002",
+  "quickFill.filled": "\u5DF2\u586B\u5165 {n} \u9879\uFF0C\u8BF7\u6838\u5BF9\u4E0B\u65B9\u5185\u5BB9\u540E\u624B\u52A8\u4FDD\u5B58\u3002",
+  "quickFill.failed": "\u8FD9\u6BB5\u5185\u5BB9\u6CA1\u8BFB\u51FA\u6765\uFF0C\u8BF7\u518D\u8BD5\u4E00\u6B21\u3002",
   "state.energized": "\u7CBE\u529B\u5145\u6C9B",
   "state.steady": "\u5E73\u7A33",
   "state.tired": "\u6709\u4E9B\u75B2\u60EB",
@@ -7070,13 +8046,66 @@ var zh = {
   "support.note": "\u8C22\u8C22\u4F60\u613F\u610F\u8BA9\u5B83\u7EE7\u7EED\u957F\u5927\u3002\u6536\u6B3E\u76F4\u63A5\u8FDB\u5165\u5FAE\u4FE1\uFF0C\u63D2\u4EF6\u4E0D\u4F1A\u8BB0\u5F55\u4F60\u7684\u6253\u8D4F\u4FE1\u606F\u3002",
   "footer.local": "\u7761\u7720\u8BB0\u5F55\u4E0E\u5206\u6790\u4FDD\u5B58\u5728\u672C\u673A\u6D4F\u89C8\u5668\u3002\u5F00\u542F DeepSeek \u5206\u6790\u540E\uFF0C\u4EC5\u6240\u9009\u65F6\u671F\u7684\u8BB0\u5F55\u4F1A\u53D1\u9001\u7ED9\u4F60\u914D\u7F6E\u7684\u6A21\u578B\u63D0\u4F9B\u65B9\uFF0C\u7528\u4E8E\u751F\u6210\u672C\u6B21\u89C2\u5BDF\u3002",
   "footer.disclaimer": "\u7761\u7720\u7597\u6108\u662F\u81EA\u6211\u89C2\u5BDF\u5DE5\u5177\u3002DeepSeek \u89C2\u5BDF\u7531\u6A21\u578B\u751F\u6210\uFF0C\u4EC5\u4F9B\u81EA\u6211\u89C9\u5BDF\uFF0C\u4E0D\u63D0\u4F9B\u533B\u7597\u8BCA\u65AD\u6216\u6CBB\u7597\u5EFA\u8BAE\u3002",
+  "web.toolbar": "\u9875\u9762\u5DE5\u5177",
+  "web.backup": "\u5907\u4EFD\u4E0E\u6062\u590D",
+  "web.backupTitle": "\u5907\u4EFD\u4E0E\u6062\u590D",
+  "web.backupIntro": "\u5907\u4EFD\u662F\u4FDD\u5B58\u5728\u4F60\u8BBE\u5907\u4E0A\u7684 JSON \u6587\u4EF6\u3002\u6362\u7535\u8111\u6216\u6E05\u7406\u6D4F\u89C8\u5668\u6570\u636E\u524D\uFF0C\u8BB0\u5F97\u5148\u4E0B\u8F7D\u4E00\u4EFD\u3002",
+  "web.backupNote": "\u5907\u4EFD\u5305\u542B\u7761\u7720\u8BB0\u5F55\u3001\u590D\u76D8\u548C\u5DF2\u751F\u6210\u7684\u89C2\u5BDF\uFF1B\u4E0D\u5305\u542B API Key \u548C\u754C\u9762\u8BBE\u7F6E\u3002",
+  "web.backupDownload": "\u4E0B\u8F7D\u5F53\u524D\u5907\u4EFD",
+  "web.backupRestore": "\u4ECE\u6587\u4EF6\u6062\u590D",
+  "web.backupFileChosen": "\u5DF2\u9009\u62E9\uFF1A{name}",
+  "web.statsRecords": "{n} \u6761\u7761\u7720\u8BB0\u5F55",
+  "web.statsReviews": "{n} \u6761\u590D\u76D8",
+  "web.statsAnalyses": "{n} \u6761 AI \u89C2\u5BDF",
+  "web.backupRange": "{from} \u81F3 {to}",
+  "web.importWarning": "\u5BFC\u5165\u4F1A\u66FF\u6362\u5F53\u524D\u6240\u6709\u8BB0\u5F55\u3001\u590D\u76D8\u548C\u89C2\u5BDF\u3002\u4E3A\u9632\u8BEF\u64CD\u4F5C\uFF0C\u9875\u9762\u4F1A\u5148\u81EA\u52A8\u4E0B\u8F7D\u4E00\u4EFD\u5F53\u524D\u6570\u636E\u7684\u5907\u4EFD\u3002",
+  "web.importConfirm": "\u66FF\u6362\u4E3A\u8FD9\u4EFD\u5907\u4EFD",
+  "web.importFileError": "\u8BFB\u4E0D\u5230\u8FD9\u4E2A\u6587\u4EF6\uFF0C\u8BF7\u91CD\u8BD5\u3002",
+  "web.importInvalid": "\u8FD9\u4E0D\u662F\u6709\u6548\u7684\u300C\u7761\u7720\u7597\u6108\u300D\u5907\u4EFD\u6587\u4EF6\u3002",
+  "web.importUnsupported": "\u8FD9\u4EFD\u5907\u4EFD\u6765\u81EA\u4E0D\u517C\u5BB9\u7684\u7248\u672C\u3002",
+  "web.importFailed": "\u5BFC\u5165\u5931\u8D25\uFF1A\u6D4F\u89C8\u5668\u4E0D\u5141\u8BB8\u5199\u5165\u672C\u5730\u5B58\u50A8\u3002",
+  "web.exportFailed": "\u5BFC\u51FA\u5931\u8D25\uFF1A\u5F53\u524D\u6D4F\u89C8\u5668\u65E0\u6CD5\u8BFB\u53D6\u672C\u5730\u5B58\u50A8\u3002",
+  "web.cancel": "\u53D6\u6D88",
   "toast.storage": "\u65E0\u6CD5\u5199\u5165\u672C\u673A\u5B58\u50A8\uFF1B\u8FD9\u4EFD\u66F4\u6539\u53EF\u80FD\u4E0D\u4F1A\u5728\u5237\u65B0\u540E\u4FDD\u7559\u3002\u8BF7\u68C0\u67E5\u6D4F\u89C8\u5668\u7684\u672C\u5730\u5B58\u50A8\u6743\u9650\u3002"
 };
 
 // src/client.jsx
+var import_jsx_runtime3 = require("react/jsx-runtime");
 var PACKAGE_NAME = "@dsh-local/view-5eab93de-0087-4b04-b20e-8ae616200e0b";
 var PANEL_ID = `${PACKAGE_NAME}:sleep-cycle`;
 var inject = ["slots", "locale", "layout"];
+function SleepCyclePanel(props) {
+  const [backupOpen, setBackupOpen] = (0, import_react3.useState)(false);
+  const t = props.t;
+  function handleRestored() {
+    setBackupOpen(false);
+    try {
+      window.dispatchEvent(new StorageEvent("storage", {
+        key: STORAGE_KEY,
+        newValue: window.localStorage.getItem(STORAGE_KEY)
+      }));
+    } catch {
+    }
+  }
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+    SleepCyclePage,
+    {
+      ...props,
+      onOpenBackup: () => setBackupOpen(true),
+      extras: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+        props.extras,
+        backupOpen ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          BackupDialog,
+          {
+            t,
+            onClose: () => setBackupOpen(false),
+            onRestored: handleRestored
+          }
+        ) : null
+      ] })
+    }
+  );
+}
 function apply(ctx) {
   ctx.effect(() => ctx.locale.register(NS, { en, zh }), "sleep-cycle: dictionaries");
   const t = ctx.locale.bind(NS);
@@ -7084,7 +8113,7 @@ function apply(ctx) {
     name: "main",
     key: PANEL_ID,
     locale: NS
-  }, SleepCyclePage));
+  }, SleepCyclePanel));
   ctx.slots.inject("sidebar.panellist", () => ctx.slots.register({
     name: "sidebar.panellist",
     id: PANEL_ID,

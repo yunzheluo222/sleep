@@ -53,6 +53,7 @@ import {
   buildAnalysisRequestState,
 } from './analysis.js'
 import { dailyTuningLine, pickQuote, quoteById, quoteSourceLabel } from './quotes.js'
+import { parseRecordText } from './quickFill.js'
 import { drawShareCard, loadShareImage } from './shareCard.js'
 import { MINI_PROGRAM_CODE_URL } from './miniProgram.js'
 import { SUPPORT_QR_DATA_URL } from './supportQr.js'
@@ -1210,6 +1211,9 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
   const [gratitudeLog, setGratitudeLog] = useState(initial.gratitudeLog ?? '')
   const [note, setNote] = useState(initial.note ?? '')
   const [customText, setCustomText] = useState('')
+  const [quickText, setQuickText] = useState('')
+  const [quickStatus, setQuickStatus] = useState('')
+  const [quickError, setQuickError] = useState('')
   const [errors, setErrors] = useState({})
   const [factorError, setFactorError] = useState('')
   const dateRef = useRef(null)
@@ -1374,10 +1378,118 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
     clearError('sleep')
   }
 
+  function applyQuickFill() {
+    const text = quickText.trim()
+    if (!text) {
+      setQuickError(t('quickFill.empty'))
+      setQuickStatus('')
+      return
+    }
+
+    let parsed
+    try {
+      parsed = parseRecordText(text)
+    } catch (error) {
+      setQuickError(t('quickFill.failed'))
+      setQuickStatus('')
+      return
+    }
+
+    let filled = 0
+    const nextBedtime = parsed.bedtime ?? bedtime
+    const nextWakeTime = parsed.waketime ?? wakeTime
+    if (parsed.bedtime !== undefined) {
+      setBedtime(parsed.bedtime)
+      filled += 1
+    }
+    if (parsed.waketime !== undefined) {
+      setWakeTime(parsed.waketime)
+      filled += 1
+    }
+    if (parsed.sleepMinutes !== undefined) {
+      setSleepText((parsed.sleepMinutes / CYCLE_MINUTES).toFixed(1))
+      setSleepTouched(true)
+      filled += 1
+    } else if (parsed.bedtime !== undefined || parsed.waketime !== undefined) {
+      // Match the normal bedtime/wake-time flow: suggest a cycle count from
+      // the time in bed, but leave it editable.
+      const suggested = defaultSleepCycles(nextBedtime, nextWakeTime)
+      if (suggested !== null) {
+        setSleepText(suggested.toFixed(1))
+        setSleepTouched(false)
+      }
+    }
+    if (parsed.state && STATE_IDS.includes(parsed.state)) {
+      setStateId(parsed.state)
+      filled += 1
+    }
+    if (Array.isArray(parsed.factors) && parsed.factors.length > 0) {
+      setFactors(parsed.factors)
+      filled += 1
+    }
+    const logSetters = [
+      ['sleepLog', setSleepLog],
+      ['dreamLog', setDreamLog],
+      ['successLog', setSuccessLog],
+      ['gratitudeLog', setGratitudeLog],
+      ['note', setNote],
+    ]
+    for (const [key, setter] of logSetters) {
+      if (parsed[key] !== undefined) {
+        setter(parsed[key])
+        filled += 1
+      }
+    }
+
+    if (filled === 0) {
+      setQuickError(t('quickFill.nothingFound'))
+      setQuickStatus('')
+      return
+    }
+    setQuickError('')
+    setErrors({})
+    setFactorError('')
+    setQuickStatus(t('quickFill.filled', { n: filled }))
+  }
+
+  function clearQuickFill() {
+    setQuickText('')
+    setQuickStatus('')
+    setQuickError('')
+  }
+
   return (
     <Dialog t={t} title={editing ? t('form.editTitle') : t('form.newTitle')} onClose={onClose}>
       <form className="sc-dialogForm" onSubmit={submit} noValidate>
         <div className="sc-dialogBody">
+          {!editing ? (
+            <section className="sc-quickFill" aria-labelledby="sc-quick-title">
+              <h3 id="sc-quick-title" className="sc-quickFillTitle">{t('quickFill.title')}</h3>
+              <p className="sc-help">{t('quickFill.hint')}</p>
+              <label className="sc-srOnly" htmlFor="sc-quick-text">{t('quickFill.inputLabel')}</label>
+              <textarea
+                id="sc-quick-text"
+                className="sc-textarea sc-quickFillInput"
+                rows={4}
+                value={quickText}
+                placeholder={t('quickFill.placeholder')}
+                autoFocus
+                onChange={(event) => {
+                  setQuickText(event.target.value)
+                  setQuickStatus('')
+                  setQuickError('')
+                }}
+              />
+              <div className="sc-quickFillRow">
+                <button type="button" className="sc-btn" onClick={applyQuickFill}>{t('quickFill.apply')}</button>
+                {quickText ? (
+                  <button type="button" className="sc-btn" onClick={clearQuickFill}>{t('quickFill.clear')}</button>
+                ) : null}
+                {quickStatus ? <p className="sc-quickFillStatus" role="status">{quickStatus}</p> : null}
+              </div>
+              {quickError ? <p className="sc-errorText sc-quickFillError" role="alert">{quickError}</p> : null}
+            </section>
+          ) : null}
           <div className="sc-formGrid">
             <label className="sc-field">
               <span className="sc-label">{t('form.date')}</span>
@@ -1390,7 +1502,6 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
                 max={editing ? undefined : today}
                 aria-invalid={errors.date || dateAlreadyTaken ? 'true' : undefined}
                 aria-describedby={errors.date ? 'sc-date-error' : dateAlreadyTaken ? 'sc-date-taken' : undefined}
-                autoFocus={!editing}
                 onChange={(event) => { setDate(event.target.value); clearError('date') }}
               />
               {errors.date ? <span id="sc-date-error" className="sc-errorText" role="alert">{errors.date}</span> : null}
