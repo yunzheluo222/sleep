@@ -27,6 +27,7 @@ var client_exports = {};
 __export(client_exports, {
   SleepCycleIcon: () => SleepCycleIcon,
   SleepCyclePage: () => SleepCyclePage,
+  SleepCyclePanel: () => SleepCyclePanel,
   apply: () => apply,
   inject: () => inject
 });
@@ -1943,22 +1944,10 @@ body[data-ds-dark-theme] .sc-page {
 }
 
 .sc-quickFill {
-  margin: 0 0 18px;
-  padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 28%, var(--dsw-alias-border-l1));
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 5%, var(--dsw-alias-bg-base));
-}
-
-.sc-quickFillTitle {
-  margin: 0 0 4px;
-  font-size: 13px;
-  line-height: 20px;
-  font-weight: 600;
+  margin: 0 0 14px;
 }
 
 .sc-quickFillInput {
-  margin-top: 8px;
   min-height: 96px;
 }
 
@@ -6046,10 +6035,8 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
   }
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, { t, title: editing ? t("form.editTitle") : t("form.newTitle"), onClose, children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", { className: "sc-dialogForm", onSubmit: submit, noValidate: true, children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-dialogBody", children: [
-      !editing ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "sc-quickFill", "aria-labelledby": "sc-quick-title", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { id: "sc-quick-title", className: "sc-quickFillTitle", children: t("quickFill.title") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-help", children: t("quickFill.hint") }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { className: "sc-srOnly", htmlFor: "sc-quick-text", children: t("quickFill.inputLabel") }),
+      !editing ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-field sc-quickFill", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { className: "sc-label", htmlFor: "sc-quick-text", children: t("quickFill.title") }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
           "textarea",
           {
@@ -7468,10 +7455,8 @@ var en = {
   "form.noteMax": "Present-moment awareness can be up to 200 characters.",
   "form.dateFixed": "The date is the wake-up day and cannot be changed after saving. Delete and add it again to change it.",
   "form.optional": "Optional",
-  "quickFill.title": "Write or paste the whole night",
-  "quickFill.hint": "Paste your completed check-in here, or use your device\u2019s voice input. Choose \u201CFill the form\u201D, check what was filled in below, then save. The date is still the wake-up day\u2014set it in the form. Recognition runs only in this browser.",
-  "quickFill.placeholder": "e.g. Went to bed at 22:30, woke at 06:57, slept 6 cycles. Scrolled on my phone before bed\u2026\n\nSleep notes: \u2026\nDream notes: \u2026\nGratitude diary: \u2026",
-  "quickFill.inputLabel": "Paste or dictate a sleep check-in",
+  "quickFill.title": "Whole-night entry",
+  "quickFill.placeholder": "Send the whole entry; I\u2019ll pick out the fields.",
   "quickFill.apply": "Fill the form",
   "quickFill.clear": "Clear",
   "quickFill.empty": "Add a few words first, then choose \u201CFill the form\u201D.",
@@ -7844,9 +7829,7 @@ var zh = {
   "form.dateFixed": "\u65E5\u671F\u6309\u9192\u6765\u5F53\u5929\u5F52\u5C5E\uFF0C\u4FDD\u5B58\u540E\u4E0D\u53EF\u4FEE\u6539\uFF1B\u5982\u9700\u66F4\u6539\u5F52\u5C5E\u65E5\u671F\uFF0C\u8BF7\u5220\u9664\u540E\u91CD\u65B0\u6DFB\u52A0\u3002",
   "form.optional": "\u53EF\u9009",
   "quickFill.title": "\u6574\u6BB5\u8BB0\u5F55",
-  "quickFill.hint": "\u628A\u5199\u597D\u7684\u6574\u6BB5\u8BDD\u8D34\u8FDB\u6765\uFF0C\u6216\u7528\u624B\u673A/\u7535\u8111\u7684\u8BED\u97F3\u8F93\u5165\u76F4\u63A5\u8BF4\u3002\u70B9\u300C\u8BC6\u522B\u5E76\u586B\u5165\u300D\u540E\uFF0C\u6838\u5BF9\u4E0B\u65B9\u5185\u5BB9\u518D\u4FDD\u5B58\u3002\u65E5\u671F\u4ECD\u6309\u9192\u6765\u90A3\u5929\u9009\uFF1B\u8BC6\u522B\u53EA\u5728\u672C\u673A\u8FDB\u884C\uFF0C\u4E0D\u4F1A\u81EA\u52A8\u53D1\u7ED9 AI\u3002",
-  "quickFill.placeholder": "\u4F8B\u5982\uFF1A\u6628\u665A 22:30 \u7761\uFF0C\u4ECA\u65E9 6:57 \u9192\uFF0C\u7761\u7720\u5468\u671F 6 \u4E2A\u3002\u7761\u524D\u5237\u4E86\u624B\u673A\u2026\u2026\n\n\u7761\u7720\u8BB0\u5F55\uFF1A\u2026\u2026\n\u68A6\u5883\u8BB0\u5F55\uFF1A\u2026\u2026\n\u611F\u6069\u65E5\u8BB0\uFF1A\u2026\u2026",
-  "quickFill.inputLabel": "\u7C98\u8D34\u6216\u53E3\u8FF0\u6574\u6BB5\u7761\u7720\u8BB0\u5F55",
+  "quickFill.placeholder": "\u6574\u6BB5\u53D1\u7ED9\u6211\uFF0C\u6211\u4F1A\u81EA\u52A8\u8BC6\u522B",
   "quickFill.apply": "\u8BC6\u522B\u5E76\u586B\u5165",
   "quickFill.clear": "\u6E05\u7A7A",
   "quickFill.empty": "\u5148\u5199\u4E00\u70B9\u5185\u5BB9\uFF0C\u518D\u70B9\u300C\u8BC6\u522B\u5E76\u586B\u5165\u300D\u3002",

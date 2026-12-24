@@ -161,10 +161,8 @@ export const en = {
   'form.dateFixed': 'The date is the wake-up day and cannot be changed after saving. Delete and add it again to change it.',
   'form.optional': 'Optional',
 
-  'quickFill.title': 'Write or paste the whole night',
-  'quickFill.hint': 'Paste your completed check-in here, or use your device’s voice input. Choose “Fill the form”, check what was filled in below, then save. The date is still the wake-up day—set it in the form. Recognition runs only in this browser.',
-  'quickFill.placeholder': 'e.g. Went to bed at 22:30, woke at 06:57, slept 6 cycles. Scrolled on my phone before bed…\n\nSleep notes: …\nDream notes: …\nGratitude diary: …',
-  'quickFill.inputLabel': 'Paste or dictate a sleep check-in',
+  'quickFill.title': 'Whole-night entry',
+  'quickFill.placeholder': 'Send the whole entry; I’ll pick out the fields.',
   'quickFill.apply': 'Fill the form',
   'quickFill.clear': 'Clear',
   'quickFill.empty': 'Add a few words first, then choose “Fill the form”.',
@@ -562,9 +560,7 @@ export const zh = {
   'form.optional': '可选',
 
   'quickFill.title': '整段记录',
-  'quickFill.hint': '把写好的整段话贴进来，或用手机/电脑的语音输入直接说。点「识别并填入」后，核对下方内容再保存。日期仍按醒来那天选；识别只在本机进行，不会自动发给 AI。',
-  'quickFill.placeholder': '例如：昨晚 22:30 睡，今早 6:57 醒，睡眠周期 6 个。睡前刷了手机……\n\n睡眠记录：……\n梦境记录：……\n感恩日记：……',
-  'quickFill.inputLabel': '粘贴或口述整段睡眠记录',
+  'quickFill.placeholder': '整段发给我，我会自动识别',
   'quickFill.apply': '识别并填入',
   'quickFill.clear': '清空',
   'quickFill.empty': '先写一点内容，再点「识别并填入」。',

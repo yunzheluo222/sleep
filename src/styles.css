@@ -1904,22 +1904,10 @@ body[data-ds-dark-theme] .sc-page {
 }
 
 .sc-quickFill {
-  margin: 0 0 18px;
-  padding: 14px;
-  border: 1px solid color-mix(in srgb, var(--dsw-alias-brand-primary) 28%, var(--dsw-alias-border-l1));
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 5%, var(--dsw-alias-bg-base));
-}
-
-.sc-quickFillTitle {
-  margin: 0 0 4px;
-  font-size: 13px;
-  line-height: 20px;
-  font-weight: 600;
+  margin: 0 0 14px;
 }
 
 .sc-quickFillInput {
-  margin-top: 8px;
   min-height: 96px;
 }
 

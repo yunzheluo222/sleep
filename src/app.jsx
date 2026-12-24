@@ -1463,10 +1463,8 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
       <form className="sc-dialogForm" onSubmit={submit} noValidate>
         <div className="sc-dialogBody">
           {!editing ? (
-            <section className="sc-quickFill" aria-labelledby="sc-quick-title">
-              <h3 id="sc-quick-title" className="sc-quickFillTitle">{t('quickFill.title')}</h3>
-              <p className="sc-help">{t('quickFill.hint')}</p>
-              <label className="sc-srOnly" htmlFor="sc-quick-text">{t('quickFill.inputLabel')}</label>
+            <div className="sc-field sc-quickFill">
+              <label className="sc-label" htmlFor="sc-quick-text">{t('quickFill.title')}</label>
               <textarea
                 id="sc-quick-text"
                 className="sc-textarea sc-quickFillInput"
@@ -1488,7 +1486,7 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
                 {quickStatus ? <p className="sc-quickFillStatus" role="status">{quickStatus}</p> : null}
               </div>
               {quickError ? <p className="sc-errorText sc-quickFillError" role="alert">{quickError}</p> : null}
-            </section>
+            </div>
           ) : null}
           <div className="sc-formGrid">
             <label className="sc-field">
