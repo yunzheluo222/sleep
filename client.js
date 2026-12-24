@@ -4539,7 +4539,7 @@ function Dialog({ t, title, onClose, className = "", children }) {
   }, []);
   function handleBackdropClick(event) {
     const dialog = ref.current;
-    if (!dialog) return;
+    if (!dialog || event.target !== dialog) return;
     const rect = dialog.getBoundingClientRect();
     const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
     if (outside) onClose();

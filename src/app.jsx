@@ -323,7 +323,10 @@ export function Dialog({ t, title, onClose, className = '', children }) {
 
   function handleBackdropClick(event) {
     const dialog = ref.current
-    if (!dialog) return
+    // Only the dialog element itself is the backdrop. Keyboard and
+    // programmatic clicks on controls inside can carry (0, 0) coordinates;
+    // treating those as a backdrop click would close dialogs immediately.
+    if (!dialog || event.target !== dialog) return
     const rect = dialog.getBoundingClientRect()
     const outside = event.clientX < rect.left || event.clientX > rect.right
       || event.clientY < rect.top || event.clientY > rect.bottom
