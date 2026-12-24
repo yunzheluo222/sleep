@@ -1479,12 +1479,12 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
                 }}
               />
               <div className="sc-quickFillRow">
-                <button type="button" className="sc-btn" onClick={applyQuickFill}>{t('quickFill.apply')}</button>
+                <button type="button" className="sc-btn sc-quickFillApply" onClick={applyQuickFill}>{t('quickFill.apply')}</button>
                 {quickText ? (
                   <button type="button" className="sc-btn" onClick={clearQuickFill}>{t('quickFill.clear')}</button>
                 ) : null}
-                {quickStatus ? <p className="sc-quickFillStatus" role="status">{quickStatus}</p> : null}
               </div>
+              {quickStatus ? <p className="sc-quickFillStatus" role="status">{quickStatus}</p> : null}
               {quickError ? <p className="sc-errorText sc-quickFillError" role="alert">{quickError}</p> : null}
             </div>
           ) : null}

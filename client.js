@@ -1955,13 +1955,20 @@ body[data-ds-dark-theme] .sc-page {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
   margin-top: 8px;
 }
 
+.sc-btn.sc-quickFillApply {
+  min-height: 42px;
+  padding: 9px 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .sc-quickFillStatus {
-  flex: 1 1 180px;
-  margin: 0;
+  margin: 6px 0 0;
   color: var(--dsw-alias-brand-primary);
   font-size: 12px;
   line-height: 18px;
@@ -6054,10 +6061,10 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
           }
         ),
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-quickFillRow", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn", onClick: applyQuickFill, children: t("quickFill.apply") }),
-          quickText ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn", onClick: clearQuickFill, children: t("quickFill.clear") }) : null,
-          quickStatus ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-quickFillStatus", role: "status", children: quickStatus }) : null
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn sc-quickFillApply", onClick: applyQuickFill, children: t("quickFill.apply") }),
+          quickText ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn", onClick: clearQuickFill, children: t("quickFill.clear") }) : null
         ] }),
+        quickStatus ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-quickFillStatus", role: "status", children: quickStatus }) : null,
         quickError ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-errorText sc-quickFillError", role: "alert", children: quickError }) : null
       ] }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-formGrid", children: [

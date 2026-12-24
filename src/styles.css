@@ -1915,13 +1915,20 @@ body[data-ds-dark-theme] .sc-page {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
   margin-top: 8px;
 }
 
+.sc-btn.sc-quickFillApply {
+  min-height: 42px;
+  padding: 9px 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .sc-quickFillStatus {
-  flex: 1 1 180px;
-  margin: 0;
+  margin: 6px 0 0;
   color: var(--dsw-alias-brand-primary);
   font-size: 12px;
   line-height: 18px;
