@@ -162,7 +162,7 @@ export const en = {
   'form.optional': 'Optional',
 
   'quickFill.title': 'Whole-night entry',
-  'quickFill.placeholder': 'Send the whole entry; I’ll pick out the fields.',
+  'quickFill.placeholder': 'Send the whole entry; I’ll pick out the fields. You can write in this order: bedtime, wake time, current state, sleep notes, dream notes, present awareness, success diary, gratitude diary.',
   'quickFill.apply': 'Fill the form',
   'quickFill.clear': 'Clear',
   'quickFill.empty': 'Add a few words first, then choose “Fill the form”.',
@@ -560,7 +560,7 @@ export const zh = {
   'form.optional': '可选',
 
   'quickFill.title': '整段记录',
-  'quickFill.placeholder': '整段发给我，我会自动识别',
+  'quickFill.placeholder': '整段发给我，我会自动识别。可以按这个顺序写：上床时间、醒来时间、当下状态、睡眠记录、梦境记录、当下觉察、成功日记、感恩日记。',
   'quickFill.apply': '识别并填入',
   'quickFill.clear': '清空',
   'quickFill.empty': '先写一点内容，再点「识别并填入」。',

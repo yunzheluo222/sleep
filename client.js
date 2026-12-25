@@ -1949,6 +1949,9 @@ body[data-ds-dark-theme] .sc-page {
 
 .sc-quickFillInput {
   min-height: 96px;
+  max-height: 176px;
+  resize: none;
+  overflow-y: hidden;
 }
 
 .sc-quickFillRow {
@@ -4114,6 +4117,13 @@ var CN_DIGITS = {
   "\u4E5D": 9
 };
 var DIARY_KEYS = ["sleepLog", "dreamLog", "successLog", "gratitudeLog", "note"];
+var DREAM_SENTENCE_PATTERNS = [
+  /梦(?:见|到|里|中|境)/,
+  /做(?:了|过)?(?:一?个|什么)?梦/,
+  /(?:噩梦|恶梦|美梦)/,
+  /(?:没有?|不怎么|很少|不记得|不太记得).{0,4}梦/,
+  /\b(?:dream|dreamt|dreamed|nightmare)\b/i
+];
 var SECTION_ALIASES = [
   ["sleepData", ["\u7761\u7720\u6570\u636E", "\u7761\u7720\u6570\u636E\u8BB0\u5F55", "\u7761\u7720\u60C5\u51B5", "\u7761\u7720\u4FE1\u606F", "sleep data", "sleep summary"]],
   ["sleepLog", ["\u7761\u7720\u8BB0\u5F55", "\u7761\u7720\u65E5\u8BB0", "\u7761\u7720\u60C5\u51B5\u8BB0\u5F55", "sleep notes", "sleep note", "sleep log"]],
@@ -4238,64 +4248,33 @@ function cleanSectionText(text) {
   value = value.replace(/^[：:]\s*/, "").replace(/\s*】\s*$/, "").trim();
   return value;
 }
+function cleanPreamble(text) {
+  let value = String(text ?? "").replace(/\r\n?/g, "\n").trim();
+  value = value.replace(/^[【\[（(]\s*/, "").replace(/\s*[】\]）)]$/, "").trim();
+  if (!value || !/[A-Za-z0-9\u4e00-\u9fff]/.test(value)) return "";
+  return value;
+}
+function splitDreamSentences(text) {
+  const parts = String(text ?? "").match(/[^。！？!?\n]+[。！？!?]*|\n/g) || [];
+  const kept = [];
+  const dream = [];
+  for (const part of parts) {
+    if (part === "\n") {
+      kept.push(part);
+    } else if (DREAM_SENTENCE_PATTERNS.some((pattern) => pattern.test(part))) {
+      dream.push(part);
+    } else {
+      kept.push(part);
+    }
+  }
+  return { sleep: kept.join("").trim(), dream: dream.join("").trim() };
+}
 function appendSection(sections, key, value) {
   if (!DIARY_KEYS.includes(key)) return;
   const clean = cleanSectionText(value);
   if (!clean) return;
   sections[key] = sections[key] ? `${sections[key]}
 ${clean}` : clean;
-}
-function stripLinePrefix(line) {
-  let value = line.trim();
-  value = value.replace(/^#{1,6}\s*/, "");
-  value = value.replace(/^[-*+•]\s+/, "");
-  value = value.replace(/^\d+\s*[.、．)）]\s*/, "");
-  value = value.replace(/^[（(]\d+[)）]\s*/, "");
-  value = value.replace(/^\*+|\*+$/g, "").trim();
-  value = value.replace(/^【\s*/, "").replace(/\s*】$/, "").trim();
-  return value;
-}
-function matchHeadingLine(line) {
-  const value = stripLinePrefix(line);
-  if (!value) return null;
-  const lower = value.toLowerCase();
-  for (const { key, alias } of ALL_ALIASES) {
-    if (!lower.startsWith(alias.toLowerCase())) continue;
-    let rest = value.slice(alias.length);
-    if (/^[。.!！?？]+$/.test(rest.trim())) rest = "";
-    if (rest && !/^[:：\-—]/.test(rest.trimStart())) continue;
-    rest = rest.replace(/^\s*[:：\-—]?\s*/, "");
-    return { key, content: cleanSectionText(rest) };
-  }
-  return null;
-}
-function splitByLineHeadings(text) {
-  const lines = text.split("\n");
-  const headings = [];
-  let offset = 0;
-  for (const line of lines) {
-    const head = matchHeadingLine(line);
-    if (head) headings.push({ ...head, lineStart: offset, lineEnd: offset + line.length });
-    offset += line.length + 1;
-  }
-  if (!headings.length) return null;
-  const sections = {};
-  const blocks = [];
-  for (let i = 0; i < headings.length; i += 1) {
-    const heading = headings[i];
-    const next = headings[i + 1];
-    let body = text.slice(Math.min(text.length, heading.lineEnd + 1), next ? next.lineStart : text.length);
-    if (heading.content) body = heading.content + (body.trim() ? `
-${body}` : "");
-    const content = cleanSectionText(body);
-    blocks.push({ key: heading.key, content });
-    appendSection(sections, heading.key, content);
-  }
-  const first = headings[0];
-  const preamble = text.slice(0, first.lineStart);
-  const sleepData = blocks.filter((block) => block.key === "sleepData").map((block) => block.content).join("\n");
-  const dataText = [preamble, sleepData].filter((part) => part.trim()).join("\n");
-  return { sections, dataText };
 }
 function findInlineHeadings(text) {
   const matches = [];
@@ -4308,7 +4287,15 @@ function findInlineHeadings(text) {
       if (index === -1) break;
       const before = text.slice(Math.max(0, index - 4), index);
       const atBoundary = index === 0 || /[\s。！？!?；;，,、:：>#*\-\]）)】]$/.test(before);
-      if (atBoundary) matches.push({ key, start: index, end: index + alias.length });
+      if (atBoundary) {
+        let start = index;
+        const lineStart = text.lastIndexOf("\n", index - 1) + 1;
+        const prefix = text.slice(lineStart, index);
+        if (/^[ \t]*(?:(?:#{1,6}[ \t]+)|(?:[-*+•][ \t]+)|(?:\d+[ \t]*[.、．)）][ \t]*)|(?:[（(]\d+[)）][ \t]*))$/.test(prefix)) {
+          start = lineStart;
+        }
+        matches.push({ key, start, end: index + alias.length });
+      }
       from = index + needle.length;
     }
   }
@@ -4329,16 +4316,19 @@ function splitByInlineHeadings(text) {
     const heading = headings[i];
     const next = headings[i + 1];
     let body = text.slice(heading.end, next ? next.start : text.length);
-    body = body.replace(/^\s*[:：\-—]?\s*/, "");
-    body = body.replace(/^[。.、，,；;]\s*/, "");
+    for (; ; ) {
+      const nextBody = body.replace(/^\s+/, "").replace(/^[:：\-—,，、.。;；!！?？…]+/, "").replace(/^的话\s*/, "");
+      if (nextBody === body) break;
+      body = nextBody;
+    }
     const content = cleanSectionText(body);
     blocks.push({ key: heading.key, content });
     appendSection(sections, heading.key, content);
   }
-  const preamble = text.slice(0, headings[0].start);
+  const preamble = cleanPreamble(text.slice(0, headings[0].start));
   const sleepData = blocks.filter((block) => block.key === "sleepData").map((block) => block.content).join("\n");
   const dataText = [preamble, sleepData].filter((part) => part.trim()).join("\n");
-  return { sections, dataText };
+  return { sections, dataText, preamble };
 }
 function isNegatedAt(text, index, length) {
   const before = text.slice(Math.max(0, index - 10), index);
@@ -4480,14 +4470,26 @@ function extractSleepMinutes(text) {
 function parseRecordText(text) {
   const raw = String(text ?? "").replace(/\r\n?/g, "\n");
   if (!raw.trim()) return {};
-  let split = splitByLineHeadings(raw);
-  if (!split || Object.keys(split.sections).length === 0) {
-    const inline = splitByInlineHeadings(raw);
-    if (inline && (!split || Object.keys(inline.sections).length > 0)) split = inline;
-  }
+  const split = splitByInlineHeadings(raw);
   const sections = split?.sections || {};
+  const preamble = split ? split.preamble : cleanPreamble(raw);
   const dataText = split?.dataText || raw;
   const normalizedData = normalizeForParsing(dataText);
+  if (preamble) {
+    const { sleep, dream } = splitDreamSentences(preamble);
+    if (!sections.sleepLog && sleep) sections.sleepLog = sleep;
+    if (dream) sections.dreamLog = sections.dreamLog ? `${sections.dreamLog}
+${dream}` : dream;
+  }
+  if (sections.sleepLog) {
+    const { sleep, dream } = splitDreamSentences(sections.sleepLog);
+    if (dream) {
+      if (sleep) sections.sleepLog = sleep;
+      else delete sections.sleepLog;
+      sections.dreamLog = sections.dreamLog ? `${sections.dreamLog}
+${dream}` : dream;
+    }
+  }
   const result = {};
   const bedtime = extractTime(normalizedData, "bedtime");
   const waketime = extractTime(normalizedData, "wake");
@@ -5427,6 +5429,10 @@ function RecordCard({ t, record, onEdit, onDelete }) {
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-recordNoteLabel", children: t("records.dreamLogLabel") }),
           record.dreamLog
         ] }) : null,
+        record.note ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "sc-recordNote", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-recordNoteLabel", children: t("records.noteLabel") }),
+          record.note
+        ] }) : null,
         record.successLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "sc-recordNote", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-recordNoteLabel", children: t("records.successLogLabel") }),
           record.successLog
@@ -5434,10 +5440,6 @@ function RecordCard({ t, record, onEdit, onDelete }) {
         record.gratitudeLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "sc-recordNote", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-recordNoteLabel", children: t("records.gratitudeLogLabel") }),
           record.gratitudeLog
-        ] }) : null,
-        record.note ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { className: "sc-recordNote", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-recordNoteLabel", children: t("records.noteLabel") }),
-          record.note
         ] }) : null
       ] })
     ] }) : null
@@ -5832,6 +5834,7 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
   const bedtimeRef = (0, import_react.useRef)(null);
   const sleepRef = (0, import_react.useRef)(null);
   const stateGroupRef = (0, import_react.useRef)(null);
+  const quickTextRef = (0, import_react.useRef)(null);
   const sleepTrimmed = sleepText.trim();
   const sleepValue = sleepTrimmed === "" ? null : Number(sleepTrimmed);
   const sleepValid = sleepTrimmed === "" || sleepValue !== null && Number.isFinite(sleepValue) && sleepValue >= 0.5 && sleepValue <= MAX_SLEEP_CYCLES && Number.isInteger(sleepValue * 2);
@@ -5849,6 +5852,16 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
   const sleepStepLimit = maxSleepCycles ?? MAX_SLEEP_CYCLES;
   const canStepSleepUp = sleepStepperBase === null || sleepStepperBase < sleepStepLimit;
   const canStepSleepDown = sleepStepperBase !== null && sleepStepperBase > 0.5;
+  (0, import_react.useEffect)(() => {
+    const node = quickTextRef.current;
+    if (!node) return;
+    node.style.height = "auto";
+    const borders = node.offsetHeight - node.clientHeight;
+    const fullHeight = node.scrollHeight + borders;
+    const maxHeight = 176;
+    node.style.height = `${Math.min(fullHeight, maxHeight)}px`;
+    node.style.overflowY = fullHeight > maxHeight ? "auto" : "hidden";
+  }, [quickText, editing]);
   function toggleFactor(key) {
     setFactors((current) => current.includes(key) ? current.filter((item) => item !== key) : [...current, key]);
   }
@@ -6015,9 +6028,9 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
     const logSetters = [
       ["sleepLog", setSleepLog],
       ["dreamLog", setDreamLog],
+      ["note", setNote],
       ["successLog", setSuccessLog],
-      ["gratitudeLog", setGratitudeLog],
-      ["note", setNote]
+      ["gratitudeLog", setGratitudeLog]
     ];
     for (const [key, setter] of logSetters) {
       if (parsed[key] !== void 0) {
@@ -6048,6 +6061,7 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
           "textarea",
           {
             id: "sc-quick-text",
+            ref: quickTextRef,
             className: "sc-textarea sc-quickFillInput",
             rows: 4,
             value: quickText,
@@ -6294,6 +6308,24 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
           errors.dreamLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: errors.dreamLog }) : null
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field sc-fieldWide", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.note") }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            "textarea",
+            {
+              className: "sc-textarea",
+              rows: 3,
+              value: note,
+              placeholder: t("form.notePlaceholder"),
+              maxLength: 200,
+              onChange: (event) => {
+                setNote(event.target.value);
+                clearError("note");
+              }
+            }
+          ),
+          errors.note ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: errors.note }) : null
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field sc-fieldWide", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.successLog") }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
             "textarea",
@@ -6330,24 +6362,6 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
             }
           ),
           errors.gratitudeLog ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: errors.gratitudeLog }) : null
-        ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "sc-field sc-fieldWide", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-label", children: t("form.note") }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-            "textarea",
-            {
-              className: "sc-textarea",
-              rows: 3,
-              value: note,
-              placeholder: t("form.notePlaceholder"),
-              maxLength: 200,
-              onChange: (event) => {
-                setNote(event.target.value);
-                clearError("note");
-              }
-            }
-          ),
-          errors.note ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "sc-errorText", role: "alert", children: errors.note }) : null
         ] })
       ] })
     ] }),
@@ -7463,7 +7477,7 @@ var en = {
   "form.dateFixed": "The date is the wake-up day and cannot be changed after saving. Delete and add it again to change it.",
   "form.optional": "Optional",
   "quickFill.title": "Whole-night entry",
-  "quickFill.placeholder": "Send the whole entry; I\u2019ll pick out the fields.",
+  "quickFill.placeholder": "Send the whole entry; I\u2019ll pick out the fields. You can write in this order: bedtime, wake time, current state, sleep notes, dream notes, present awareness, success diary, gratitude diary.",
   "quickFill.apply": "Fill the form",
   "quickFill.clear": "Clear",
   "quickFill.empty": "Add a few words first, then choose \u201CFill the form\u201D.",
@@ -7836,7 +7850,7 @@ var zh = {
   "form.dateFixed": "\u65E5\u671F\u6309\u9192\u6765\u5F53\u5929\u5F52\u5C5E\uFF0C\u4FDD\u5B58\u540E\u4E0D\u53EF\u4FEE\u6539\uFF1B\u5982\u9700\u66F4\u6539\u5F52\u5C5E\u65E5\u671F\uFF0C\u8BF7\u5220\u9664\u540E\u91CD\u65B0\u6DFB\u52A0\u3002",
   "form.optional": "\u53EF\u9009",
   "quickFill.title": "\u6574\u6BB5\u8BB0\u5F55",
-  "quickFill.placeholder": "\u6574\u6BB5\u53D1\u7ED9\u6211\uFF0C\u6211\u4F1A\u81EA\u52A8\u8BC6\u522B",
+  "quickFill.placeholder": "\u6574\u6BB5\u53D1\u7ED9\u6211\uFF0C\u6211\u4F1A\u81EA\u52A8\u8BC6\u522B\u3002\u53EF\u4EE5\u6309\u8FD9\u4E2A\u987A\u5E8F\u5199\uFF1A\u4E0A\u5E8A\u65F6\u95F4\u3001\u9192\u6765\u65F6\u95F4\u3001\u5F53\u4E0B\u72B6\u6001\u3001\u7761\u7720\u8BB0\u5F55\u3001\u68A6\u5883\u8BB0\u5F55\u3001\u5F53\u4E0B\u89C9\u5BDF\u3001\u6210\u529F\u65E5\u8BB0\u3001\u611F\u6069\u65E5\u8BB0\u3002",
   "quickFill.apply": "\u8BC6\u522B\u5E76\u586B\u5165",
   "quickFill.clear": "\u6E05\u7A7A",
   "quickFill.empty": "\u5148\u5199\u4E00\u70B9\u5185\u5BB9\uFF0C\u518D\u70B9\u300C\u8BC6\u522B\u5E76\u586B\u5165\u300D\u3002",

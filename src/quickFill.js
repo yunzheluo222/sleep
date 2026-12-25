@@ -22,6 +22,14 @@ const CN_DIGITS = {
 
 const DIARY_KEYS = ['sleepLog', 'dreamLog', 'successLog', 'gratitudeLog', 'note']
 
+const DREAM_SENTENCE_PATTERNS = [
+  /梦(?:见|到|里|中|境)/,
+  /做(?:了|过)?(?:一?个|什么)?梦/,
+  /(?:噩梦|恶梦|美梦)/,
+  /(?:没有?|不怎么|很少|不记得|不太记得).{0,4}梦/,
+  /\b(?:dream|dreamt|dreamed|nightmare)\b/i,
+]
+
 const SECTION_ALIASES = [
   ['sleepData', ['睡眠数据', '睡眠数据记录', '睡眠情况', '睡眠信息', 'sleep data', 'sleep summary']],
   ['sleepLog', ['睡眠记录', '睡眠日记', '睡眠情况记录', 'sleep notes', 'sleep note', 'sleep log']],
@@ -162,70 +170,34 @@ function cleanSectionText(text) {
   return value
 }
 
+function cleanPreamble(text) {
+  let value = String(text ?? '').replace(/\r\n?/g, '\n').trim()
+  value = value.replace(/^[【\[（(]\s*/, '').replace(/\s*[】\]）)]$/, '').trim()
+  if (!value || !/[A-Za-z0-9\u4e00-\u9fff]/.test(value)) return ''
+  return value
+}
+
+function splitDreamSentences(text) {
+  const parts = String(text ?? '').match(/[^。！？!?\n]+[。！？!?]*|\n/g) || []
+  const kept = []
+  const dream = []
+  for (const part of parts) {
+    if (part === '\n') {
+      kept.push(part)
+    } else if (DREAM_SENTENCE_PATTERNS.some(pattern => pattern.test(part))) {
+      dream.push(part)
+    } else {
+      kept.push(part)
+    }
+  }
+  return { sleep: kept.join('').trim(), dream: dream.join('').trim() }
+}
+
 function appendSection(sections, key, value) {
   if (!DIARY_KEYS.includes(key)) return
   const clean = cleanSectionText(value)
   if (!clean) return
   sections[key] = sections[key] ? `${sections[key]}\n${clean}` : clean
-}
-
-function stripLinePrefix(line) {
-  let value = line.trim()
-  value = value.replace(/^#{1,6}\s*/, '')
-  value = value.replace(/^[-*+•]\s+/, '')
-  value = value.replace(/^\d+\s*[.、．)）]\s*/, '')
-  value = value.replace(/^[（(]\d+[)）]\s*/, '')
-  value = value.replace(/^\*+|\*+$/g, '').trim()
-  value = value.replace(/^【\s*/, '').replace(/\s*】$/, '').trim()
-  return value
-}
-
-function matchHeadingLine(line) {
-  const value = stripLinePrefix(line)
-  if (!value) return null
-  const lower = value.toLowerCase()
-  for (const { key, alias } of ALL_ALIASES) {
-    if (!lower.startsWith(alias.toLowerCase())) continue
-    let rest = value.slice(alias.length)
-    if (/^[。.!！?？]+$/.test(rest.trim())) rest = ''
-    // A heading line is either the label alone or label + colon/dash. If
-    // prose follows the label directly (common in dictation), let the inline
-    // section finder split it instead.
-    if (rest && !/^[:：\-—]/.test(rest.trimStart())) continue
-    rest = rest.replace(/^\s*[:：\-—]?\s*/, '')
-    return { key, content: cleanSectionText(rest) }
-  }
-  return null
-}
-
-function splitByLineHeadings(text) {
-  const lines = text.split('\n')
-  const headings = []
-  let offset = 0
-  for (const line of lines) {
-    const head = matchHeadingLine(line)
-    if (head) headings.push({ ...head, lineStart: offset, lineEnd: offset + line.length })
-    offset += line.length + 1
-  }
-  if (!headings.length) return null
-
-  const sections = {}
-  const blocks = []
-  for (let i = 0; i < headings.length; i += 1) {
-    const heading = headings[i]
-    const next = headings[i + 1]
-    let body = text.slice(Math.min(text.length, heading.lineEnd + 1), next ? next.lineStart : text.length)
-    if (heading.content) body = heading.content + (body.trim() ? `\n${body}` : '')
-    const content = cleanSectionText(body)
-    blocks.push({ key: heading.key, content })
-    appendSection(sections, heading.key, content)
-  }
-
-  const first = headings[0]
-  const preamble = text.slice(0, first.lineStart)
-  const sleepData = blocks.filter(block => block.key === 'sleepData').map(block => block.content).join('\n')
-  const dataText = [preamble, sleepData].filter(part => part.trim()).join('\n')
-  return { sections, dataText }
 }
 
 function findInlineHeadings(text) {
@@ -240,7 +212,15 @@ function findInlineHeadings(text) {
       const before = text.slice(Math.max(0, index - 4), index)
       const atBoundary = index === 0
         || /[\s。！？!?；;，,、:：>#*\-\]）)】]$/.test(before)
-      if (atBoundary) matches.push({ key, start: index, end: index + alias.length })
+      if (atBoundary) {
+        let start = index
+        const lineStart = text.lastIndexOf('\n', index - 1) + 1
+        const prefix = text.slice(lineStart, index)
+        if (/^[ \t]*(?:(?:#{1,6}[ \t]+)|(?:[-*+•][ \t]+)|(?:\d+[ \t]*[.、．)）][ \t]*)|(?:[（(]\d+[)）][ \t]*))$/.test(prefix)) {
+          start = lineStart
+        }
+        matches.push({ key, start, end: index + alias.length })
+      }
       from = index + needle.length
     }
   }
@@ -262,16 +242,22 @@ function splitByInlineHeadings(text) {
     const heading = headings[i]
     const next = headings[i + 1]
     let body = text.slice(heading.end, next ? next.start : text.length)
-    body = body.replace(/^\s*[:：\-—]?\s*/, '')
-    body = body.replace(/^[。.、，,；;]\s*/, '')
+    for (;;) {
+      const nextBody = body
+        .replace(/^\s+/, '')
+        .replace(/^[:：\-—,，、.。;；!！?？…]+/, '')
+        .replace(/^的话\s*/, '')
+      if (nextBody === body) break
+      body = nextBody
+    }
     const content = cleanSectionText(body)
     blocks.push({ key: heading.key, content })
     appendSection(sections, heading.key, content)
   }
-  const preamble = text.slice(0, headings[0].start)
+  const preamble = cleanPreamble(text.slice(0, headings[0].start))
   const sleepData = blocks.filter(block => block.key === 'sleepData').map(block => block.content).join('\n')
   const dataText = [preamble, sleepData].filter(part => part.trim()).join('\n')
-  return { sections, dataText }
+  return { sections, dataText, preamble }
 }
 
 function isNegatedAt(text, index, length) {
@@ -430,14 +416,25 @@ export function parseRecordText(text) {
   const raw = String(text ?? '').replace(/\r\n?/g, '\n')
   if (!raw.trim()) return {}
 
-  let split = splitByLineHeadings(raw)
-  if (!split || Object.keys(split.sections).length === 0) {
-    const inline = splitByInlineHeadings(raw)
-    if (inline && (!split || Object.keys(inline.sections).length > 0)) split = inline
-  }
+  const split = splitByInlineHeadings(raw)
   const sections = split?.sections || {}
+  const preamble = split ? split.preamble : cleanPreamble(raw)
   const dataText = split?.dataText || raw
   const normalizedData = normalizeForParsing(dataText)
+
+  if (preamble) {
+    const { sleep, dream } = splitDreamSentences(preamble)
+    if (!sections.sleepLog && sleep) sections.sleepLog = sleep
+    if (dream) sections.dreamLog = sections.dreamLog ? `${sections.dreamLog}\n${dream}` : dream
+  }
+  if (sections.sleepLog) {
+    const { sleep, dream } = splitDreamSentences(sections.sleepLog)
+    if (dream) {
+      if (sleep) sections.sleepLog = sleep
+      else delete sections.sleepLog
+      sections.dreamLog = sections.dreamLog ? `${sections.dreamLog}\n${dream}` : dream
+    }
+  }
 
   const result = {}
   const bedtime = extractTime(normalizedData, 'bedtime')

@@ -682,6 +682,13 @@ function RecordCard({ t, record, onEdit, onDelete }) {
               </p>
             ) : null}
 
+            {record.note ? (
+              <p className="sc-recordNote">
+                <span className="sc-recordNoteLabel">{t('records.noteLabel')}</span>
+                {record.note}
+              </p>
+            ) : null}
+
             {record.successLog ? (
               <p className="sc-recordNote">
                 <span className="sc-recordNoteLabel">{t('records.successLogLabel')}</span>
@@ -693,13 +700,6 @@ function RecordCard({ t, record, onEdit, onDelete }) {
               <p className="sc-recordNote">
                 <span className="sc-recordNoteLabel">{t('records.gratitudeLogLabel')}</span>
                 {record.gratitudeLog}
-              </p>
-            ) : null}
-
-            {record.note ? (
-              <p className="sc-recordNote">
-                <span className="sc-recordNoteLabel">{t('records.noteLabel')}</span>
-                {record.note}
               </p>
             ) : null}
           </div>
@@ -1220,6 +1220,7 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
   const bedtimeRef = useRef(null)
   const sleepRef = useRef(null)
   const stateGroupRef = useRef(null)
+  const quickTextRef = useRef(null)
 
   const sleepTrimmed = sleepText.trim()
   const sleepValue = sleepTrimmed === '' ? null : Number(sleepTrimmed)
@@ -1247,6 +1248,17 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
   const sleepStepLimit = maxSleepCycles ?? MAX_SLEEP_CYCLES
   const canStepSleepUp = sleepStepperBase === null || sleepStepperBase < sleepStepLimit
   const canStepSleepDown = sleepStepperBase !== null && sleepStepperBase > 0.5
+
+  useEffect(() => {
+    const node = quickTextRef.current
+    if (!node) return
+    node.style.height = 'auto'
+    const borders = node.offsetHeight - node.clientHeight
+    const fullHeight = node.scrollHeight + borders
+    const maxHeight = 176
+    node.style.height = `${Math.min(fullHeight, maxHeight)}px`
+    node.style.overflowY = fullHeight > maxHeight ? 'auto' : 'hidden'
+  }, [quickText, editing])
 
   function toggleFactor(key) {
     setFactors(current => current.includes(key) ? current.filter(item => item !== key) : [...current, key])
@@ -1430,9 +1442,9 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
     const logSetters = [
       ['sleepLog', setSleepLog],
       ['dreamLog', setDreamLog],
+      ['note', setNote],
       ['successLog', setSuccessLog],
       ['gratitudeLog', setGratitudeLog],
-      ['note', setNote],
     ]
     for (const [key, setter] of logSetters) {
       if (parsed[key] !== undefined) {
@@ -1467,6 +1479,7 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
               <label className="sc-label" htmlFor="sc-quick-text">{t('quickFill.title')}</label>
               <textarea
                 id="sc-quick-text"
+                ref={quickTextRef}
                 className="sc-textarea sc-quickFillInput"
                 rows={4}
                 value={quickText}
@@ -1695,6 +1708,19 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
             </label>
 
             <label className="sc-field sc-fieldWide">
+              <span className="sc-label">{t('form.note')}</span>
+              <textarea
+                className="sc-textarea"
+                rows={3}
+                value={note}
+                placeholder={t('form.notePlaceholder')}
+                maxLength={200}
+                onChange={(event) => { setNote(event.target.value); clearError('note') }}
+              />
+              {errors.note ? <span className="sc-errorText" role="alert">{errors.note}</span> : null}
+            </label>
+
+            <label className="sc-field sc-fieldWide">
               <span className="sc-label">{t('form.successLog')}</span>
               <textarea
                 className="sc-textarea"
@@ -1722,18 +1748,6 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
               {errors.gratitudeLog ? <span className="sc-errorText" role="alert">{errors.gratitudeLog}</span> : null}
             </label>
 
-            <label className="sc-field sc-fieldWide">
-              <span className="sc-label">{t('form.note')}</span>
-              <textarea
-                className="sc-textarea"
-                rows={3}
-                value={note}
-                placeholder={t('form.notePlaceholder')}
-                maxLength={200}
-                onChange={(event) => { setNote(event.target.value); clearError('note') }}
-              />
-              {errors.note ? <span className="sc-errorText" role="alert">{errors.note}</span> : null}
-            </label>
           </div>
         </div>
 

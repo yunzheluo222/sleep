@@ -67,6 +67,7 @@ test('handles colon headings, Chinese clock times, and diary-only text', () => {
   assert.deepEqual(parseRecordText('昨晚11点睡，早上7点醒。'), {
     bedtime: '23:00',
     waketime: '07:00',
+    sleepLog: '昨晚11点睡，早上7点醒。',
   })
 })
 
@@ -78,10 +79,13 @@ test('rounds sleep durations to the app half-cycle model', () => {
   assert.equal(normalizeQuickText('十一点半'), '11:30')
 })
 
-test('does not invent times or states; negated factors stay unchecked', () => {
+test('does not invent times or states; defaults prose to sleep notes; negated factors stay unchecked', () => {
   assert.deepEqual(parseRecordText(''), {})
-  assert.deepEqual(parseRecordText('abc'), {})
-  assert.deepEqual(parseRecordText('今天心情很好。'), {})
+  assert.deepEqual(parseRecordText('abc'), { sleepLog: 'abc' })
+  const prose = parseRecordText('今天心情很好。')
+  assert.equal(prose.sleepLog, '今天心情很好。')
+  assert.equal(prose.state, undefined)
+  assert.equal(prose.factors, undefined)
 
   const negated = parseRecordText('昨晚11点睡，早上7点醒，睡前没有喝咖啡，也没有刷手机。')
   assert.equal(negated.bedtime, '23:00')
@@ -94,5 +98,40 @@ test('recognises screen-time phrases without requiring the exact base wording', 
   const parsed = parseRecordText('昨晚11点睡，早上7点醒。睡前喝了咖啡、刷了手机。梦境记录：梦到朋友。')
   assert.deepEqual(parsed.factors, ['caffeine', 'screens'])
   assert.equal(parsed.dreamLog, '梦到朋友。')
-  assert.equal(parsed.sleepLog, undefined)
+  assert.equal(parsed.sleepLog, '昨晚11点睡，早上7点醒。睡前喝了咖啡、刷了手机。')
+})
+
+test('keeps the opening sleep narrative, strips spoken filler, and sends dream mentions to dream notes', () => {
+  const text = '昨天上床时间是23:30，醒来时间是7:35。当下的状态是平稳的，然后因为我有做了放松练习。'
+    + '然后昨天中间醒了一次，但是上了个厕所。然后之前和之后都是睡得很舒服的，进入到了深度睡眠的。没有做什么梦。'
+    + '成功日记的话，我昨天上了一节还不错的课，正念课。感恩日记还是要感恩父母的。'
+    + '我也要感谢自己这次的应对，还要感谢周老师。'
+    + '当下觉察，我觉着早上起来头脑很清明，状态很不错。'
+
+  const parsed = parseRecordText(text)
+  assert.equal(parsed.bedtime, '23:30')
+  assert.equal(parsed.waketime, '07:35')
+  assert.equal(parsed.state, 'steady')
+  assert.deepEqual(parsed.factors, ['windDown'])
+  assert.match(parsed.sleepLog, /^昨天上床时间是23:30/)
+  assert.match(parsed.sleepLog, /进入到了深度睡眠的。$/)
+  assert.ok(!parsed.sleepLog.includes('没有做什么梦'))
+  assert.equal(parsed.dreamLog, '没有做什么梦。')
+  assert.equal(parsed.successLog, '我昨天上了一节还不错的课，正念课。')
+  assert.equal(parsed.gratitudeLog, '还是要感恩父母的。我也要感谢自己这次的应对，还要感谢周老师。')
+  assert.equal(parsed.note, '我觉着早上起来头脑很清明，状态很不错。')
+})
+
+test('reads labels at the start of a line without requiring a colon', () => {
+  const text = '上床时间 23:30\n醒来时间 7:35\n当下状态 平稳\n睡眠记录 中途醒了一次。\n'
+    + '梦境记录 没有做梦。\n当下觉察 早上头脑清明。\n成功日记的话，昨天上了正念课。\n感恩日记 还是要感谢父母。'
+  const parsed = parseRecordText(text)
+  assert.equal(parsed.bedtime, '23:30')
+  assert.equal(parsed.waketime, '07:35')
+  assert.equal(parsed.state, 'steady')
+  assert.equal(parsed.sleepLog, '中途醒了一次。')
+  assert.equal(parsed.dreamLog, '没有做梦。')
+  assert.equal(parsed.note, '早上头脑清明。')
+  assert.equal(parsed.successLog, '昨天上了正念课。')
+  assert.equal(parsed.gratitudeLog, '还是要感谢父母。')
 })

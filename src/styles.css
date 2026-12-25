@@ -1909,6 +1909,9 @@ body[data-ds-dark-theme] .sc-page {
 
 .sc-quickFillInput {
   min-height: 96px;
+  max-height: 176px;
+  resize: none;
+  overflow-y: hidden;
 }
 
 .sc-quickFillRow {
