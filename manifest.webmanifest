@@ -1,0 +1,19 @@
+{
+  "name": "睡眠疗愈 · Sleep Tracking and Healing",
+  "short_name": "睡眠疗愈",
+  "description": "记录睡眠节律、复盘与自我观察的小工具。数据保存在你的浏览器里。",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf8f3",
+  "theme_color": "#faf8f3",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

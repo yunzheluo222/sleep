@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <mask id="sleep-cycle-moon-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="36" height="36">
+    <rect width="36" height="36" fill="#fff"/>
+    <circle cx="21.8" cy="13.6" r="9.2" fill="#000"/>
+  </mask>
+  <circle cx="16.4" cy="17.4" r="10.4" fill="#4f5fc6" mask="url(#sleep-cycle-moon-mask)"/>
+  <circle cx="23.2" cy="27.6" r="1.25" fill="#a8b5ee"/>
+  <circle cx="27.1" cy="25.2" r="1.55" fill="#7d8fe0"/>
+  <circle cx="30.4" cy="22.3" r="1.2" fill="#a8b5ee"/>
+</svg>
