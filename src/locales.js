@@ -14,6 +14,7 @@ export const en = {
   'action.addRecord': 'Add record',
   'action.addFirst': 'Log your first night',
   'action.cancel': 'Cancel',
+  'action.clearDraft': 'Clear draft',
   'action.save': 'Save record',
   'action.edit': 'Edit',
   'action.delete': 'Delete',
@@ -109,6 +110,7 @@ export const en = {
 
   'form.newTitle': 'Log sleep',
   'form.editTitle': 'Edit record',
+  'form.draftRestored': 'Restored the text you left unsaved last time.',
   'form.date': 'Sleep date (wake-up day)',
   'form.dateHint': 'Choose the day you woke up. Asleep at 23:00 on the 18th and awake at 07:00 on the 19th → choose the 19th.',
   'form.bedtime': 'Bedtime',
@@ -412,6 +414,7 @@ export const zh = {
   'action.addRecord': '添加记录',
   'action.addFirst': '记录第一晚',
   'action.cancel': '取消',
+  'action.clearDraft': '清空草稿',
   'action.save': '保存记录',
   'action.edit': '编辑',
   'action.delete': '删除',
@@ -507,6 +510,7 @@ export const zh = {
 
   'form.newTitle': '记录睡眠',
   'form.editTitle': '编辑记录',
+  'form.draftRestored': '已恢复上次没保存的内容。',
   'form.date': '睡眠归属日期（醒来当天）',
   'form.dateHint': '选醒来那天的日期。比如 18 日 23:00 睡、19 日 07:00 醒，日期选 19 日。',
   'form.bedtime': '上床时间',

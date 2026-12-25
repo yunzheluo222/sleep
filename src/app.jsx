@@ -54,6 +54,13 @@ import {
 } from './analysis.js'
 import { dailyTuningLine, pickQuote, quoteById, quoteSourceLabel } from './quotes.js'
 import { parseRecordText } from './quickFill.js'
+import {
+  buildRecordDraft,
+  clearRecordDraft,
+  loadRecordDraft,
+  recordDraftIsDirty,
+  saveRecordDraft,
+} from './recordDraft.js'
 import { drawShareCard, loadShareImage } from './shareCard.js'
 import { MINI_PROGRAM_CODE_URL } from './miniProgram.js'
 import { SUPPORT_QR_DATA_URL } from './supportQr.js'
@@ -306,7 +313,7 @@ function Metric({ t, label, value, unit, note }) {
   )
 }
 
-export function Dialog({ t, title, onClose, className = '', children }) {
+export function Dialog({ t, title, onClose, className = '', closeOnBackdrop = true, children }) {
   const ref = useRef(null)
   const titleId = useId()
 
@@ -323,6 +330,7 @@ export function Dialog({ t, title, onClose, className = '', children }) {
   }, [])
 
   function handleBackdropClick(event) {
+    if (!closeOnBackdrop) return
     const dialog = ref.current
     // Only the dialog element itself is the backdrop. Keyboard and
     // programmatic clicks on controls inside can carry (0, 0) coordinates;
@@ -1194,24 +1202,27 @@ function ImportSection({ t }) {
 
 function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClose }) {
   const editing = mode === 'edit'
-  const [date, setDate] = useState(initial.date ?? todayISO())
-  const [bedtime, setBedtime] = useState(initial.bedtime ?? '')
-  const [wakeTime, setWakeTime] = useState(initial.waketime ?? '')
-  const [sleepText, setSleepText] = useState(
-    initial.sleepMinutes === null || initial.sleepMinutes === undefined
-      ? ''
-      : (initial.sleepMinutes / CYCLE_MINUTES).toFixed(1),
-  )
-  const [sleepTouched, setSleepTouched] = useState(initial.sleepMinutes !== null && initial.sleepMinutes !== undefined)
-  const [stateId, setStateId] = useState(initial.state ?? '')
-  const [factors, setFactors] = useState(Array.isArray(initial.factors) ? initial.factors : [])
-  const [sleepLog, setSleepLog] = useState(initial.sleepLog ?? '')
-  const [dreamLog, setDreamLog] = useState(initial.dreamLog ?? '')
-  const [successLog, setSuccessLog] = useState(initial.successLog ?? '')
-  const [gratitudeLog, setGratitudeLog] = useState(initial.gratitudeLog ?? '')
-  const [note, setNote] = useState(initial.note ?? '')
-  const [customText, setCustomText] = useState('')
-  const [quickText, setQuickText] = useState('')
+  const baseDraft = buildRecordDraft(initial, today)
+  const [savedDraft] = useState(() => {
+    const loaded = loadRecordDraft(mode, initial.date)
+    return recordDraftIsDirty(loaded, baseDraft) ? loaded : null
+  })
+  const [draftRestored, setDraftRestored] = useState(Boolean(savedDraft))
+  const startingDraft = savedDraft ?? baseDraft
+  const [date, setDate] = useState(startingDraft.date)
+  const [bedtime, setBedtime] = useState(startingDraft.bedtime)
+  const [wakeTime, setWakeTime] = useState(startingDraft.wakeTime)
+  const [sleepText, setSleepText] = useState(startingDraft.sleepText)
+  const [sleepTouched, setSleepTouched] = useState(startingDraft.sleepTouched)
+  const [stateId, setStateId] = useState(startingDraft.stateId)
+  const [factors, setFactors] = useState(startingDraft.factors)
+  const [sleepLog, setSleepLog] = useState(startingDraft.sleepLog)
+  const [dreamLog, setDreamLog] = useState(startingDraft.dreamLog)
+  const [successLog, setSuccessLog] = useState(startingDraft.successLog)
+  const [gratitudeLog, setGratitudeLog] = useState(startingDraft.gratitudeLog)
+  const [note, setNote] = useState(startingDraft.note)
+  const [customText, setCustomText] = useState(startingDraft.customText)
+  const [quickText, setQuickText] = useState(startingDraft.quickText)
   const [quickStatus, setQuickStatus] = useState('')
   const [quickError, setQuickError] = useState('')
   const [errors, setErrors] = useState({})
@@ -1259,6 +1270,53 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
     node.style.height = `${Math.min(fullHeight, maxHeight)}px`
     node.style.overflowY = fullHeight > maxHeight ? 'auto' : 'hidden'
   }, [quickText, editing])
+
+  useEffect(() => {
+    const draft = {
+      date,
+      bedtime,
+      wakeTime,
+      sleepText,
+      sleepTouched,
+      stateId,
+      factors,
+      sleepLog,
+      dreamLog,
+      successLog,
+      gratitudeLog,
+      note,
+      customText,
+      quickText,
+    }
+    if (recordDraftIsDirty(draft, baseDraft)) {
+      saveRecordDraft(mode, initial.date, draft)
+    } else {
+      clearRecordDraft(mode, initial.date)
+    }
+  }, [date, bedtime, wakeTime, sleepText, sleepTouched, stateId, factors, sleepLog, dreamLog, successLog, gratitudeLog, note, customText, quickText])
+
+  function discardDraft() {
+    setDate(baseDraft.date)
+    setBedtime(baseDraft.bedtime)
+    setWakeTime(baseDraft.wakeTime)
+    setSleepText(baseDraft.sleepText)
+    setSleepTouched(baseDraft.sleepTouched)
+    setStateId(baseDraft.stateId)
+    setFactors([...baseDraft.factors])
+    setSleepLog(baseDraft.sleepLog)
+    setDreamLog(baseDraft.dreamLog)
+    setSuccessLog(baseDraft.successLog)
+    setGratitudeLog(baseDraft.gratitudeLog)
+    setNote(baseDraft.note)
+    setCustomText(baseDraft.customText)
+    setQuickText(baseDraft.quickText)
+    setQuickStatus('')
+    setQuickError('')
+    setErrors({})
+    setFactorError('')
+    clearRecordDraft(mode, initial.date)
+    setDraftRestored(false)
+  }
 
   function toggleFactor(key) {
     setFactors(current => current.includes(key) ? current.filter(item => item !== key) : [...current, key])
@@ -1471,9 +1529,15 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
   }
 
   return (
-    <Dialog t={t} title={editing ? t('form.editTitle') : t('form.newTitle')} onClose={onClose}>
+    <Dialog t={t} title={editing ? t('form.editTitle') : t('form.newTitle')} onClose={onClose} closeOnBackdrop={false}>
       <form className="sc-dialogForm" onSubmit={submit} noValidate>
         <div className="sc-dialogBody">
+          {draftRestored ? (
+            <div className="sc-draftNotice sc-inlineNotice">
+              <span role="status">{t('form.draftRestored')}</span>
+              <button type="button" className="sc-link" onClick={discardDraft}>{t('action.clearDraft')}</button>
+            </div>
+          ) : null}
           {!editing ? (
             <div className="sc-field sc-quickFill">
               <label className="sc-label" htmlFor="sc-quick-text">{t('quickFill.title')}</label>
@@ -2255,6 +2319,7 @@ export function SleepCyclePage({
     }
 
     commit(next)
+    clearRecordDraft(dialog.mode, dialog.initial.date)
     setWeekStart(weekStartOf(data.date))
     notify(t('records.saved', { date: shortDate(data.date, t) }))
     if (reward) setDialog({ type: 'quote', date: reward.date, quoteId: reward.quoteId })
@@ -2266,6 +2331,8 @@ export function SleepCyclePage({
     delete next.records[date]
     delete next.quotes[date]
     commit(next)
+    clearRecordDraft('edit', date)
+    clearRecordDraft('new', date)
     setDialog(null)
     notify(t('records.deleted', { date: shortDate(date, t) }))
   }

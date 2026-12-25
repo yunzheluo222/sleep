@@ -786,6 +786,16 @@ body[data-ds-dark-theme] .sc-page {
   flex: none;
 }
 
+.sc-draftNotice {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, transparent);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 /* Sleep wisdom \u2014 one daily footnote teaser, full list in a dialog */
 
 .sc-wisdomTeaser {
@@ -4507,6 +4517,116 @@ ${dream}` : dream;
   return result;
 }
 
+// src/recordDraft.js
+var STRING_FIELDS = [
+  "date",
+  "bedtime",
+  "wakeTime",
+  "sleepText",
+  "sleepLog",
+  "dreamLog",
+  "successLog",
+  "gratitudeLog",
+  "note",
+  "customText",
+  "quickText"
+];
+function recordDraftKey(mode, anchorDate) {
+  return `${STORAGE_KEY}:record-draft:${mode}:${anchorDate}`;
+}
+function buildRecordDraft(initial = {}, today = "") {
+  const hasSleep = initial.sleepMinutes !== null && initial.sleepMinutes !== void 0;
+  return {
+    date: initial.date ?? today,
+    bedtime: initial.bedtime ?? "",
+    wakeTime: initial.waketime ?? "",
+    sleepText: hasSleep ? (initial.sleepMinutes / CYCLE_MINUTES).toFixed(1) : "",
+    sleepTouched: hasSleep,
+    stateId: initial.state ?? "",
+    factors: Array.isArray(initial.factors) ? [...initial.factors] : [],
+    sleepLog: initial.sleepLog ?? "",
+    dreamLog: initial.dreamLog ?? "",
+    successLog: initial.successLog ?? "",
+    gratitudeLog: initial.gratitudeLog ?? "",
+    note: initial.note ?? "",
+    customText: "",
+    quickText: ""
+  };
+}
+function sanitizeRecordDraft(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const draft = {};
+  for (const field of STRING_FIELDS) {
+    draft[field] = typeof raw[field] === "string" ? raw[field] : "";
+  }
+  draft.sleepTouched = raw.sleepTouched === true;
+  draft.stateId = typeof raw.stateId === "string" && STATE_IDS.includes(raw.stateId) ? raw.stateId : "";
+  const factors = Array.isArray(raw.factors) ? raw.factors : [];
+  const cleanFactors = [];
+  for (const key of factors) {
+    if (typeof key !== "string" || cleanFactors.includes(key)) continue;
+    const fixed = FACTOR_IDS.includes(key);
+    const custom = key.startsWith(CUSTOM_FACTOR_PREFIX) && key.length > CUSTOM_FACTOR_PREFIX.length && key.length <= CUSTOM_FACTOR_PREFIX.length + MAX_CUSTOM_FACTOR_LENGTH;
+    if (fixed || custom) cleanFactors.push(key);
+  }
+  draft.factors = cleanFactors;
+  return draft;
+}
+function sameDraftValue(a, b) {
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    return a.every((value, index) => value === b[index]);
+  }
+  return a === b;
+}
+function recordDraftIsDirty(draft, base) {
+  if (!draft || !base) return false;
+  const keys = /* @__PURE__ */ new Set([...Object.keys(base), ...Object.keys(draft)]);
+  for (const key of keys) {
+    if (!sameDraftValue(draft[key], base[key])) return true;
+  }
+  return false;
+}
+function getStorage(storage) {
+  if (storage) return storage;
+  try {
+    return typeof window === "undefined" ? null : window.localStorage;
+  } catch {
+    return null;
+  }
+}
+function loadRecordDraft(mode, anchorDate, storage) {
+  const store = getStorage(storage);
+  if (!store) return null;
+  try {
+    const raw = store.getItem(recordDraftKey(mode, anchorDate));
+    if (!raw) return null;
+    return sanitizeRecordDraft(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+function saveRecordDraft(mode, anchorDate, draft, storage) {
+  const store = getStorage(storage);
+  if (!store) return false;
+  try {
+    store.setItem(recordDraftKey(mode, anchorDate), JSON.stringify(draft));
+    return true;
+  } catch {
+    return false;
+  }
+}
+function clearRecordDraft(mode, anchorDate, storage) {
+  const store = getStorage(storage);
+  if (!store) return false;
+  try {
+    store.removeItem(recordDraftKey(mode, anchorDate));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // src/shareCard.js
 var SERIF_FONT = '"Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif';
 var SANS_FONT = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
@@ -5119,7 +5239,7 @@ function Metric({ t, label, value, unit, note }) {
     note ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: noteId, className: "sc-metricNote", role: "tooltip", children: note }) : null
   ] });
 }
-function Dialog({ t, title, onClose, className = "", children }) {
+function Dialog({ t, title, onClose, className = "", closeOnBackdrop = true, children }) {
   const ref = (0, import_react.useRef)(null);
   const titleId = (0, import_react.useId)();
   (0, import_react.useEffect)(() => {
@@ -5134,6 +5254,7 @@ function Dialog({ t, title, onClose, className = "", children }) {
     };
   }, []);
   function handleBackdropClick(event) {
+    if (!closeOnBackdrop) return;
     const dialog = ref.current;
     if (!dialog || event.target !== dialog) return;
     const rect = dialog.getBoundingClientRect();
@@ -5810,22 +5931,27 @@ function StageSection({ t, stage, analysis, review, currentWeek, weeklyReviews, 
 }
 function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClose }) {
   const editing = mode === "edit";
-  const [date, setDate] = (0, import_react.useState)(initial.date ?? todayISO());
-  const [bedtime, setBedtime] = (0, import_react.useState)(initial.bedtime ?? "");
-  const [wakeTime, setWakeTime] = (0, import_react.useState)(initial.waketime ?? "");
-  const [sleepText, setSleepText] = (0, import_react.useState)(
-    initial.sleepMinutes === null || initial.sleepMinutes === void 0 ? "" : (initial.sleepMinutes / CYCLE_MINUTES).toFixed(1)
-  );
-  const [sleepTouched, setSleepTouched] = (0, import_react.useState)(initial.sleepMinutes !== null && initial.sleepMinutes !== void 0);
-  const [stateId, setStateId] = (0, import_react.useState)(initial.state ?? "");
-  const [factors, setFactors] = (0, import_react.useState)(Array.isArray(initial.factors) ? initial.factors : []);
-  const [sleepLog, setSleepLog] = (0, import_react.useState)(initial.sleepLog ?? "");
-  const [dreamLog, setDreamLog] = (0, import_react.useState)(initial.dreamLog ?? "");
-  const [successLog, setSuccessLog] = (0, import_react.useState)(initial.successLog ?? "");
-  const [gratitudeLog, setGratitudeLog] = (0, import_react.useState)(initial.gratitudeLog ?? "");
-  const [note, setNote] = (0, import_react.useState)(initial.note ?? "");
-  const [customText, setCustomText] = (0, import_react.useState)("");
-  const [quickText, setQuickText] = (0, import_react.useState)("");
+  const baseDraft = buildRecordDraft(initial, today);
+  const [savedDraft] = (0, import_react.useState)(() => {
+    const loaded = loadRecordDraft(mode, initial.date);
+    return recordDraftIsDirty(loaded, baseDraft) ? loaded : null;
+  });
+  const [draftRestored, setDraftRestored] = (0, import_react.useState)(Boolean(savedDraft));
+  const startingDraft = savedDraft ?? baseDraft;
+  const [date, setDate] = (0, import_react.useState)(startingDraft.date);
+  const [bedtime, setBedtime] = (0, import_react.useState)(startingDraft.bedtime);
+  const [wakeTime, setWakeTime] = (0, import_react.useState)(startingDraft.wakeTime);
+  const [sleepText, setSleepText] = (0, import_react.useState)(startingDraft.sleepText);
+  const [sleepTouched, setSleepTouched] = (0, import_react.useState)(startingDraft.sleepTouched);
+  const [stateId, setStateId] = (0, import_react.useState)(startingDraft.stateId);
+  const [factors, setFactors] = (0, import_react.useState)(startingDraft.factors);
+  const [sleepLog, setSleepLog] = (0, import_react.useState)(startingDraft.sleepLog);
+  const [dreamLog, setDreamLog] = (0, import_react.useState)(startingDraft.dreamLog);
+  const [successLog, setSuccessLog] = (0, import_react.useState)(startingDraft.successLog);
+  const [gratitudeLog, setGratitudeLog] = (0, import_react.useState)(startingDraft.gratitudeLog);
+  const [note, setNote] = (0, import_react.useState)(startingDraft.note);
+  const [customText, setCustomText] = (0, import_react.useState)(startingDraft.customText);
+  const [quickText, setQuickText] = (0, import_react.useState)(startingDraft.quickText);
   const [quickStatus, setQuickStatus] = (0, import_react.useState)("");
   const [quickError, setQuickError] = (0, import_react.useState)("");
   const [errors, setErrors] = (0, import_react.useState)({});
@@ -5862,6 +5988,51 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
     node.style.height = `${Math.min(fullHeight, maxHeight)}px`;
     node.style.overflowY = fullHeight > maxHeight ? "auto" : "hidden";
   }, [quickText, editing]);
+  (0, import_react.useEffect)(() => {
+    const draft = {
+      date,
+      bedtime,
+      wakeTime,
+      sleepText,
+      sleepTouched,
+      stateId,
+      factors,
+      sleepLog,
+      dreamLog,
+      successLog,
+      gratitudeLog,
+      note,
+      customText,
+      quickText
+    };
+    if (recordDraftIsDirty(draft, baseDraft)) {
+      saveRecordDraft(mode, initial.date, draft);
+    } else {
+      clearRecordDraft(mode, initial.date);
+    }
+  }, [date, bedtime, wakeTime, sleepText, sleepTouched, stateId, factors, sleepLog, dreamLog, successLog, gratitudeLog, note, customText, quickText]);
+  function discardDraft() {
+    setDate(baseDraft.date);
+    setBedtime(baseDraft.bedtime);
+    setWakeTime(baseDraft.wakeTime);
+    setSleepText(baseDraft.sleepText);
+    setSleepTouched(baseDraft.sleepTouched);
+    setStateId(baseDraft.stateId);
+    setFactors([...baseDraft.factors]);
+    setSleepLog(baseDraft.sleepLog);
+    setDreamLog(baseDraft.dreamLog);
+    setSuccessLog(baseDraft.successLog);
+    setGratitudeLog(baseDraft.gratitudeLog);
+    setNote(baseDraft.note);
+    setCustomText(baseDraft.customText);
+    setQuickText(baseDraft.quickText);
+    setQuickStatus("");
+    setQuickError("");
+    setErrors({});
+    setFactorError("");
+    clearRecordDraft(mode, initial.date);
+    setDraftRestored(false);
+  }
   function toggleFactor(key) {
     setFactors((current) => current.includes(key) ? current.filter((item) => item !== key) : [...current, key]);
   }
@@ -6053,8 +6224,12 @@ function RecordDialog({ t, mode, initial, existingRecords, today, onSave, onClos
     setQuickStatus("");
     setQuickError("");
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, { t, title: editing ? t("form.editTitle") : t("form.newTitle"), onClose, children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", { className: "sc-dialogForm", onSubmit: submit, noValidate: true, children: [
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, { t, title: editing ? t("form.editTitle") : t("form.newTitle"), onClose, closeOnBackdrop: false, children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", { className: "sc-dialogForm", onSubmit: submit, noValidate: true, children: [
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-dialogBody", children: [
+      draftRestored ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-draftNotice sc-inlineNotice", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { role: "status", children: t("form.draftRestored") }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-link", onClick: discardDraft, children: t("action.clearDraft") })
+      ] }) : null,
       !editing ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-field sc-quickFill", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { className: "sc-label", htmlFor: "sc-quick-text", children: t("quickFill.title") }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
@@ -6806,6 +6981,7 @@ function SleepCyclePage({
       };
     }
     commit(next);
+    clearRecordDraft(dialog.mode, dialog.initial.date);
     setWeekStart(weekStartOf(data.date));
     notify(t("records.saved", { date: shortDate(data.date, t) }));
     if (reward) setDialog({ type: "quote", date: reward.date, quoteId: reward.quoteId });
@@ -6816,6 +6992,8 @@ function SleepCyclePage({
     delete next.records[date];
     delete next.quotes[date];
     commit(next);
+    clearRecordDraft("edit", date);
+    clearRecordDraft("new", date);
     setDialog(null);
     notify(t("records.deleted", { date: shortDate(date, t) }));
   }
@@ -7335,6 +7513,7 @@ var en = {
   "action.addRecord": "Add record",
   "action.addFirst": "Log your first night",
   "action.cancel": "Cancel",
+  "action.clearDraft": "Clear draft",
   "action.save": "Save record",
   "action.edit": "Edit",
   "action.delete": "Delete",
@@ -7425,6 +7604,7 @@ var en = {
   "duration.minutes": "{n} min",
   "form.newTitle": "Log sleep",
   "form.editTitle": "Edit record",
+  "form.draftRestored": "Restored the text you left unsaved last time.",
   "form.date": "Sleep date (wake-up day)",
   "form.dateHint": "Choose the day you woke up. Asleep at 23:00 on the 18th and awake at 07:00 on the 19th \u2192 choose the 19th.",
   "form.bedtime": "Bedtime",
@@ -7708,6 +7888,7 @@ var zh = {
   "action.addRecord": "\u6DFB\u52A0\u8BB0\u5F55",
   "action.addFirst": "\u8BB0\u5F55\u7B2C\u4E00\u665A",
   "action.cancel": "\u53D6\u6D88",
+  "action.clearDraft": "\u6E05\u7A7A\u8349\u7A3F",
   "action.save": "\u4FDD\u5B58\u8BB0\u5F55",
   "action.edit": "\u7F16\u8F91",
   "action.delete": "\u5220\u9664",
@@ -7798,6 +7979,7 @@ var zh = {
   "duration.minutes": "{n} \u5206\u949F",
   "form.newTitle": "\u8BB0\u5F55\u7761\u7720",
   "form.editTitle": "\u7F16\u8F91\u8BB0\u5F55",
+  "form.draftRestored": "\u5DF2\u6062\u590D\u4E0A\u6B21\u6CA1\u4FDD\u5B58\u7684\u5185\u5BB9\u3002",
   "form.date": "\u7761\u7720\u5F52\u5C5E\u65E5\u671F\uFF08\u9192\u6765\u5F53\u5929\uFF09",
   "form.dateHint": "\u9009\u9192\u6765\u90A3\u5929\u7684\u65E5\u671F\u3002\u6BD4\u5982 18 \u65E5 23:00 \u7761\u300119 \u65E5 07:00 \u9192\uFF0C\u65E5\u671F\u9009 19 \u65E5\u3002",
   "form.bedtime": "\u4E0A\u5E8A\u65F6\u95F4",

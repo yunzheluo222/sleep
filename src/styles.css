@@ -746,6 +746,16 @@ body[data-ds-dark-theme] .sc-page {
   flex: none;
 }
 
+.sc-draftNotice {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--dsw-alias-brand-primary) 8%, transparent);
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 /* Sleep wisdom — one daily footnote teaser, full list in a dialog */
 
 .sc-wisdomTeaser {
