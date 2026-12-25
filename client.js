@@ -4140,7 +4140,7 @@ var SECTION_ALIASES = [
   ["dreamLog", ["\u68A6\u5883\u8BB0\u5F55", "\u68A6\u5883\u65E5\u8BB0", "\u68A6\u7684\u8BB0\u5F55", "dream notes", "dream note", "dream log"]],
   ["successLog", ["\u6210\u529F\u65E5\u8BB0", "\u6210\u529F\u8BB0\u5F55", "\u4ECA\u65E5\u6210\u529F", "\u6210\u529F\u5C0F\u4E8B", "success diary", "success log"]],
   ["gratitudeLog", ["\u611F\u6069\u65E5\u8BB0", "\u611F\u6069\u8BB0\u5F55", "\u4ECA\u65E5\u611F\u6069", "\u611F\u8C22\u65E5\u8BB0", "gratitude diary", "gratitude log"]],
-  ["note", ["\u5F53\u4E0B\u89C9\u5BDF", "\u6B64\u523B\u89C9\u5BDF", "\u5F53\u4E0B\u611F\u53D7", "\u5F53\u4E0B\u8BB0\u5F55", "\u6B64\u523B\u611F\u53D7", "present awareness", "reflection"]]
+  ["note", ["\u5F53\u4E0B\u89C9\u5BDF", "\u6B64\u523B\u89C9\u5BDF", "\u6B64\u65F6\u89C9\u5BDF", "\u5F53\u4E0B\u5BDF\u89C9", "\u6B64\u523B\u5BDF\u89C9", "\u6B64\u65F6\u5BDF\u89C9", "\u5F53\u4E0B\u611F\u89C9", "\u6B64\u523B\u611F\u89C9", "\u6B64\u65F6\u611F\u89C9", "\u5F53\u4E0B\u611F\u53D7", "\u6B64\u523B\u611F\u53D7", "\u6B64\u65F6\u611F\u53D7", "\u5F53\u4E0B\u4F53\u4F1A", "\u6B64\u523B\u4F53\u4F1A", "\u5F53\u4E0B\u60F3\u6CD5", "\u6B64\u523B\u60F3\u6CD5", "\u5F53\u4E0B\u8BB0\u5F55", "\u6B64\u523B\u8BB0\u5F55", "present awareness", "reflection"]]
 ];
 var ALL_ALIASES = SECTION_ALIASES.flatMap(([key, aliases]) => aliases.map((alias) => ({ key, alias }))).sort((a, b) => b.alias.length - a.alias.length);
 var FACTOR_MATCHERS = [
@@ -4401,6 +4401,9 @@ var MORNING = /(?:早上|早晨|上午|清晨|今早|今晨)/;
 var EVENING = /(?:昨晚|昨夜|晚上|夜间|夜里|今晚|睡前)/;
 var AFTERNOON = /(?:下午|傍晚|中午)/;
 var EARLY = /凌晨/;
+var DAY_PART = "(?:\u65E9\u4E0A|\u65E9\u6668|\u4E0A\u5348|\u6E05\u6668|\u4ECA\u65E9|\u4ECA\u6668|\u51CC\u6668|\u4E0B\u5348|\u508D\u665A|\u4E2D\u5348|\u665A\u4E0A|\u591C\u95F4|\u591C\u91CC|\u6628\u665A|\u6628\u591C|\u4ECA\u665A)";
+var TIME_FILLER = "(?:\u5927\u6982|\u5927\u7EA6|\u5DEE\u4E0D\u591A|\u5E94\u8BE5|\u7EA6|\u53EF\u80FD|\u597D\u50CF)";
+var TIME_PREFIX = `\\s*(?:\u662F|\u4E3A|\u5728|:)?\\s*(?:${TIME_FILLER})?\\s*(?:\u662F|\u4E3A|\u5728)?\\s*(?:${DAY_PART})?\\s*`;
 function normalizeMeridiem(hour, minute, kind, before) {
   if (hour > 23 || minute > 59) return null;
   const clause = before.split(/[。！？!?；;\n]/).pop() || before;
@@ -4421,18 +4424,18 @@ function normalizeMeridiem(hour, minute, kind, before) {
 }
 function extractTime(text, kind) {
   const rules = kind === "bedtime" ? [
-    new RegExp(`(?:\u5165\u7761\u65F6\u95F4|\u5165\u7761\u65F6\u523B|\u4E0A\u5E8A\u65F6\u95F4|\u4E0A\u5E8A\u65F6\u523B|\u7761\u89C9\u65F6\u95F4|\u7761\u89C9\u65F6\u523B|\u5165\u7761|\u4E0A\u5E8A|\u7761\u7740(?:\u65F6\u95F4|\u65F6\u523B)?)\\s*(?:\u662F|\u4E3A|\u5728|:)?\\s*${TIME}`),
-    new RegExp(`${TIME}\\s*(?:\u5DE6\u53F3|\u524D\u540E|\u4E0A\u4E0B)?\\s*(?:\u5165\u7761|\u4E0A\u5E8A|\u7761\u7740|\u7761\u89C9|\u7761)`)
+    new RegExp(`(?:\u5165\u7761\u65F6\u95F4|\u5165\u7761\u65F6\u523B|\u4E0A\u5E8A\u65F6\u95F4|\u4E0A\u5E8A\u65F6\u523B|\u7761\u89C9\u65F6\u95F4|\u7761\u89C9\u65F6\u523B|\u8EBA\u4E0B\u65F6\u95F4|\u8EBA\u4E0B\u65F6\u523B|\u5165\u7761|\u4E0A\u5E8A|\u8EBA\u4E0B|\u7761\u7740(?:\u65F6\u95F4|\u65F6\u523B)?)\\s*${TIME_PREFIX}${TIME}`),
+    new RegExp(`${TIME}\\s*(?:\u5DE6\u53F3|\u524D\u540E|\u4E0A\u4E0B)?\\s*(?:\u5C31|\u624D|\u4FBF|\u5DF2\u7ECF)?\\s*(?:\u5165\u7761|\u4E0A\u5E8A|\u7761\u7740|\u7761\u89C9|\u7761)`)
   ] : [
-    new RegExp(`(?:\u8D77\u5E8A\u65F6\u95F4|\u8D77\u5E8A\u65F6\u523B|\u9192\u6765\u65F6\u95F4|\u9192\u6765\u65F6\u523B|\u9192\u7684\u65F6\u95F4|\u8D77\u5E8A|\u9192\u6765|\u9192\u4E86|\u9192)\\s*(?:\u662F|\u4E3A|\u5728|:)?\\s*${TIME}`),
-    new RegExp(`${TIME}\\s*(?:\u5DE6\u53F3|\u524D\u540E|\u4E0A\u4E0B)?\\s*(?:\u8D77\u5E8A|\u8D77\u6765|\u9192\u6765|\u9192\u4E86|\u9192\u7684|\u9192)`)
+    new RegExp(`(?:\u8D77\u5E8A\u65F6\u95F4|\u8D77\u5E8A\u65F6\u523B|\u9192\u6765\u65F6\u95F4|\u9192\u6765\u65F6\u523B|\u9192\u7684\u65F6\u95F4|\u8D77\u5E8A|\u9192\u6765|\u9192\u4E86|\u9192\u8FC7\u6765|\u9192)\\s*${TIME_PREFIX}${TIME}`),
+    new RegExp(`${TIME}\\s*(?:\u5DE6\u53F3|\u524D\u540E|\u4E0A\u4E0B)?\\s*(?:\u5C31|\u624D|\u4FBF|\u5DF2\u7ECF)?\\s*(?:\u8D77\u5E8A|\u8D77\u6765|\u9192\u6765|\u9192\u4E86|\u9192\u8FC7\u6765|\u9192\u7684|\u9192)`)
   ];
   for (const rule of rules) {
     const match = rule.exec(text);
     if (!match) continue;
     const rawHour = Number(match[1]);
     const minute = Number(match[2]);
-    const before = text.slice(Math.max(0, match.index - 18), match.index);
+    const before = text.slice(Math.max(0, match.index - 18), match.index + match[0].length);
     const hour = normalizeMeridiem(rawHour, minute, kind, before);
     if (hour === null) continue;
     return `${pad22(hour)}:${pad22(minute)}`;

@@ -135,3 +135,28 @@ test('reads labels at the start of a line without requiring a colon', () => {
   assert.equal(parsed.successLog, '昨天上了正念课。')
   assert.equal(parsed.gratitudeLog, '还是要感谢父母。')
 })
+
+test('recognises day-part wording and a loose awareness heading', () => {
+  const text = '昨天是23:30睡的，然后应该是秒睡，然后醒来时间是早上 7:30，睡得特别好的，然后起来也挺平静。'
+    + '中间起了一次夜，然后想喝点水，但是没有喝，怕精神，然后就又睡了。'
+    + '起夜前后都是睡着了的，所以说状态今天就挺好的。没有做梦。'
+    + '当下感觉今天是一个很好的一天，我要好好珍惜它。'
+
+  const parsed = parseRecordText(text)
+  assert.equal(parsed.bedtime, '23:30')
+  assert.equal(parsed.waketime, '07:30')
+  assert.equal(parsed.state, 'steady')
+  assert.match(parsed.sleepLog, /^昨天是23:30睡的/)
+  assert.match(parsed.sleepLog, /状态今天就挺好的。$/)
+  assert.equal(parsed.dreamLog, '没有做梦。')
+  assert.equal(parsed.note, '今天是一个很好的一天，我要好好珍惜它。')
+  assert.ok(!parsed.sleepLog.includes('当下感觉'))
+
+  assert.equal(parseRecordText('醒来时间是下午3点半。').waketime, '15:30')
+  assert.equal(parseRecordText('醒来时间大概是早上7:30。').waketime, '07:30')
+  assert.equal(parseRecordText('上床时间是晚上11:30，早上7:30就醒了。').bedtime, '23:30')
+  assert.equal(parseRecordText('上床时间是晚上11:30，早上7:30就醒了。').waketime, '07:30')
+  const synonym = parseRecordText('睡眠记录：今天做完运动，感觉轻松多了。当下察觉 我为自己骄傲。')
+  assert.equal(synonym.sleepLog, '今天做完运动，感觉轻松多了。')
+  assert.equal(synonym.note, '我为自己骄傲。')
+})

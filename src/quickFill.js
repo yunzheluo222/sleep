@@ -36,7 +36,7 @@ const SECTION_ALIASES = [
   ['dreamLog', ['梦境记录', '梦境日记', '梦的记录', 'dream notes', 'dream note', 'dream log']],
   ['successLog', ['成功日记', '成功记录', '今日成功', '成功小事', 'success diary', 'success log']],
   ['gratitudeLog', ['感恩日记', '感恩记录', '今日感恩', '感谢日记', 'gratitude diary', 'gratitude log']],
-  ['note', ['当下觉察', '此刻觉察', '当下感受', '当下记录', '此刻感受', 'present awareness', 'reflection']],
+  ['note', ['当下觉察', '此刻觉察', '此时觉察', '当下察觉', '此刻察觉', '此时察觉', '当下感觉', '此刻感觉', '此时感觉', '当下感受', '此刻感受', '此时感受', '当下体会', '此刻体会', '当下想法', '此刻想法', '当下记录', '此刻记录', 'present awareness', 'reflection']],
 ]
 
 const ALL_ALIASES = SECTION_ALIASES
@@ -327,6 +327,9 @@ const MORNING = /(?:早上|早晨|上午|清晨|今早|今晨)/
 const EVENING = /(?:昨晚|昨夜|晚上|夜间|夜里|今晚|睡前)/
 const AFTERNOON = /(?:下午|傍晚|中午)/
 const EARLY = /凌晨/
+const DAY_PART = '(?:早上|早晨|上午|清晨|今早|今晨|凌晨|下午|傍晚|中午|晚上|夜间|夜里|昨晚|昨夜|今晚)'
+const TIME_FILLER = '(?:大概|大约|差不多|应该|约|可能|好像)'
+const TIME_PREFIX = `\\s*(?:是|为|在|:)?\\s*(?:${TIME_FILLER})?\\s*(?:是|为|在)?\\s*(?:${DAY_PART})?\\s*`
 
 function normalizeMeridiem(hour, minute, kind, before) {
   if (hour > 23 || minute > 59) return null
@@ -350,12 +353,12 @@ function normalizeMeridiem(hour, minute, kind, before) {
 function extractTime(text, kind) {
   const rules = kind === 'bedtime'
     ? [
-      new RegExp(`(?:入睡时间|入睡时刻|上床时间|上床时刻|睡觉时间|睡觉时刻|入睡|上床|睡着(?:时间|时刻)?)\\s*(?:是|为|在|:)?\\s*${TIME}`),
-      new RegExp(`${TIME}\\s*(?:左右|前后|上下)?\\s*(?:入睡|上床|睡着|睡觉|睡)`),
+      new RegExp(`(?:入睡时间|入睡时刻|上床时间|上床时刻|睡觉时间|睡觉时刻|躺下时间|躺下时刻|入睡|上床|躺下|睡着(?:时间|时刻)?)\\s*${TIME_PREFIX}${TIME}`),
+      new RegExp(`${TIME}\\s*(?:左右|前后|上下)?\\s*(?:就|才|便|已经)?\\s*(?:入睡|上床|睡着|睡觉|睡)`),
     ]
     : [
-      new RegExp(`(?:起床时间|起床时刻|醒来时间|醒来时刻|醒的时间|起床|醒来|醒了|醒)\\s*(?:是|为|在|:)?\\s*${TIME}`),
-      new RegExp(`${TIME}\\s*(?:左右|前后|上下)?\\s*(?:起床|起来|醒来|醒了|醒的|醒)`),
+      new RegExp(`(?:起床时间|起床时刻|醒来时间|醒来时刻|醒的时间|起床|醒来|醒了|醒过来|醒)\\s*${TIME_PREFIX}${TIME}`),
+      new RegExp(`${TIME}\\s*(?:左右|前后|上下)?\\s*(?:就|才|便|已经)?\\s*(?:起床|起来|醒来|醒了|醒过来|醒的|醒)`),
     ]
 
   for (const rule of rules) {
@@ -363,7 +366,7 @@ function extractTime(text, kind) {
     if (!match) continue
     const rawHour = Number(match[1])
     const minute = Number(match[2])
-    const before = text.slice(Math.max(0, match.index - 18), match.index)
+    const before = text.slice(Math.max(0, match.index - 18), match.index + match[0].length)
     const hour = normalizeMeridiem(rawHour, minute, kind, before)
     if (hour === null) continue
     return `${pad2(hour)}:${pad2(minute)}`
