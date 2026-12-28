@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#faf8f3" />
+    <meta
+      name="description"
+      content="睡眠疗愈：记录睡眠节律、复盘与自我观察的小工具。数据保存在你的浏览器里，不经过本站服务器。"
+    />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>睡眠疗愈 · Sleep Tracking and Healing</title>
+      <link rel="stylesheet" href="./assets/app.css" />
+  </head>
+  <body>
+    <script>
+      // Apply the saved theme before React mounts to avoid a light flash at night.
+      try {
+        var preload = JSON.parse(localStorage.getItem('sleep-healing-web:settings:v1') || '{}')
+        var wanted = preload.theme || 'auto'
+        var dark = wanted === 'dark' || (wanted === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        if (dark) document.body.setAttribute('data-ds-dark-theme', '')
+      } catch (error) {}
+    </script>
+    <div id="root"></div>
+    <noscript>睡眠疗愈需要启用 JavaScript 才能使用。</noscript>
+    <script type="module" src="./assets/app.js"></script>
+  </body>
+</html>
