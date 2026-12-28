@@ -1629,25 +1629,6 @@ body[data-ds-dark-theme] .sc-page {
   line-height: 20px;
 }
 
-.sc-quoteSource {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 10px;
-  color: var(--dsw-alias-label-secondary);
-  font-size: 11px;
-  line-height: 17px;
-}
-
-.sc-quoteSource a {
-  color: var(--dsw-alias-brand-primary);
-  text-decoration: none;
-}
-
-.sc-quoteSource a:hover {
-  text-decoration: underline;
-}
-
 .sc-pointsCard {
   display: flex;
   flex-direction: column;
@@ -2223,24 +2204,6 @@ textarea.sc-textarea {
   flex: 1;
 }
 
-/* Quote dialog */
-
-.sc-quoteDialog {
-  margin: 0;
-  padding: 16px 16px 14px;
-  border: 1px solid var(--dsw-alias-border-l1);
-  border-radius: 12px;
-  background: var(--dsw-alias-bg-base);
-}
-
-.sc-quoteLarge {
-  margin: 0 0 12px;
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-}
-
 /* Share dialog */
 
 .sc-shareDialog {
@@ -2270,14 +2233,6 @@ textarea.sc-textarea {
   border-radius: 14px;
   background: #f7ebdc;
   box-shadow: 0 10px 28px color-mix(in srgb, var(--dsw-alias-label-primary) 18%, transparent);
-}
-
-.sc-shareHint {
-  margin-top: 7px;
-  color: var(--dsw-alias-label-secondary);
-  font-size: 11px;
-  line-height: 16px;
-  text-align: center;
 }
 
 .sc-shareSide {
@@ -2446,10 +2401,6 @@ textarea.sc-textarea {
   .sc-dialogActionsInBody {
     margin: 14px -16px -16px;
     padding: 12px 16px 14px;
-  }
-
-  .sc-quoteLarge {
-    font-size: 16px;
   }
 
   .sc-pointsTotal {
@@ -6559,28 +6510,6 @@ function ConfirmDialog({ t, date, onConfirm, onClose }) {
     ] })
   ] }) });
 }
-function QuoteDialog({ t, date, quote, onShare, onClose }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, { t, title: t("quote.afterSaveTitle"), onClose, children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-dialogBody", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-quoteDialog", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("blockquote", { className: "sc-quoteLarge", lang: "zh-CN", children: quote.text }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-quoteSource", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-          t("quote.source"),
-          " \xB7 ",
-          quoteSourceLabel(quote)
-        ] }),
-        quote.url ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", { href: quote.url, target: "_blank", rel: "noreferrer noopener", children: t("action.viewSource") }) : null
-      ] })
-    ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-dialogActions sc-dialogActionsInBody", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { type: "button", className: "sc-btn", onClick: onShare, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "share", size: 14 }),
-        t("quote.share")
-      ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn sc-btnPrimary", onClick: onClose, children: t("action.gotIt") })
-    ] })
-  ] }) });
-}
 async function copyTextToClipboard(text) {
   if (navigator.clipboard?.writeText) {
     try {
@@ -6711,37 +6640,32 @@ ${shareUrl}` : ""}`;
     }
   }
   return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Dialog, { t, title: t(titleKey), onClose, className: "sc-dialogWide", children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-dialogBody sc-shareDialog", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-help", children: t("share.subtitle") }),
     shareNote ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "sc-help sc-shareNote", children: shareNote }) : null,
     /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-shareLayout", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-sharePreview", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-          "canvas",
-          {
-            ref: canvasRef,
-            className: "sc-shareCanvas",
-            role: "img",
-            "aria-label": t("share.previewLabel"),
-            "data-share-code": codeMode
-          }
-        ),
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-shareHint", children: t("share.imageHint") })
-      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-sharePreview", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+        "canvas",
+        {
+          ref: canvasRef,
+          className: "sc-shareCanvas",
+          role: "img",
+          "aria-label": t("share.previewLabel"),
+          "data-share-code": codeMode
+        }
+      ) }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-shareSide", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "sc-shareActions", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { type: "button", className: "sc-btn sc-btnPrimary", onClick: handleCopy, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { type: "button", className: "sc-btn", onClick: handleCopy, children: [
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "copy", size: 15 }),
             t("share.copy")
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { type: "button", className: "sc-btn", onClick: handleSaveImage, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", { type: "button", className: "sc-btn sc-btnPrimary", onClick: handleSaveImage, children: [
             /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { name: "download", size: 15 }),
             t("share.saveImage")
           ] })
         ] }),
         feedback ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: feedback.kind === "error" ? "sc-shareFeedback sc-shareFeedbackError" : "sc-shareFeedback", role: "status", children: feedback.text }) : null
       ] })
-    ] }),
-    /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "sc-dialogActions sc-dialogActionsInBody", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "sc-btn", onClick: onClose, children: t("action.close") }) })
+    ] })
   ] }) });
 }
 function SupportDialog({ t, onClose }) {
@@ -6951,7 +6875,6 @@ function SleepCyclePage({
       type: "share",
       date: latestQuoteDateValue,
       quoteId: state.quotes[latestQuoteDateValue],
-      returnTo: null,
       titleKey: "quote.cardTitle"
     });
   }
@@ -6987,8 +6910,9 @@ function SleepCyclePage({
     clearRecordDraft(dialog.mode, dialog.initial.date);
     setWeekStart(weekStartOf(data.date));
     notify(t("records.saved", { date: shortDate(data.date, t) }));
-    if (reward) setDialog({ type: "quote", date: reward.date, quoteId: reward.quoteId });
-    else setDialog(null);
+    if (reward) {
+      setDialog({ type: "share", date: reward.date, quoteId: reward.quoteId, titleKey: "quote.cardTitle" });
+    } else setDialog(null);
   }
   function deleteRecord(date) {
     const next = { ...state, records: { ...state.records }, quotes: { ...state.quotes } };
@@ -7223,24 +7147,6 @@ function SleepCyclePage({
         onClose: () => setDialog(null)
       }
     ) : null,
-    dialog?.type === "quote" ? (() => {
-      const quote = quoteById(dialog.quoteId);
-      return quote ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
-        QuoteDialog,
-        {
-          t,
-          date: dialog.date,
-          quote,
-          onShare: () => setDialog({
-            type: "share",
-            date: dialog.date,
-            quoteId: dialog.quoteId,
-            returnTo: "quote"
-          }),
-          onClose: () => setDialog(null)
-        }
-      ) : null;
-    })() : null,
     dialog?.type === "share" ? (() => {
       const quote = quoteById(dialog.quoteId);
       if (!quote) return null;
@@ -7255,13 +7161,7 @@ function SleepCyclePage({
           shareUrl: share?.url || "",
           qrFallback: share?.qrFallback,
           shareNote: share?.shareNote || "",
-          onClose: () => {
-            if (dialog.returnTo === "quote") {
-              setDialog({ type: "quote", date: dialog.date, quoteId: dialog.quoteId });
-            } else {
-              setDialog(null);
-            }
-          }
+          onClose: () => setDialog(null)
         },
         `${dialog.date}:${dialog.quoteId}`
       );
@@ -7688,7 +7588,6 @@ var en = {
   "quote.firstTitle": "This day's record is complete",
   "quote.firstBody": "A randomly chosen line to mark your first entry for the day.",
   "quote.cardTitle": "Morning note",
-  "quote.afterSaveTitle": "Today's morning note",
   "quote.kind.energy": "Energy",
   "quote.kind.awareness": "Awareness",
   "quote.collection.mindful": "Mindfulness",
@@ -7697,10 +7596,8 @@ var en = {
   "quote.collection.classic": "Classic",
   "quote.source": "Source",
   "quote.empty": "After your first record for a day, a random morning line appears here, with its source or marked as original.",
-  "quote.share": "Share",
   "quote.openAria": "Open morning note",
   "share.title": "Share this line",
-  "share.subtitle": "Save the image and share it wherever feels right.",
   "share.previewLabel": "Share card preview",
   "share.copy": "Copy text",
   "share.copied": "Copied. Paste it wherever you like.",
@@ -7708,7 +7605,6 @@ var en = {
   "share.saveImage": "Save image",
   "share.imageSaved": "Download started. Check your browser downloads.",
   "share.imageError": "Could not create the image. Try again.",
-  "share.imageHint": "1080 \xD7 1440 \xB7 save the image to post it",
   "share.cardBrand": "Sleep Tracking and Healing \xB7 Morning Note",
   "share.cardTagline": "Today begins with this line.",
   "share.qrLabel": "Personal WeChat",
@@ -8063,7 +7959,6 @@ var zh = {
   "quote.firstTitle": "\u8FD9\u4E00\u5929\u7684\u8BB0\u5F55\u5B8C\u6210\u4E86",
   "quote.firstBody": "\u7B2C\u4E00\u6B21\u5B8C\u6210\u8FD9\u4E00\u5929\uFF0C\u968F\u673A\u9001\u4F60\u4E00\u53E5\u3002",
   "quote.cardTitle": "\u6668\u95F4\u5F69\u86CB",
-  "quote.afterSaveTitle": "\u4ECA\u65E5\u4EFD\u6668\u95F4\u5F69\u86CB",
   "quote.kind.energy": "\u80FD\u91CF\u53E5",
   "quote.kind.awareness": "\u89C9\u5BDF\u53E5",
   "quote.collection.mindful": "\u6B63\u5FF5",
@@ -8072,10 +7967,8 @@ var zh = {
   "quote.collection.classic": "\u7ECF\u5178",
   "quote.source": "\u51FA\u5904",
   "quote.empty": "\u7B2C\u4E00\u6B21\u5B8C\u6210\u5F53\u5929\u8BB0\u5F55\u540E\uFF0C\u8FD9\u91CC\u4F1A\u51FA\u73B0\u4E00\u53E5\u968F\u673A\u7684\u6668\u95F4\u5F69\u86CB\uFF0C\u5E76\u6CE8\u660E\u51FA\u5904\u6216\u539F\u521B\u3002",
-  "quote.share": "\u5206\u4EAB",
   "quote.openAria": "\u6253\u5F00\u6668\u95F4\u5F69\u86CB",
   "share.title": "\u5206\u4EAB\u8FD9\u4E00\u523B",
-  "share.subtitle": "\u4FDD\u5B58\u56FE\u7247\uFF0C\u53D1\u5230\u670B\u53CB\u5708\u6216\u793E\u7FA4\u90FD\u53EF\u4EE5\u3002",
   "share.previewLabel": "\u5206\u4EAB\u5361\u9884\u89C8",
   "share.copy": "\u590D\u5236\u6587\u6848",
   "share.copied": "\u5DF2\u590D\u5236\uFF0C\u53BB\u5206\u4EAB\u5427\u3002",
@@ -8083,7 +7976,6 @@ var zh = {
   "share.saveImage": "\u4FDD\u5B58\u56FE\u7247",
   "share.imageSaved": "\u5DF2\u5F00\u59CB\u4E0B\u8F7D\u56FE\u7247\uFF0C\u8BF7\u5728\u6D4F\u89C8\u5668\u4E0B\u8F7D\u4E2D\u67E5\u770B\u3002",
   "share.imageError": "\u56FE\u7247\u751F\u6210\u5931\u8D25\uFF0C\u8BF7\u518D\u8BD5\u4E00\u6B21\u3002",
-  "share.imageHint": "1080 \xD7 1440 \xB7 \u4FDD\u5B58\u56FE\u7247\u540E\u5373\u53EF\u5206\u4EAB",
   "share.cardBrand": "\u7761\u7720\u7597\u6108 \xB7 \u6668\u95F4\u4E00\u53E5",
   "share.cardTagline": "\u4ECA\u5929\uFF0C\u4ECE\u8FD9\u4E00\u53E5\u5F00\u59CB\u3002",
   "share.qrLabel": "\u4E2A\u4EBA\u5FAE\u4FE1",

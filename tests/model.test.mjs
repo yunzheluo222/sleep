@@ -517,7 +517,7 @@ test('both locale dictionaries have identical keys and cover state/factor/kind k
     assert.ok(en[`quote.collection.${collection}`])
     assert.ok(zh[`quote.collection.${collection}`])
   }
-  for (const key of ['weekday.mon', 'weekday.sun', 'report.week.title', 'report.weekCount', 'report.stage.title', 'report.stageCount', 'factor.correlation', 'form.dateFuture', 'stage.gap', 'stage.earlyTitle', 'stage.earlyBody', 'today.eyebrow', 'today.tuneLabel', 'share.title', 'quote.afterSaveTitle', 'quote.openAria', 'form.sleepRecalc', 'records.sleepHours', 'records.detailsShow', 'records.detailsHide']) {
+  for (const key of ['weekday.mon', 'weekday.sun', 'report.week.title', 'report.weekCount', 'report.stage.title', 'report.stageCount', 'factor.correlation', 'form.dateFuture', 'stage.gap', 'stage.earlyTitle', 'stage.earlyBody', 'today.eyebrow', 'today.tuneLabel', 'share.title', 'quote.openAria', 'form.sleepRecalc', 'records.sleepHours', 'records.detailsShow', 'records.detailsHide']) {
     assert.ok(en[key], `missing en ${key}`)
     assert.ok(zh[key], `missing zh ${key}`)
   }
@@ -529,8 +529,6 @@ test('both locale dictionaries have identical keys and cover state/factor/kind k
   assert.equal(en['records.detailsHide'], 'Hide details')
   assert.equal(zh['quote.openAria'], '打开晨间彩蛋')
   assert.equal(en['quote.openAria'], 'Open morning note')
-  assert.equal(zh['quote.afterSaveTitle'], '今日份晨间彩蛋')
-  assert.equal(en['quote.afterSaveTitle'], "Today's morning note")
   assert.equal(zh['quote.afterSaveBody'], undefined)
   assert.equal(zh['quote.morningHint'], undefined)
   assert.equal(en['quote.afterSaveBody'], undefined)
@@ -565,10 +563,26 @@ test('morning note opens from the egg icon in the Today card', () => {
   assert.doesNotMatch(source, /M8\.1 11\.5l2\.8 2\.2/)
   assert.match(source, /titleKey: 'quote\.cardTitle'/)
   assert.match(source, /titleKey=\{dialog\.titleKey\}/)
+  assert.doesNotMatch(source, /function QuoteDialog\(/)
+  assert.doesNotMatch(source, /dialog\?\.type === 'quote'/)
+  assert.doesNotMatch(source, /quote\.afterSaveTitle|quote\.share|share\.subtitle|share\.imageHint/)
   assert.doesNotMatch(source, /function QuoteCard\(/)
   assert.doesNotMatch(source, /function QuoteEmpty\(/)
   assert.doesNotMatch(css, /\.sc-quoteCard\s*\{/)
   assert.match(css, /\.sc-todayEggBtn \{[\s\S]*?position: absolute;/)
+})
+
+test('the first record opens the share card directly and saving is the primary action', () => {
+  const source = fs.readFileSync(path.join(packageRoot, 'src/app.jsx'), 'utf8')
+  const save = source.slice(source.indexOf('function saveRecord(data)'), source.indexOf('function deleteRecord(date)'))
+  assert.match(save, /if \(reward\) \{[\s\S]*?type: 'share'[\s\S]*?titleKey: 'quote\.cardTitle'/)
+  assert.doesNotMatch(save, /type: 'quote'/)
+
+  const share = source.slice(source.indexOf('function ShareDialog('), source.indexOf('function SupportDialog('))
+  assert.match(share, /className="sc-btn" onClick=\{handleCopy\}/)
+  assert.match(share, /className="sc-btn sc-btnPrimary" onClick=\{handleSaveImage\}/)
+  assert.ok(share.indexOf('onClick={handleCopy}') < share.indexOf('onClick={handleSaveImage}'))
+  assert.doesNotMatch(share, /share\.subtitle|share\.imageHint|sc-shareHint|sc-dialogActions|action\.close/)
 })
 
 test('share attribution keeps only the creator and book title', () => {

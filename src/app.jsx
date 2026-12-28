@@ -1839,31 +1839,6 @@ function ConfirmDialog({ t, date, onConfirm, onClose }) {
   )
 }
 
-function QuoteDialog({ t, date, quote, onShare, onClose }) {
-  return (
-    <Dialog t={t} title={t('quote.afterSaveTitle')} onClose={onClose}>
-      <div className="sc-dialogBody">
-        <div className="sc-quoteDialog">
-          <blockquote className="sc-quoteLarge" lang="zh-CN">{quote.text}</blockquote>
-          <div className="sc-quoteSource">
-            <span>{t('quote.source')} · {quoteSourceLabel(quote)}</span>
-            {quote.url ? (
-              <a href={quote.url} target="_blank" rel="noreferrer noopener">{t('action.viewSource')}</a>
-            ) : null}
-          </div>
-        </div>
-        <div className="sc-dialogActions sc-dialogActionsInBody">
-          <button type="button" className="sc-btn" onClick={onShare}>
-            <Icon name="share" size={14} />
-            {t('quote.share')}
-          </button>
-          <button type="button" className="sc-btn sc-btnPrimary" onClick={onClose}>{t('action.gotIt')}</button>
-        </div>
-      </div>
-    </Dialog>
-  )
-}
-
 async function copyTextToClipboard(text) {
   if (navigator.clipboard?.writeText) {
     try {
@@ -1999,7 +1974,6 @@ function ShareDialog({
   return (
     <Dialog t={t} title={t(titleKey)} onClose={onClose} className="sc-dialogWide">
       <div className="sc-dialogBody sc-shareDialog">
-        <p className="sc-help">{t('share.subtitle')}</p>
         {shareNote ? <p className="sc-help sc-shareNote">{shareNote}</p> : null}
         <div className="sc-shareLayout">
           <div className="sc-sharePreview">
@@ -2010,15 +1984,14 @@ function ShareDialog({
               aria-label={t('share.previewLabel')}
               data-share-code={codeMode}
             />
-            <div className="sc-shareHint">{t('share.imageHint')}</div>
           </div>
           <div className="sc-shareSide">
             <div className="sc-shareActions">
-              <button type="button" className="sc-btn sc-btnPrimary" onClick={handleCopy}>
+              <button type="button" className="sc-btn" onClick={handleCopy}>
                 <Icon name="copy" size={15} />
                 {t('share.copy')}
               </button>
-              <button type="button" className="sc-btn" onClick={handleSaveImage}>
+              <button type="button" className="sc-btn sc-btnPrimary" onClick={handleSaveImage}>
                 <Icon name="download" size={15} />
                 {t('share.saveImage')}
               </button>
@@ -2029,9 +2002,6 @@ function ShareDialog({
               </p>
             ) : null}
           </div>
-        </div>
-        <div className="sc-dialogActions sc-dialogActionsInBody">
-          <button type="button" className="sc-btn" onClick={onClose}>{t('action.close')}</button>
         </div>
       </div>
     </Dialog>
@@ -2282,7 +2252,6 @@ export function SleepCyclePage({
       type: 'share',
       date: latestQuoteDateValue,
       quoteId: state.quotes[latestQuoteDateValue],
-      returnTo: null,
       titleKey: 'quote.cardTitle',
     })
   }
@@ -2322,8 +2291,9 @@ export function SleepCyclePage({
     clearRecordDraft(dialog.mode, dialog.initial.date)
     setWeekStart(weekStartOf(data.date))
     notify(t('records.saved', { date: shortDate(data.date, t) }))
-    if (reward) setDialog({ type: 'quote', date: reward.date, quoteId: reward.quoteId })
-    else setDialog(null)
+    if (reward) {
+      setDialog({ type: 'share', date: reward.date, quoteId: reward.quoteId, titleKey: 'quote.cardTitle' })
+    } else setDialog(null)
   }
 
   function deleteRecord(date) {
@@ -2572,26 +2542,6 @@ export function SleepCyclePage({
         />
       ) : null}
 
-      {dialog?.type === 'quote' ? (() => {
-        const quote = quoteById(dialog.quoteId)
-        return quote
-          ? (
-            <QuoteDialog
-              t={t}
-              date={dialog.date}
-              quote={quote}
-              onShare={() => setDialog({
-                type: 'share',
-                date: dialog.date,
-                quoteId: dialog.quoteId,
-                returnTo: 'quote',
-              })}
-              onClose={() => setDialog(null)}
-            />
-          )
-          : null
-      })() : null}
-
       {dialog?.type === 'share' ? (() => {
         const quote = quoteById(dialog.quoteId)
         if (!quote) return null
@@ -2606,13 +2556,7 @@ export function SleepCyclePage({
             shareUrl={share?.url || ''}
             qrFallback={share?.qrFallback}
             shareNote={share?.shareNote || ''}
-            onClose={() => {
-              if (dialog.returnTo === 'quote') {
-                setDialog({ type: 'quote', date: dialog.date, quoteId: dialog.quoteId })
-              } else {
-                setDialog(null)
-              }
-            }}
+            onClose={() => setDialog(null)}
           />
         )
       })() : null}

@@ -194,8 +194,6 @@ test('web copy: both languages are complete for every t() key the shared page re
   }
   assert.match(tZh('web.aiOptional'), /不填 API Key/u)
   assert.match(tEn('web.backup'), /Backup/u)
-  assert.match(tEn('share.subtitle'), /share it/u)
-  assert.match(tZh('share.subtitle'), /分享/u)
   assert.equal(tEn('web.testFail', { message: 'x' }), 'Connection failed: x')
   assert.equal(tZh('web.testFail', { message: 'x' }), '连接未通过：x')
 })
