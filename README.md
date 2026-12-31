@@ -1,6 +1,6 @@
 # 睡眠疗愈
 
-> DeepSeek Harness（DSH）桌面版插件 · v1.1.0。英文界面与插件市场名称为 **Sleep Tracking and Healing**。也可以用不依赖 DSH 的[独立网页版](https://yunzheluo222.github.io/sleep/)，或者直接下载[离线单文件版](release/sleep-healing-offline.html)（不用服务器、不用联网）。不包含 WorkBuddy、豆包工作或远程 MCP 版本。
+> DeepSeek Harness（DSH）桌面版插件 · v1.2.0。英文界面与插件市场名称为 **Sleep Tracking and Healing**。也可以用不依赖 DSH 的[独立网页版](https://yunzheluo222.github.io/sleep/)，或者直接下载[离线单文件版](release/sleep-healing-offline.html)（不用服务器、不用联网）。不包含 WorkBuddy、豆包工作或远程 MCP 版本。
 
 <p align="center">
   <img src="docs/screenshots/overview-light.png" alt="睡眠疗愈：浅色主题首页" width="760">
@@ -38,10 +38,10 @@ DSH 插件版与网页版是两个入口，彼此不共享本地存储，也不�
 
 ### 从 release 包安装
 
-在 [Releases](https://github.com/yunzheluo222/sleep/releases) 下载正式版包，或使用本地包 `sleep-healing-1.1.0.tgz`；在 **添加插件** 中输入本机 `.tgz` 的绝对路径并安装；无需先解压。命令行等价写法：
+在 [Releases](https://github.com/yunzheluo222/sleep/releases) 下载正式版包，或使用本地包 `sleep-healing-1.2.0.tgz`；在 **添加插件** 中输入本机 `.tgz` 的绝对路径并安装；无需先解压。命令行等价写法：
 
 ```sh
-dsh plugin --profile <你的profile> add /path/to/sleep-healing-1.1.0.tgz
+dsh plugin --profile <你的profile> add /path/to/sleep-healing-1.2.0.tgz
 ```
 
 朋友的界面会使用自己的浏览器 `localStorage`，安装后是独立空白记录，不会读取或同步你的数据。
