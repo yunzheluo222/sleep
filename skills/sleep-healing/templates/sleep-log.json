@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "records": {},
+  "reviews": {},
+  "quotes": {},
+  "ai": {
+    "enabled": false,
+    "consentedAt": 0
+  },
+  "analyses": {},
+  "wisdom": {
+    "startedOn": ""
+  },
+  "guideSeen": true,
+  "skill": {
+    "schema": "sleep-healing-skill",
+    "schemaVersion": 1,
+    "startedOn": "",
+    "wakeGoal": "",
+    "chronotype": "unknown",
+    "lastAdvice": "",
+    "lastPractice": "",
+    "updatedAt": 0
+  }
+}
