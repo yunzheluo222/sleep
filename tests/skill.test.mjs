@@ -34,7 +34,7 @@ test('Skill frontmatter 可被通用 Agent Skills 宿主识别，且有中英文
   assert.ok(meta.description.length >= 50 && meta.description.length <= 1024)
   assert.ok(meta.description_en.length >= 50 && meta.description_en.length <= 1024)
   assert.ok(meta.compatibility.length <= 500)
-  assert.equal(meta.version, '1.0.0')
+  assert.equal(meta.version, '1.1.0')
   assert.equal(meta.license, 'MIT')
   assert.ok(meta.display_name)
   assert.match(meta.metadata, /^$/) // nested map is expected; parsed separately below
@@ -44,6 +44,27 @@ test('Skill frontmatter 可被通用 Agent Skills 宿主识别，且有中英文
   assert.match(skillText, /examples_zh:/)
   assert.match(skillText, /examples_en:/)
   assert.ok(skillText.length < 30000, '主规则要够短到可以在需要时读入上下文')
+})
+
+test('Skill 按蓝图写清目标、输入、流程、判断、输出、清单与边界，判断卡有反例', () => {
+  for (const heading of ['目标', '何时使用', '输入', '工作流程', '判断标准', '输出格式', '检查清单', '边界与未证明事项']) {
+    assert.match(skillText, new RegExp(`^## ${heading}$`, 'm'), `缺少蓝图要求的分区：${heading}`)
+  }
+  const contract = read(skillRoot, 'references', 'contract.md')
+  assert.match(contract, /## 输入清单/)
+  assert.match(contract, /## 什么时候问、什么时候确认/)
+  assert.match(contract, /## 输出契约/)
+  assert.match(contract, /这条还没记进档案/)
+  assert.match(contract, /这次没有存进去/)
+  const cards = read(skillRoot, 'references', 'decision-cards.md')
+  assert.ok((cards.match(/\*\*信号\*\*/g) ?? []).length >= 5)
+  for (const part of ['信号', '判断', '动作', '反例', '检查']) {
+    assert.ok((cards.match(new RegExp(`\\*\\*${part}\\*\\*`, 'g')) ?? []).length >= 5, `每个判断卡都要有“${part}”`)
+  }
+  assert.match(cards, /至少 6 个有周期/)
+  assert.ok(fs.existsSync(path.join(skillRoot, 'assets', 'sleep-log.json')))
+  assert.ok(fs.existsSync(path.join(skillRoot, 'scripts', 'save.mjs')))
+  assert.ok(fs.existsSync(path.join(skillRoot, 'evals', 'README.md')))
 })
 
 test('Skill 主文件引用的资料文件全部存在，许可与出处随包分发', () => {
@@ -82,7 +103,7 @@ test('晨间句、睡眠智慧、今日调频的引用资料与插件数据一�
 })
 
 test('空白模板可被插件的状态清洗接受，不产生假记录', () => {
-  const template = JSON.parse(read(skillRoot, 'templates', 'sleep-log.json'))
+  const template = JSON.parse(read(skillRoot, 'assets', 'sleep-log.json'))
   const state = M.sanitizeState(template)
   assert.equal(state.version, 1)
   assert.equal(Object.keys(state.records).length, 0)
@@ -179,6 +200,27 @@ test('摘要统计与网页版/插件的周、三周、因素公式一致', () =
   assert.equal(summary.allTime.recordDays, 9)
 })
 
+test('手测用的三周合成档能产出清单里写明的复盘数字', () => {
+  const fixture = JSON.parse(read(skillRoot, 'evals', 'fixtures', 'review-sample.json'))
+  const summary = summarizeState(fixture, { date: '2027-01-06' })
+  assert.equal(summary.stage.reportReady, true)
+  assert.equal(summary.stage.recordedWeeks, 2)
+  assert.equal(summary.stage.recordDays, 9)
+  assert.equal(summary.stage.totalCycles, 39)
+  assert.equal(summary.stage.averageCycles, 4.33)
+  const caffeine = summary.factors.items.find(item => item.key === 'caffeine')
+  assert.equal(caffeine.withN, 6)
+  assert.equal(caffeine.withoutN, 3)
+  assert.equal(caffeine.withAvg, 5)
+  assert.equal(caffeine.withoutAvg, 3)
+  assert.equal(caffeine.diff, 2)
+  assert.equal(caffeine.sufficient, true)
+  assert.match(read(skillRoot, 'evals', 'fixtures', 'README.md'), /专门造的测试数据/)
+  assert.match(read(skillRoot, 'evals', 'cases.md'), /当前全部待测/)
+  assert.ok((read(skillRoot, 'evals', 'cases.md').match(/\| T\d \|/g) ?? []).length >= 5)
+  assert.ok((read(skillRoot, 'evals', 'cases.md').match(/\| N\d \|/g) ?? []).length >= 5)
+})
+
 test('因素样本门槛与三周报告门槛都按已有口径保留', () => {
   const few = M.emptyState()
   for (const [date, minutes, factors] of [['2026-12-28', 450, ['caffeine']], ['2026-12-29', 450, ['caffeine']], ['2026-12-30', 270, ['reading']]]) {
@@ -269,6 +311,10 @@ test('summary.mjs 命令行能读 JSON 并输出可直接用的周、阶段和�
   assert.equal(summary.week.recordDays, 2)
   assert.equal(summary.stage.reportReady, true)
   assert.equal(summary.factors.favorable[0].key, 'caffeine')
+  const linkedScript = path.join(directory, 'summary-link.mjs')
+  fs.symlinkSync(path.join(skillRoot, 'scripts', 'summary.mjs'), linkedScript)
+  const viaLink = execFileSync(process.execPath, [linkedScript, file, '--date', '2027-01-06', '--now', '12345'], { encoding: 'utf8' })
+  assert.equal(JSON.parse(viaLink).ok, true, '脚本经软链接路径运行时也应正常输出')
   fs.rmSync(directory, { recursive: true, force: true })
   assert.throws(
     () => execFileSync(process.execPath, [path.join(skillRoot, 'scripts', 'summary.mjs'), path.join(directory, 'nope.json')], { encoding: 'utf8', stdio: 'pipe' }),

@@ -4,8 +4,9 @@
 //   node scripts/summary.mjs ~/sleep-healing-data/sleep-log.json --date 2027-01-01
 // Also accepts a web backup envelope ({app, formatVersion, state}).
 import { readFile } from 'node:fs/promises'
+import { realpathSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 
 const MS_DAY = 86400000
 const CYCLE_MINUTES = 90
@@ -242,7 +243,16 @@ async function main() {
   console.log(JSON.stringify({ ...result, file: absolute }, null, 2))
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+function isEntryPoint() {
+  if (!process.argv[1]) return false
+  try {
+    return realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))
+  } catch {
+    return false
+  }
+}
+
+if (isEntryPoint()) {
   main().catch(error => {
     console.error(JSON.stringify({ ok: false, error: error.message }))
     process.exitCode = 1

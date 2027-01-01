@@ -1,6 +1,6 @@
 # 睡眠疗愈
 
-> DeepSeek Harness（DSH）桌面版插件 · v1.3.0。英文界面与插件市场名称为 **Sleep Tracking and Healing**。也可以用不依赖 DSH 的[独立网页版](https://yunzheluo222.github.io/sleep/)，或者直接下载[离线单文件版](release/sleep-healing-offline.html)（不用服务器、不用联网）。另有一个用同一套睡眠方法做的 **对话 Skill 版**，可以上传到 WorkBuddy、豆包工作等支持 Skills 的助手，详见[对话 Skill 版](#对话-skill-版workbuddy--豆包工作--其他支持-skills-的助手)。
+> DeepSeek Harness（DSH）桌面版插件 · v1.4.0。英文界面与插件市场名称为 **Sleep Tracking and Healing**。也可以用不依赖 DSH 的[独立网页版](https://yunzheluo222.github.io/sleep/)，或者直接下载[离线单文件版](release/sleep-healing-offline.html)（不用服务器、不用联网）。另有一个用同一套睡眠方法做的 **对话 Skill 版**，可以上传到 WorkBuddy、豆包工作等支持 Skills 的助手，详见[对话 Skill 版](#对话-skill-版workbuddy--豆包工作--其他支持-skills-的助手)。
 
 <p align="center">
   <img src="docs/screenshots/overview-light.png" alt="睡眠疗愈：浅色主题首页" width="760">
@@ -29,8 +29,9 @@ DSH 插件版与网页版是两个入口，彼此不共享本地存储，也不�
 
 这是一个**独立分享的对话技能包**：不是 DSH 插件，也不是 `.tgz`。装上以后，用户不用打开这张网页，直接在对话里说「昨晚 1 点睡，7 点起，下午喝了咖啡」，助手就会按《睡眠革命》的方法帮他记下这一晚，收到睡眠日志后给一条温和的提醒、一条可以马上做的正念练习，还能接着做周复盘、三周复盘和因素观察。
 
-- **下载并安装**：在 [Releases](https://github.com/yunzheluo222/sleep/releases) 下载 `sleep-healing-skill-1.0.0.zip`。WorkBuddy 在左侧「专家·技能·连接器」→「技能」→「添加技能」→「上传技能」；豆包工作在客户端左侧「插件·技能·伙伴」→「添加」→「上传技能」选择这个 zip，再确认启用。菜单名称可能随软件版本调整，找不到时可以问其帮助中心。其他支持 Agent Skills 的助手可按它的说明上传或放进技能目录。详细步骤与出处见 [skills/README.md](skills/README.md)。
-- **它包含什么**：`SKILL.md` 是主规则，加上记录格式、14 条睡眠智慧、56 条晨间彩蛋、30 条今日调频、13 个正念练习、周 / 三周复盘算法与安全边界。语录只作分享与提醒，不作为疗效证据；不讲空泛建议，不诊断，不推荐药物。
+- **下载并安装**：在 [Releases](https://github.com/yunzheluo222/sleep/releases) 下载 `sleep-healing-skill-1.1.0.zip`。WorkBuddy 在左侧「专家·技能·连接器」→「技能」→「添加技能」→「上传技能」；豆包工作在客户端左侧「插件·技能·伙伴」→「添加」→「上传技能」选择这个 zip，再确认启用。菜单名称可能随软件版本调整，找不到时可以问其帮助中心。其他支持 Agent Skills 的助手可按它的说明上传或放进技能目录。详细步骤与出处见 [skills/README.md](skills/README.md)。
+- **它包含什么**：`SKILL.md` 是主规则，加上输入输出契约、8 张“信号→判断→动作→反例→检查”方法卡、记录格式、14 条睡眠智慧、56 条晨间彩蛋、30 条今日调频、13 个正念练习、周 / 三周复盘算法与安全边界；还带可选的校验保存脚本、空白档案和评测用例。语录只作分享与提醒，不作为疗效证据；不讲空泛建议，不诊断，不推荐药物。
+- **验证到哪一步**：本地测试覆盖资料一致性、统计与保存脚本、缺材料和保存失败等情形；这只证明规则和脚本，**不代表**已在 WorkBuddy、豆包或其他宿主里逐条实测。`evals/cases.md` 当前仍是待测清单，实际安装后请按 `evals/README.md` 试一段真实对话；未证明的疗效或兼容范围不会写成已通过。
 - **数据放在哪**：能读写本机文件的助手会把记录放在 `~/sleep-healing-data/sleep-log.json`（也可以直接用插件版 / 网页版的备份 JSON）；不会自动上传到作者服务器。不能读写文件的纯聊天界面，可以按包里的「纯对话档案」格式记在对话里，再手动复制保存；这类记录不会和 DSH 或网页版自动同步。
 - **没有 Skills 功能的模型**：用 [release/sleep-healing-skill-prompt.md](release/sleep-healing-skill-prompt.md) 里的纯提示词版，复制到对话里就能用，不需要安装。
 - **它不是医疗工具，也不会定时推送**：只在你主动发来睡眠日志或提问时回应，不诊断失眠，不替代医生；情绪危机时给出当地急救 / 心理援助渠道。它和 DSH 插件、网页版是三个入口，记录互不自动同步。
@@ -48,10 +49,10 @@ DSH 插件版与网页版是两个入口，彼此不共享本地存储，也不�
 
 ### 从 release 包安装
 
-在 [Releases](https://github.com/yunzheluo222/sleep/releases) 下载正式版包，或使用本地包 `sleep-healing-1.3.0.tgz`；在 **添加插件** 中输入本机 `.tgz` 的绝对路径并安装；无需先解压。命令行等价写法：
+在 [Releases](https://github.com/yunzheluo222/sleep/releases) 下载正式版包，或使用本地包 `sleep-healing-1.4.0.tgz`；在 **添加插件** 中输入本机 `.tgz` 的绝对路径并安装；无需先解压。命令行等价写法：
 
 ```sh
-dsh plugin --profile <你的profile> add /path/to/sleep-healing-1.3.0.tgz
+dsh plugin --profile <你的profile> add /path/to/sleep-healing-1.4.0.tgz
 ```
 
 朋友的界面会使用自己的浏览器 `localStorage`，安装后是独立空白记录，不会读取或同步你的数据。
@@ -111,7 +112,7 @@ dsh plugin --profile <你的profile> add /path/to/sleep-healing-1.3.0.tgz
 - `src/app.jsx`、`src/client.jsx`、`src/styles.css`：插件与网页版共用的页面、侧栏图标、对话框与样式；`src/client.jsx` 是 DSH 槽位 / 侧栏入口的薄封装。
 - `web/`：独立网页版的入口、AI 设置、备份 / 恢复、浏览器直连服务商、分享二维码、构建与预览脚本和测试；复用 `src/app.jsx` 与根目录纯逻辑模块。`web/scripts/deploy-gh-pages.sh` 构建并把 `web/dist` 发布到 `gh-pages` 分支（GitHub Pages 来源）。
 - `web/scripts/build-offline.mjs`：把网页版打包成 `release/sleep-healing-offline.html`（CSS、JavaScript、图标全部内联，不依赖线上地址）；离线时分享卡没有二维码，改为离线说明。
-- `skills/sleep-healing/`：独立的对话 Skill 源文件（`SKILL.md`、资料、模板与只读的 `summary.mjs`），不随 DSH 插件运行；`scripts/build-skill-references.mjs` 从 `src/quotes.js`、`src/wisdom.js` 重新生成 56 条晨间句 / 14 条智慧 / 30 条调频资料。分享给别的助手时用 `release/sleep-healing-skill-1.0.0.zip`；具体上传步骤见 [skills/README.md](skills/README.md)。
+- `skills/sleep-healing/`：独立的对话 Skill 源文件（`SKILL.md`、输入输出契约与方法卡、资料、`assets/` 空白档案、可选 `save.mjs` / `summary.mjs` 与 `evals/` 评测档），不随 DSH 插件运行；`scripts/build-skill-references.mjs` 从 `src/quotes.js`、`src/wisdom.js` 重新生成 56 条晨间句 / 14 条智慧 / 30 条调频资料。分享给别的助手时用 `release/sleep-healing-skill-1.1.0.zip`；具体上传步骤见 [skills/README.md](skills/README.md)。
 - `src/analysis.js`：分析 payload、数据裁剪、指纹与模型回复 JSON 解析等共享纯函数。
 - `src/analysisServer.js`：Host 半边调用 DSH `llm` 与 `agentDefaultModel` 的请求处理；`index.js` 通过 `webServer.register` 注册 `/sleep-healing/analysis`（`auth: required`，只接受 POST）。Host 不保存记录。
 - `index.js`：Host 半边注册本机 `/sleep-healing/analysis` Web 路由，把客户端请求交给 `analysisServer.js` 调用 DSH 的 `llm` / `agentDefaultModel`；只接受 POST，不保存记录。
